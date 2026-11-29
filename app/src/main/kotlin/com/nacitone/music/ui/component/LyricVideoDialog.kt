@@ -9,6 +9,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,9 +33,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -94,6 +98,8 @@ fun LyricVideoDialog(
     var length by rememberEnumPreference(LyricVideoLengthKey, LyricVideoLength.MEDIUM)
     var quality by rememberEnumPreference(LyricVideoQualityKey, LyricVideoQuality.HD)
     var fromNow by remember { mutableStateOf(true) }
+    var customIndex by remember { mutableStateOf<Int?>(null) }
+    var showPicker by remember { mutableStateOf(false) }
     var state by remember { mutableStateOf<VideoState>(VideoState.Idle) }
     var job by remember { mutableStateOf<Job?>(null) }
 
@@ -116,11 +122,13 @@ fun LyricVideoDialog(
 
     // Rentang klip: dari baris yang sedang dinyanyikan (atau baris pertama), dibatasi sisa durasi lagu.
     val startMs =
-        remember(lines, fromNow, startPositionMs) {
+        remember(lines, fromNow, startPositionMs, customIndex) {
             if (lines.isEmpty()) {
                 0L
             } else {
-                val index = if (fromNow) LyricsUtils.findCurrentLineIndex(lines, startPositionMs).coerceAtLeast(0) else 0
+                val index =
+                    customIndex?.coerceIn(0, lines.lastIndex)
+                        ?: if (fromNow) LyricsUtils.findCurrentLineIndex(lines, startPositionMs).coerceAtLeast(0) else 0
                 (lines[index].time - 400).coerceAtLeast(0)
             }
         }
@@ -132,17 +140,21 @@ fun LyricVideoDialog(
         }
 
     // Pratinjau memakai penggambar yang sama dengan video, jadi yang terlihat di sini adalah hasil akhirnya.
-    val preview by produceState<Bitmap?>(null, style, cover, lines, startMs) {
-        if (lines.isEmpty()) return@produceState
-        value =
-            withContext(Dispatchers.Default) {
-                runCatching {
-                    val bmp = Bitmap.createBitmap(360, 640, Bitmap.Config.ARGB_8888)
-                    LyricVideoRenderer(context, 360, 640, style, mediaMetadata.title, artist, cover, lines, startMs, startMs + 30_000)
-                        .draw(Canvas(bmp), startMs + 1800)
-                    bmp
-                }.getOrNull()
-            }
+    // Pratinjau hidup: potongan 8 detik pertama diputar berulang, jadi sorotan karaoke dan visualizer terlihat bergerak.
+    val previewBitmap = remember { Bitmap.createBitmap(360, 640, Bitmap.Config.ARGB_8888) }
+    var previewTick by remember { mutableStateOf(0) }
+    LaunchedEffect(style, cover, lines, startMs) {
+        if (lines.isEmpty()) return@LaunchedEffect
+        val renderer =
+            LyricVideoRenderer(context, 360, 640, style, mediaMetadata.title, artist, cover, lines, startMs, startMs + 30_000)
+        val canvas = Canvas(previewBitmap)
+        val began = System.currentTimeMillis()
+        while (true) {
+            val t = startMs + 600 + (System.currentTimeMillis() - began) % 8000
+            withContext(Dispatchers.Default) { renderer.draw(canvas, t) }
+            previewTick++
+            kotlinx.coroutines.delay(90)
+        }
     }
 
     fun start() {
@@ -174,6 +186,47 @@ fun LyricVideoDialog(
                     state = VideoState.Failed(e.message ?: e.javaClass.simpleName)
                 }
             }
+    }
+
+    if (showPicker) {
+        BasicAlertDialog(onDismissRequest = { showPicker = false }) {
+            Card(
+                shape = RoundedCornerShape(28.dp),
+                colors = glassPanelColors(),
+                border = glassCardBorder(),
+                modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(vertical = 16.dp)) {
+                    Text(
+                        stringResource(R.string.lyric_video_pick_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.height(360.dp)) {
+                        itemsIndexed(lines) { index, line ->
+                            val seconds = line.time / 1000
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        customIndex = index
+                                        showPicker = false
+                                    }.padding(horizontal = 20.dp, vertical = 10.dp),
+                            ) {
+                                Text(
+                                    "%d:%02d".format(seconds / 60, seconds % 60),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.width(44.dp),
+                                )
+                                Text(line.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     BasicAlertDialog(onDismissRequest = {
@@ -208,8 +261,9 @@ fun LyricVideoDialog(
                     modifier = Modifier.height(300.dp).width(169.dp).clip(RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    preview?.let {
-                        Image(bitmap = it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxWidth())
+                    val tick = previewTick
+                    key(tick) {
+                        Image(bitmap = previewBitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxWidth())
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -313,8 +367,9 @@ fun LyricVideoDialog(
                             }
                         }
                         OptionRow(stringResource(R.string.lyric_video_start)) {
-                            FilterChip(selected = fromNow, onClick = { fromNow = true }, label = { Text(stringResource(R.string.lyric_video_from_now)) })
-                            FilterChip(selected = !fromNow, onClick = { fromNow = false }, label = { Text(stringResource(R.string.lyric_video_from_first)) })
+                            FilterChip(selected = customIndex == null && fromNow, onClick = { fromNow = true; customIndex = null }, label = { Text(stringResource(R.string.lyric_video_from_now)) })
+                            FilterChip(selected = customIndex == null && !fromNow, onClick = { fromNow = false; customIndex = null }, label = { Text(stringResource(R.string.lyric_video_from_first)) })
+                            FilterChip(selected = customIndex != null, onClick = { showPicker = true }, label = { Text(stringResource(R.string.lyric_video_pick_line)) })
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -345,6 +400,7 @@ fun styleLabel(style: LyricVideoStyle): Int =
         LyricVideoStyle.GLASS -> R.string.lyric_video_style_glass
         LyricVideoStyle.COVER -> R.string.lyric_video_style_cover
         LyricVideoStyle.AURORA -> R.string.lyric_video_style_aurora
+        LyricVideoStyle.NEON -> R.string.lyric_video_style_neon
     }
 
 fun qualityLabel(quality: LyricVideoQuality): Int =

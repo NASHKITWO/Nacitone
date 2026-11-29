@@ -938,6 +938,9 @@
     <string name="lyric_video_style_glass">Black glass</string>
     <string name="lyric_video_style_cover">Blurred cover</string>
     <string name="lyric_video_style_aurora">Aurora</string>
+    <string name="lyric_video_style_neon">Neon</string>
+    <string name="lyric_video_pick_line">Pick line</string>
+    <string name="lyric_video_pick_title">Start from which line?</string>
     <string name="lyric_video_length">Length</string>
     <string name="lyric_video_seconds">%1$d s</string>
     <string name="lyric_video_quality">Quality</string>

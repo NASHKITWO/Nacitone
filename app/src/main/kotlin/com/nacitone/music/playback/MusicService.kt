@@ -3924,6 +3924,8 @@ class MusicService :
             LyricsOverlay(
                 context = this,
                 onTogglePlay = { if (player.playWhenReady) player.pause() else player.play() },
+                onPrevious = { player.seekToPrevious() },
+                onNext = { player.seekToNext() },
                 onOpenApp = {
                     runCatching {
                         startActivity(

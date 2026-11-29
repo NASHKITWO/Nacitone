@@ -26,12 +26,15 @@ import timber.log.Timber
  * Jendela lirik mengambang di atas aplikasi lain.
  *
  * Dua bentuk, keduanya terkunci di atas layar: kartu kaca penuh dan gelembung logo Nacitone saat disembunyikan.
- * Ketuk logo untuk menampilkan kartu lagi; bentuk terakhir diingat. Memakai View biasa
+ * Ketuk logo untuk menampilkan kartu lagi; bentuk dan ukuran terakhir diingat. Ukuran (4 tingkat) diganti dengan
+ * tombol "Aa" di kepala kartu. Ada tombol sebelumnya, putar/jeda, dan berikutnya. Memakai View biasa
  * (bukan Compose) supaya tidak butuh LifecycleOwner di dalam Service.
  */
 class LyricsOverlay(
     private val context: Context,
     private val onTogglePlay: () -> Unit,
+    private val onPrevious: () -> Unit,
+    private val onNext: () -> Unit,
     private val onOpenApp: () -> Unit = {},
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -55,6 +58,11 @@ class LyricsOverlay(
     private var progressRest: View? = null
     private var lastProgress = -1f
     private var collapsed = prefs.getBoolean("collapsed", false)
+    private var sizeLevel = prefs.getInt("size_level", 1).coerceIn(0, SIZE_SCALES.size - 1)
+    private val factor get() = SIZE_SCALES[sizeLevel]
+    private var lastTitle: String? = null
+    private var lastArtist = ""
+    private var lastLines = Triple("", "", "")
 
     private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
@@ -63,7 +71,10 @@ class LyricsOverlay(
     private fun blurSupported(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windowManager.isCrossWindowBlurEnabled
 
-    private fun cardWidth(): Int = (context.resources.displayMetrics.widthPixels * 0.92f).toInt()
+    private fun cardWidth(): Int = (context.resources.displayMetrics.widthPixels * SIZE_WIDTHS[sizeLevel]).toInt()
+
+    /** Ukuran dp yang ikut skala ukuran kartu. */
+    private fun sdp(value: Int): Int = dp((value * factor).toInt())
 
     /** Kaca: dasar gelap agak tembus, kilau putih tipis dari atas, dan garis tepi terang. */
     private fun glass(radiusPx: Float): LayerDrawable {
@@ -85,7 +96,7 @@ class LyricsOverlay(
     private fun textLine(sizeSp: Float, color: Int, bold: Boolean, maxLines: Int) =
         TextView(context).apply {
             setTextColor(color)
-            textSize = sizeSp
+            textSize = sizeSp * factor
             gravity = Gravity.CENTER
             this.maxLines = maxLines
             ellipsize = TextUtils.TruncateAt.END
@@ -138,6 +149,14 @@ class LyricsOverlay(
         runCatching { windowManager.updateViewLayout(container, lp) }
     }
 
+    /** Ganti ukuran kartu (kecil, normal, besar, sangat besar) lalu bangun ulang tampilan agar semua ukuran ikut. */
+    private fun cycleSize() {
+        sizeLevel = (sizeLevel + 1) % SIZE_SCALES.size
+        prefs.edit().putInt("size_level", sizeLevel).apply()
+        hide()
+        show()
+    }
+
     private fun setCollapsed(value: Boolean) {
         collapsed = value
         prefs.edit().putBoolean("collapsed", value).apply()
@@ -172,13 +191,14 @@ class LyricsOverlay(
                 gravity = Gravity.CENTER_VERTICAL
                 addView(brandLogo)
                 addView(brandName, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(headerButton("Aa") { cycleSize() })
                 addView(headerButton("–") { setCollapsed(true) })
             }
 
         // Baris lagu: sampul bersudut bulat + judul + artis.
         val cover =
             roundedImage(dp(12)).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply { marginEnd = dp(12) }
+                layoutParams = LinearLayout.LayoutParams(sdp(56), sdp(56)).apply { marginEnd = dp(12) }
                 setImageResource(R.drawable.app_logo)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
                 setBackgroundColor(0x22FFFFFF)
@@ -197,24 +217,37 @@ class LyricsOverlay(
                 gravity = Gravity.START
                 setPadding(0, dp(2), 0, 0)
             }
-        // Tombol putar/jeda: lingkaran kaca dengan ikon putih; ketukan tidak ikut membuka aplikasi.
-        val play =
+        // Tombol kendali: lingkaran kaca dengan ikon putih; ketukan tidak ikut membuka aplikasi.
+        fun control(iconRes: Int, sizeDp: Int, description: String, onClick: () -> Unit) =
             ImageView(context).apply {
-                setImageResource(R.drawable.play)
+                setImageResource(iconRes)
                 setColorFilter(0xFFFFFFFF.toInt())
-                setPadding(dp(11), dp(11), dp(11), dp(11))
+                val pad = sdp(sizeDp / 4)
+                setPadding(pad, pad, pad, pad)
                 background =
                     GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(0x33FFFFFF)
                         setStroke(dp(1), 0x66FFFFFF)
                     }
-                contentDescription = "Play / Pause"
-                setOnClickListener {
-                    onTogglePlay()
-                    // Ikon langsung berganti; putaran pembaruan berikutnya mengoreksi bila perlu.
-                    setPlaying(lastPlaying != true)
-                }
+                contentDescription = description
+                setOnClickListener { onClick() }
+            }
+        val prevButton = control(R.drawable.skip_previous, 44, "Previous") { onPrevious() }
+        val play =
+            control(R.drawable.play, 52, "Play / Pause") {
+                onTogglePlay()
+                // Ikon langsung berganti; putaran pembaruan berikutnya mengoreksi bila perlu.
+                setPlaying(lastPlaying != true)
+            }
+        val nextButton = control(R.drawable.skip_next, 44, "Next") { onNext() }
+        val controls =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                addView(prevButton, LinearLayout.LayoutParams(sdp(44), sdp(44)))
+                addView(play, LinearLayout.LayoutParams(sdp(52), sdp(52)).apply { marginStart = dp(20); marginEnd = dp(20) })
+                addView(nextButton, LinearLayout.LayoutParams(sdp(44), sdp(44)))
             }
         val nowPlaying =
             LinearLayout(context).apply {
@@ -227,9 +260,8 @@ class LyricsOverlay(
                         addView(title)
                         addView(artist)
                     },
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12) },
                 )
-                addView(play, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
             }
         val divider =
             View(context).apply {
@@ -278,6 +310,7 @@ class LyricsOverlay(
                 addView(prev, lineParams().apply { topMargin = dp(10) })
                 addView(current, lineParams())
                 addView(next, lineParams())
+                addView(controls, lineParams().apply { topMargin = dp(12) })
                 addView(progress, lineParams().apply { height = dp(3); topMargin = dp(14) })
             }
 
@@ -364,6 +397,11 @@ class LyricsOverlay(
             progressRest = rest
             lastProgress = -1f
             applyCover()
+            titleView?.text = lastTitle.orEmpty()
+            artistView?.text = lastArtist
+            prevView?.text = lastLines.first
+            currentView?.text = lastLines.second
+            nextView?.text = lastLines.third
         } catch (e: Exception) {
             // Izin hilang atau jendela ditolak sistem: jangan sampai menjatuhkan layanan musik.
             Timber.w(e, "LyricsOverlay: gagal menampilkan jendela")
@@ -422,6 +460,9 @@ class LyricsOverlay(
     }
 
     fun update(title: String?, artist: String, previous: String, current: String, next: String) {
+        lastTitle = title
+        lastArtist = artist
+        lastLines = Triple(previous, current, next)
         if (root == null) return
         titleView?.text = title.orEmpty()
         artistView?.text = artist
@@ -447,5 +488,10 @@ class LyricsOverlay(
         prevView = null
         currentView = null
         nextView = null
+    }
+
+    private companion object {
+        val SIZE_SCALES = floatArrayOf(0.85f, 1.0f, 1.2f, 1.4f)
+        val SIZE_WIDTHS = floatArrayOf(0.78f, 0.90f, 0.95f, 0.98f)
     }
 }

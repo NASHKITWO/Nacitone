@@ -65,6 +65,7 @@ class LyricVideoRenderer(
         drawHeader(canvas)
         drawCoverCard(canvas, tMs)
         drawLyrics(canvas, tMs)
+        drawBars(canvas, tMs)
         drawProgress(canvas, tMs)
         canvas.restore()
         drawFades(canvas, tMs)
@@ -90,6 +91,11 @@ class LyricVideoRenderer(
                         }
                     c.drawRect(0f, 0f, LOGICAL_W, LOGICAL_H, paint)
                 }
+            }
+            LyricVideoStyle.NEON -> {
+                c.drawColor(0xFF040406.toInt())
+                glow(c, 120f, 260f, 640f, accents[0], 0x99)
+                glow(c, 620f, 1050f, 660f, accents[1 % accents.size], 0x88)
             }
             else -> {
                 val b = blur
@@ -121,6 +127,36 @@ class LyricVideoRenderer(
                     )
             },
         )
+    }
+
+    private fun glow(c: Canvas, cx: Float, cy: Float, radius: Float, color: Int, alpha: Int) {
+        c.drawRect(
+            0f, 0f, LOGICAL_W, LOGICAL_H,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = RadialGradient(cx, cy, radius, withAlpha(color, alpha), 0x00000000, Shader.TileMode.CLAMP)
+            },
+        )
+    }
+
+    /** Batang visualizer hiasan: gerak deterministik dari waktu, bukan analisis audio sungguhan. */
+    private fun drawBars(c: Canvas, t: Long) {
+        val count = 36
+        val gap = 6f
+        val barWidth = (600f - gap * (count - 1)) / count
+        val baseline = 1166f
+        val neon = style == LyricVideoStyle.NEON || style == LyricVideoStyle.AURORA
+        for (i in 0 until count) {
+            val wave = kotlin.math.abs(sin(t / (240f + i * 11f) + i * 0.7f))
+            val breathe = 0.6f + 0.4f * sin(t / 900f + i * 0.5f)
+            val h = 6f + 40f * wave * breathe
+            val x = 60f + i * (barWidth + gap)
+            val color = if (neon) withAlpha(accents[i % accents.size], 0xB0) else 0x4DFFFFFF
+            c.drawRoundRect(
+                RectF(x, baseline - h, x + barWidth, baseline),
+                barWidth / 2, barWidth / 2,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color },
+            )
+        }
     }
 
     private fun drawHeader(c: Canvas) {
@@ -162,9 +198,15 @@ class LyricVideoRenderer(
         c.drawRoundRect(
             box, 40f, 40f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = 2f
-                color = 0x55FFFFFF
+                this.style = Paint.Style.STROKE
+                if (this@LyricVideoRenderer.style == LyricVideoStyle.NEON) {
+                    strokeWidth = 5f
+                    color = accents[0]
+                    setShadowLayer(26f, 0f, 0f, withAlpha(accents[0], 0xCC))
+                } else {
+                    strokeWidth = 2f
+                    color = 0x55FFFFFF
+                }
             },
         )
         c.restore()
@@ -261,7 +303,9 @@ class LyricVideoRenderer(
             fun build(color: Int, glow: Boolean): StaticLayout {
                 val paint =
                     text(size, color, bold = true, serif = true).apply {
-                        if (glow) setShadowLayer(18f, 0f, 0f, 0x66FFFFFF)
+                        if (glow) {
+                            setShadowLayer(18f, 0f, 0f, if (this@LyricVideoRenderer.style == LyricVideoStyle.NEON) withAlpha(accents[0], 0xDD) else 0x66FFFFFF)
+                        }
                     }
                 return StaticLayout.Builder
                     .obtain(text, 0, text.length, paint, 600)
