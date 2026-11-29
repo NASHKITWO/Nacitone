@@ -9,7 +9,6 @@ import androidx.compose.foundation.Image
 import com.nacitone.music.ui.component.ambientGlow
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.ForegroundServiceStartNotAllowedException
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
@@ -357,9 +356,8 @@ class MainActivity : FragmentActivity() {
                 } else {
                     startService(serviceIntent)
                 }
-            } catch (e: ForegroundServiceStartNotAllowedException) {
-                Timber.w(e, "Cannot start foreground service from background")
             } catch (e: IllegalStateException) {
+                // Termasuk ForegroundServiceStartNotAllowedException (API 31+), yang turunan IllegalStateException.
                 Timber.w(e, "Failed to start foreground service")
             }
         }
