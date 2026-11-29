@@ -2,6 +2,8 @@ package com.nacitone.music.playback
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -12,10 +14,13 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.nacitone.music.R
 import timber.log.Timber
 import kotlin.math.abs
 
@@ -37,12 +42,18 @@ class LyricsOverlay(
 
     private var root: FrameLayout? = null
     private var card: LinearLayout? = null
-    private var bubble: TextView? = null
+    private var bubble: View? = null
+    private var bubbleCover: ImageView? = null
+    private var bubbleLogo: ImageView? = null
+    private var backdrop: ImageView? = null
+    private var coverView: ImageView? = null
     private var titleView: TextView? = null
+    private var artistView: TextView? = null
     private var prevView: TextView? = null
     private var currentView: TextView? = null
     private var nextView: TextView? = null
     private var params: WindowManager.LayoutParams? = null
+    private var coverBitmap: Bitmap? = null
     private var collapsed = prefs.getBoolean("collapsed", false)
 
     private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
@@ -82,6 +93,17 @@ class LyricsOverlay(
             if (bold) setTypeface(typeface, Typeface.BOLD)
         }
 
+    private fun roundedImage(radiusPx: Int) =
+        ImageView(context).apply {
+            clipToOutline = true
+            outlineProvider =
+                object : ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: Outline) {
+                        outline.setRoundRect(0, 0, view.width, view.height, radiusPx.toFloat())
+                    }
+                }
+        }
+
     private fun headerButton(label: String, onClick: () -> Unit) =
         TextView(context).apply {
             text = label
@@ -110,6 +132,7 @@ class LyricsOverlay(
         bubble?.visibility = if (collapsed) View.VISIBLE else View.GONE
         lp.width = if (collapsed) WindowManager.LayoutParams.WRAP_CONTENT else cardWidth()
         container.background = glass(if (collapsed) dp(28).toFloat() else dp(24).toFloat())
+        container.invalidateOutline()
         if (animate) {
             container.alpha = 0f
             container.animate().alpha(1f).setDuration(160).start()
@@ -141,62 +164,136 @@ class LyricsOverlay(
     fun show() {
         if (root != null) return
 
-        val title =
-            textLine(12f, 0xB3FFFFFF.toInt(), false, 1).apply {
-                gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                isSingleLine = true
-                ellipsize = TextUtils.TruncateAt.MARQUEE
-                marqueeRepeatLimit = -1
-                isSelected = true
+        val brandLogo =
+            ImageView(context).apply {
+                setImageResource(R.drawable.app_logo)
+                layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(8) }
+            }
+        val brandName =
+            TextView(context).apply {
+                text = "NACITONE"
+                textSize = 11f
+                letterSpacing = 0.28f
+                setTextColor(0xCCDDE6F5.toInt())
+                setTypeface(typeface, Typeface.BOLD)
             }
         val header =
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                addView(
-                    TextView(context).apply {
-                        text = "♪"
-                        textSize = 14f
-                        setTextColor(0xB3FFFFFF.toInt())
-                        setPadding(0, 0, dp(8), 0)
-                    },
-                )
-                addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(brandLogo)
+                addView(brandName, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 addView(headerButton("–") { setCollapsed(true) })
                 addView(headerButton("✕") { onDismiss() })
             }
 
-        val prev = textLine(13f, 0x80FFFFFF.toInt(), false, 1)
-        val current = textLine(20f, 0xFFFFFFFF.toInt(), true, 3).apply { setPadding(0, dp(8), 0, dp(8)) }
-        val next = textLine(13f, 0x80FFFFFF.toInt(), false, 1)
+        // Baris lagu: sampul bersudut bulat + judul + artis.
+        val cover =
+            roundedImage(dp(12)).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply { marginEnd = dp(12) }
+                setImageResource(R.drawable.app_logo)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setBackgroundColor(0x22FFFFFF)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            }
+        val title =
+            textLine(15f, 0xFFFFFFFF.toInt(), true, 1).apply {
+                gravity = Gravity.START
+                isSingleLine = true
+                ellipsize = TextUtils.TruncateAt.MARQUEE
+                marqueeRepeatLimit = -1
+                isSelected = true
+            }
+        val artist =
+            textLine(12f, 0xB3FFFFFF.toInt(), false, 1).apply {
+                gravity = Gravity.START
+                setPadding(0, dp(2), 0, 0)
+            }
+        val nowPlaying =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(cover)
+                addView(
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(title)
+                        addView(artist)
+                    },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12) },
+                )
+            }
+        val divider =
+            View(context).apply {
+                setBackgroundColor(0x26FFFFFF)
+                layoutParams =
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                        topMargin = dp(12)
+                        marginEnd = dp(12)
+                    }
+            }
+
+        val prev = textLine(13f, 0x73FFFFFF.toInt(), false, 1)
+        val current =
+            textLine(22f, 0xFFFFFFFF.toInt(), true, 3).apply {
+                setPadding(0, dp(10), 0, dp(10))
+                setShadowLayer(dp(8).toFloat(), 0f, 0f, 0x66FFFFFF)
+            }
+        val next = textLine(13f, 0x73FFFFFF.toInt(), false, 1)
 
         val cardView =
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(18), dp(6), dp(6), dp(16))
+                setPadding(dp(18), dp(8), dp(6), dp(16))
                 addView(header)
+                addView(nowPlaying, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+                addView(divider)
                 // Baris lirik diberi margin kanan agar tampak seimbang dengan padding kiri.
                 val lineParams = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(12) } }
-                addView(prev, lineParams())
+                addView(prev, lineParams().apply { topMargin = dp(10) })
                 addView(current, lineParams())
                 addView(next, lineParams())
             }
 
+        // Gelembung: sampul lagu bulat; logo bila sampul belum ada.
+        val bubbleCoverView =
+            roundedImage(dp(26)).apply {
+                layoutParams = FrameLayout.LayoutParams(dp(52), dp(52))
+                visibility = View.GONE
+            }
+        val bubbleLogoView =
+            ImageView(context).apply {
+                setImageResource(R.drawable.app_logo)
+                layoutParams = FrameLayout.LayoutParams(dp(52), dp(52))
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            }
         val bubbleView =
-            TextView(context).apply {
-                text = "♪"
-                textSize = 22f
-                gravity = Gravity.CENTER
-                setTextColor(0xFFFFFFFF.toInt())
-                minWidth = dp(52)
-                minHeight = dp(52)
+            FrameLayout(context).apply {
+                addView(bubbleLogoView)
+                addView(bubbleCoverView)
+            }
+
+        // Latar kabur dari sampul, di bawah semua isi.
+        val backdropView =
+            ImageView(context).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                alpha = 0.32f
+                visibility = View.GONE
             }
 
         val container =
             FrameLayout(context).apply {
+                addView(backdropView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 addView(cardView)
                 addView(bubbleView)
                 elevation = dp(8).toFloat()
+                clipToOutline = true
+                outlineProvider =
+                    object : ViewOutlineProvider() {
+                        override fun getOutline(view: View, outline: Outline) {
+                            outline.setRoundRect(0, 0, view.width, view.height, if (collapsed) dp(28).toFloat() else dp(24).toFloat())
+                        }
+                    }
             }
 
         val flags =
@@ -277,10 +374,16 @@ class LyricsOverlay(
             params = lp
             card = cardView
             bubble = bubbleView
+            bubbleCover = bubbleCoverView
+            bubbleLogo = bubbleLogoView
+            backdrop = backdropView
+            coverView = cover
             titleView = title
+            artistView = artist
             prevView = prev
             currentView = current
             nextView = next
+            applyCover()
         } catch (e: Exception) {
             // Izin hilang atau jendela ditolak sistem: jangan sampai menjatuhkan layanan musik.
             Timber.w(e, "LyricsOverlay: gagal menampilkan jendela")
@@ -294,9 +397,44 @@ class LyricsOverlay(
         animate().alpha(1f).setDuration(180).start()
     }
 
-    fun update(title: String?, previous: String, current: String, next: String) {
+    /** Sampul lagu saat ini; null = tampilkan logo Nacitone. */
+    fun setCover(bitmap: Bitmap?) {
+        coverBitmap = bitmap
+        applyCover()
+    }
+
+    private fun applyCover() {
+        if (root == null) return
+        val bitmap = coverBitmap
+        val has = bitmap != null
+        coverView?.apply {
+            if (has) {
+                setPadding(0, 0, 0, 0)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setImageBitmap(bitmap)
+            } else {
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setImageResource(R.drawable.app_logo)
+            }
+        }
+        bubbleCover?.apply {
+            visibility = if (has) View.VISIBLE else View.GONE
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setImageBitmap(bitmap)
+        }
+        bubbleLogo?.visibility = if (has) View.GONE else View.VISIBLE
+        backdrop?.apply {
+            visibility = if (has) View.VISIBLE else View.GONE
+            // Diperkecil lalu dibentangkan = kabur murah tanpa RenderEffect.
+            if (bitmap != null) setImageBitmap(Bitmap.createScaledBitmap(bitmap, 24, 24, true))
+        }
+    }
+
+    fun update(title: String?, artist: String, previous: String, current: String, next: String) {
         if (root == null) return
         titleView?.text = title.orEmpty()
+        artistView?.text = artist
         prevView?.text = previous
         currentView?.setTextAnimated(current)
         nextView?.text = next
@@ -308,6 +446,11 @@ class LyricsOverlay(
         root = null
         card = null
         bubble = null
+        bubbleCover = null
+        bubbleLogo = null
+        backdrop = null
+        coverView = null
+        artistView = null
         params = null
         titleView = null
         prevView = null

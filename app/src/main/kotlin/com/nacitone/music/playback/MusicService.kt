@@ -149,6 +149,8 @@ import com.nacitone.music.constants.SimilarContent
 import com.nacitone.music.constants.SkipSilenceInstantKey
 import com.nacitone.music.constants.SkipSilenceKey
 import com.nacitone.music.constants.StopMusicOnTaskClearKey
+import coil3.request.allowHardware
+import coil3.toBitmap
 import com.nacitone.music.constants.LyricsOverlayEnabledKey
 import com.nacitone.music.lyrics.LyricsUtils
 import com.nacitone.music.lyrics.lyricsTextLooksSynced
@@ -3960,6 +3962,21 @@ class MusicService :
                 overlay.hide()
                 return@collectLatest
             }
+            val artistLine = md.artists.joinToString { it.name }
+            // Sampul dimuat sekali per lagu; gagal = overlay memakai logo Nacitone.
+            val coverBitmap =
+                md.thumbnailUrl?.let { url ->
+                    runCatching {
+                        val request =
+                            coil3.request.ImageRequest
+                                .Builder(this)
+                                .data(url)
+                                .allowHardware(false)
+                                .build()
+                        coil3.SingletonImageLoader.get(this).execute(request).image?.toBitmap()
+                    }.getOrNull()
+                }
+            overlay.setCover(coverBitmap)
             val raw = entity?.lyrics
             val lines =
                 if (raw != null && raw != LyricsEntity.LYRICS_NOT_FOUND && lyricsTextLooksSynced(raw)) {
@@ -3984,11 +4001,12 @@ class MusicService :
                 }
                 overlay.show()
                 if (message != null) {
-                    overlay.update(md.title, "", message, "")
+                    overlay.update(md.title, artistLine, "", message, "")
                 } else {
                     val index = LyricsUtils.findCurrentLineIndex(lines, player.currentPosition)
                     overlay.update(
                         md.title,
+                        artistLine,
                         lines.getOrNull(index - 1)?.text.orEmpty(),
                         if (index >= 0) lines[index].text else "♪",
                         lines.getOrNull(index + 1)?.text.orEmpty(),
