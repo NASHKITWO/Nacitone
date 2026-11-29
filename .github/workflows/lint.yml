@@ -3,6 +3,8 @@ name: Lint
 # Dijalankan manual: tab Actions -> "Lint" -> Run workflow
 on:
   workflow_dispatch:
+  push:
+    branches: ["claude/lint-*"]
 
 permissions:
   contents: read
