@@ -101,7 +101,7 @@ class LyricVideoRenderer(
                         b, null, RectF(-160f, -220f, LOGICAL_W + 160f, LOGICAL_H + 220f),
                         Paint().apply {
                             isFilterBitmap = true
-                            alpha = if (style == LyricVideoStyle.COVER) 215 else 95
+                            alpha = if (this@LyricVideoRenderer.style == LyricVideoStyle.COVER) 215 else 95
                         },
                     )
                     c.restore()
