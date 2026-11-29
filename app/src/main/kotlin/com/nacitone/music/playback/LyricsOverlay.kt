@@ -31,6 +31,7 @@ import timber.log.Timber
  */
 class LyricsOverlay(
     private val context: Context,
+    private val onTogglePlay: () -> Unit,
     private val onOpenApp: () -> Unit = {},
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -49,6 +50,8 @@ class LyricsOverlay(
     private var params: WindowManager.LayoutParams? = null
     private var coverBitmap: Bitmap? = null
     private var progressFill: View? = null
+    private var playButton: ImageView? = null
+    private var lastPlaying: Boolean? = null
     private var progressRest: View? = null
     private var lastProgress = -1f
     private var collapsed = prefs.getBoolean("collapsed", false)
@@ -194,6 +197,25 @@ class LyricsOverlay(
                 gravity = Gravity.START
                 setPadding(0, dp(2), 0, 0)
             }
+        // Tombol putar/jeda: lingkaran kaca dengan ikon putih; ketukan tidak ikut membuka aplikasi.
+        val play =
+            ImageView(context).apply {
+                setImageResource(R.drawable.play)
+                setColorFilter(0xFFFFFFFF.toInt())
+                setPadding(dp(11), dp(11), dp(11), dp(11))
+                background =
+                    GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(0x33FFFFFF)
+                        setStroke(dp(1), 0x66FFFFFF)
+                    }
+                contentDescription = "Play / Pause"
+                setOnClickListener {
+                    onTogglePlay()
+                    // Ikon langsung berganti; putaran pembaruan berikutnya mengoreksi bila perlu.
+                    setPlaying(lastPlaying != true)
+                }
+            }
         val nowPlaying =
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -205,8 +227,9 @@ class LyricsOverlay(
                         addView(title)
                         addView(artist)
                     },
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12) },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) },
                 )
+                addView(play, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
             }
         val divider =
             View(context).apply {
@@ -336,6 +359,8 @@ class LyricsOverlay(
             currentView = current
             nextView = next
             progressFill = fill
+            playButton = play
+            lastPlaying = null
             progressRest = rest
             lastProgress = -1f
             applyCover()
@@ -380,6 +405,12 @@ class LyricsOverlay(
         }
     }
 
+    fun setPlaying(playing: Boolean) {
+        if (playing == lastPlaying) return
+        lastPlaying = playing
+        playButton?.setImageResource(if (playing) R.drawable.pause else R.drawable.play)
+    }
+
     /** Posisi lagu 0..1; hanya menata ulang bar bila bergeser cukup jauh. */
     fun setProgress(fraction: Float) {
         val f = fraction.coerceIn(0f, 1f)
@@ -406,6 +437,7 @@ class LyricsOverlay(
         card = null
         bubble = null
         progressFill = null
+        playButton = null
         progressRest = null
         backdrop = null
         coverView = null

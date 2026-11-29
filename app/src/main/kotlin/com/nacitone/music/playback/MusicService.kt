@@ -3923,6 +3923,7 @@ class MusicService :
         val overlay =
             LyricsOverlay(
                 context = this,
+                onTogglePlay = { if (player.playWhenReady) player.pause() else player.play() },
                 onOpenApp = {
                     runCatching {
                         startActivity(
@@ -3995,6 +3996,7 @@ class MusicService :
                     continue
                 }
                 overlay.show()
+                overlay.setPlaying(player.playWhenReady)
                 player.duration.takeIf { it > 0 }?.let { overlay.setProgress(player.currentPosition.toFloat() / it) }
                 if (message != null) {
                     overlay.update(md.title, artistLine, "", message, "")
