@@ -225,7 +225,7 @@ fun PlayerSettings(
     )
     val (lyricsOverlayEnabled, onLyricsOverlayEnabledChange) = rememberPreference(
         com.nacitone.music.constants.LyricsOverlayEnabledKey,
-        defaultValue = false
+        defaultValue = true
     )
     val overlayContext = androidx.compose.ui.platform.LocalContext.current
     val toggleLyricsOverlay: (Boolean) -> Unit = { enable ->

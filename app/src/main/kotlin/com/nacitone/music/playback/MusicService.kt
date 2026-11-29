@@ -849,7 +849,7 @@ class MusicService :
 
         combine(
             currentMediaMetadata.distinctUntilChangedBy { it?.id },
-            dataStore.data.map { (it[ShowLyricsKey] ?: false) || (it[LyricsOverlayEnabledKey] ?: false) }.distinctUntilChanged(),
+            dataStore.data.map { (it[ShowLyricsKey] ?: false) || (it[LyricsOverlayEnabledKey] ?: true) }.distinctUntilChanged(),
         ) { mediaMetadata, showLyrics ->
             mediaMetadata to showLyrics
         }.collectLatest(scope) { (mediaMetadata, showLyrics) ->
@@ -3942,7 +3942,7 @@ class MusicService :
                     if (md == null) kotlinx.coroutines.flow.flowOf(null) else database.lyrics(md.id)
                 }
         combine(
-            dataStore.data.map { it[LyricsOverlayEnabledKey] ?: false }.distinctUntilChanged(),
+            dataStore.data.map { it[LyricsOverlayEnabledKey] ?: true }.distinctUntilChanged(),
             appInForeground,
             currentMediaMetadata.distinctUntilChangedBy { it?.id },
             lyricsFlow,

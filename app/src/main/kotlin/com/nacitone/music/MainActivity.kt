@@ -308,6 +308,32 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /**
+     * Lirik mengambang menyala otomatis, tapi Android menuntut izin "tampil di atas aplikasi lain" yang hanya
+     * bisa diberikan pengguna. Diminta satu kali saja, dan tidak bersamaan dengan izin notifikasi.
+     */
+    private fun requestOverlayPermissionOnce() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val prefs = getSharedPreferences("lyrics_overlay", MODE_PRIVATE)
+        if (prefs.getBoolean("permission_asked", false)) return
+        prefs.edit().putBoolean("permission_asked", true).apply()
+        if (android.provider.Settings.canDrawOverlays(this)) return
+        if (dataStore.get(com.nacitone.music.constants.LyricsOverlayEnabledKey, true).not()) return
+        android.widget.Toast.makeText(this, R.string.lyrics_overlay_permission, android.widget.Toast.LENGTH_LONG).show()
+        runCatching {
+            startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:$packageName"),
+                ),
+            )
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         // Request notification permission on Android 13+
@@ -316,6 +342,8 @@ class MainActivity : FragmentActivity() {
                 ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1000)
             }
         }
+
+        requestOverlayPermissionOnce()
 
         // Start the playback service explicitly once so it can outlive binding.
         // Re-issuing startForegroundService() while an existing service instance is already
