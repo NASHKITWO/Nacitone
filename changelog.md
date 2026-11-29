@@ -1,3 +1,12 @@
+# Nacitone 1.4.11
+
+## Fitur baru
+- Video lirik: buat video MP4 9:16 dari lirik bersinkron lewat menu bagikan lirik. Ada gaya Kaca hitam, Sampul kabur, Aurora dan Neon, pratinjau bergerak, pilihan durasi 15/30/45 detik, kualitas 720p/1080p, dan pemilih baris awal. Hasil tersimpan di Movies/Nacitone dan bisa dibagikan
+- Pengaturan baru "Video lirik" untuk gaya, durasi, dan kualitas bawaan
+- Lirik mengambang: tombol sebelumnya, putar/jeda, dan berikutnya
+- Lirik mengambang: ukuran bisa diganti lewat tombol "Aa" (empat tingkat)
+- Lirik mengambang menyala otomatis; izin "Tampil di atas aplikasi lain" diminta satu kali
+
 # Nacitone 1.4.10
 
 ## Fitur baru

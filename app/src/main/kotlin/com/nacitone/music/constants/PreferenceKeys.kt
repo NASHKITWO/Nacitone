@@ -682,3 +682,20 @@ val CountryCodeToName =
         "YE" to "Yemen",
         "ZW" to "Zimbabwe",
     )
+
+enum class LyricVideoStyle { GLASS, COVER, AURORA, NEON }
+
+enum class LyricVideoQuality(val width: Int, val height: Int, val bitrate: Int) {
+    HD(720, 1280, 5_000_000),
+    FULL_HD(1080, 1920, 9_000_000),
+}
+
+enum class LyricVideoLength(val seconds: Int) {
+    SHORT(15),
+    MEDIUM(30),
+    LONG(45),
+}
+
+val LyricVideoStyleKey = stringPreferencesKey("lyricVideoStyle")
+val LyricVideoQualityKey = stringPreferencesKey("lyricVideoQuality")
+val LyricVideoLengthKey = stringPreferencesKey("lyricVideoLength")

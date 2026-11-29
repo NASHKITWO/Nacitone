@@ -445,6 +445,7 @@ fun OriginalLyrics(
 
     var showProgressDialog by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
+    var showLyricVideoDialog by remember { mutableStateOf(false) }
     var shareDialogData by remember { mutableStateOf<Triple<String, String, String>?>(null) }
 
     var showColorPickerDialog by remember { mutableStateOf(false) }
@@ -1786,6 +1787,17 @@ fun OriginalLyrics(
             }
         }
 
+        if (showLyricVideoDialog) {
+            mediaMetadata?.let { metadata ->
+                LyricVideoDialog(
+                    mediaMetadata = metadata,
+                    lyricsRaw = lyrics.orEmpty(),
+                    startPositionMs = playerConnection.player.currentPosition,
+                    onDismiss = { showLyricVideoDialog = false },
+                )
+            }
+        }
+
         if (showShareDialog && shareDialogData != null) {
             val (lyricsText, songTitle, artists) = shareDialogData!! // Renamed 'lyrics' to 'lyricsText' for clarity
             BasicAlertDialog(onDismissRequest = { showShareDialog = false }) {
@@ -1868,6 +1880,29 @@ fun OriginalLyrics(
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
                                 text = stringResource(R.string.share_as_image),
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        // Lyric Video Row
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        showShareDialog = false
+                                        showLyricVideoDialog = true
+                                    }.padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.lyrics),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = stringResource(R.string.lyric_video),
                                 fontSize = 16.sp,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
