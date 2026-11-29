@@ -4000,6 +4000,7 @@ class MusicService :
                     continue
                 }
                 overlay.show()
+                player.duration.takeIf { it > 0 }?.let { overlay.setProgress(player.currentPosition.toFloat() / it) }
                 if (message != null) {
                     overlay.update(md.title, artistLine, "", message, "")
                 } else {

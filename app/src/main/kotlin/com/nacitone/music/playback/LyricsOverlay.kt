@@ -54,6 +54,9 @@ class LyricsOverlay(
     private var nextView: TextView? = null
     private var params: WindowManager.LayoutParams? = null
     private var coverBitmap: Bitmap? = null
+    private var progressFill: View? = null
+    private var progressRest: View? = null
+    private var lastProgress = -1f
     private var collapsed = prefs.getBoolean("collapsed", false)
 
     private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
@@ -241,6 +244,23 @@ class LyricsOverlay(
             }
         val next = textLine(13f, 0x73FFFFFF.toInt(), false, 1)
 
+        // Bar progres tipis di dasar kartu: isi putih, sisa kaca.
+        val fill = View(context).apply { setBackgroundColor(0xE6FFFFFF.toInt()) }
+        val rest = View(context).apply { setBackgroundColor(0x26FFFFFF) }
+        val progress =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                clipToOutline = true
+                outlineProvider =
+                    object : ViewOutlineProvider() {
+                        override fun getOutline(view: View, outline: Outline) {
+                            outline.setRoundRect(0, 0, view.width, view.height, dp(2).toFloat())
+                        }
+                    }
+                addView(fill, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0f))
+                addView(rest, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            }
+
         val cardView =
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -253,6 +273,7 @@ class LyricsOverlay(
                 addView(prev, lineParams().apply { topMargin = dp(10) })
                 addView(current, lineParams())
                 addView(next, lineParams())
+                addView(progress, lineParams().apply { height = dp(3); topMargin = dp(14) })
             }
 
         // Gelembung: sampul lagu bulat; logo bila sampul belum ada.
@@ -383,6 +404,9 @@ class LyricsOverlay(
             prevView = prev
             currentView = current
             nextView = next
+            progressFill = fill
+            progressRest = rest
+            lastProgress = -1f
             applyCover()
         } catch (e: Exception) {
             // Izin hilang atau jendela ditolak sistem: jangan sampai menjatuhkan layanan musik.
@@ -431,6 +455,16 @@ class LyricsOverlay(
         }
     }
 
+    /** Posisi lagu 0..1; hanya menata ulang bar bila bergeser cukup jauh. */
+    fun setProgress(fraction: Float) {
+        val f = fraction.coerceIn(0f, 1f)
+        if (kotlin.math.abs(f - lastProgress) < 0.004f) return
+        lastProgress = f
+        (progressFill?.layoutParams as? LinearLayout.LayoutParams)?.weight = f
+        (progressRest?.layoutParams as? LinearLayout.LayoutParams)?.weight = 1f - f
+        progressFill?.requestLayout()
+    }
+
     fun update(title: String?, artist: String, previous: String, current: String, next: String) {
         if (root == null) return
         titleView?.text = title.orEmpty()
@@ -446,6 +480,8 @@ class LyricsOverlay(
         root = null
         card = null
         bubble = null
+        progressFill = null
+        progressRest = null
         bubbleCover = null
         bubbleLogo = null
         backdrop = null
