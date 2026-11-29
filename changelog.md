@@ -1,3 +1,12 @@
+# Nacitone 1.4.10
+
+## Fitur baru
+- Lirik mengambang lebih bagus: logo Nacitone, sampul lagu, judul, nama artis, latar kabur dari sampul, dan bar progres lagu
+- Lirik mengambang terkunci di atas layar. Tombol sembunyikan mengecilkan jadi gelembung logo Nacitone; ketuk logo untuk menampilkan lagi
+
+## Perubahan
+- Tombol tutup (✕) pada lirik mengambang dihapus; gunakan sembunyikan, atau matikan lewat Pengaturan, Pemutar, Lainnya
+
 # Nacitone 1.4.9
 
 ## Fitur baru
