@@ -408,15 +408,12 @@ class MusicService :
     private var restoredPlayerState: PersistPlayerState? = null
     private var lyricsOverlay: LyricsOverlay? = null
 
-    /** Disembunyikan pengguna lewat ✕: berlaku sampai Nacitone dibuka lagi. */
-    private val overlayDismissed = MutableStateFlow(false)
     private val appInForeground = MutableStateFlow(false)
     private val processObserver =
         androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
                 androidx.lifecycle.Lifecycle.Event.ON_START -> {
                     appInForeground.value = true
-                    overlayDismissed.value = false
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> appInForeground.value = false
                 else -> Unit
@@ -3926,7 +3923,6 @@ class MusicService :
         val overlay =
             LyricsOverlay(
                 context = this,
-                onDismiss = { overlayDismissed.value = true },
                 onOpenApp = {
                     runCatching {
                         startActivity(
@@ -3950,12 +3946,11 @@ class MusicService :
             appInForeground,
             currentMediaMetadata.distinctUntilChangedBy { it?.id },
             lyricsFlow,
-            overlayDismissed,
-        ) { enabled, foreground, md, entity, dismissed ->
+        ) { enabled, foreground, md, entity ->
             val canDraw =
                 Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
                     android.provider.Settings.canDrawOverlays(this)
-            val show = enabled && !foreground && canDraw && md != null && !dismissed
+            val show = enabled && !foreground && canDraw && md != null
             Triple(show, md, entity)
         }.collectLatest(scope) { (show, md, entity) ->
             if (!show || md == null) {

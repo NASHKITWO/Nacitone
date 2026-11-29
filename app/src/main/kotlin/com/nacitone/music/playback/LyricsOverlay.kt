@@ -11,7 +11,6 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.text.TextUtils
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -22,19 +21,16 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.nacitone.music.R
 import timber.log.Timber
-import kotlin.math.abs
 
 /**
  * Jendela lirik mengambang di atas aplikasi lain.
  *
- * Dua bentuk: kartu kaca (judul, baris sebelumnya, baris aktif, baris berikutnya) dan gelembung kecil "♪"
- * saat diminimalkan. Bisa digeser bebas; posisi dan bentuk terakhir diingat. Memakai View biasa
+ * Dua bentuk, keduanya terkunci di atas layar: kartu kaca penuh dan gelembung logo Nacitone saat disembunyikan.
+ * Ketuk logo untuk menampilkan kartu lagi; bentuk terakhir diingat. Memakai View biasa
  * (bukan Compose) supaya tidak butuh LifecycleOwner di dalam Service.
  */
 class LyricsOverlay(
     private val context: Context,
-    /** Sembunyikan sampai Nacitone dibuka lagi (fitur tetap menyala di pengaturan). */
-    private val onDismiss: () -> Unit,
     private val onOpenApp: () -> Unit = {},
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -43,8 +39,6 @@ class LyricsOverlay(
     private var root: FrameLayout? = null
     private var card: LinearLayout? = null
     private var bubble: View? = null
-    private var bubbleCover: ImageView? = null
-    private var bubbleLogo: ImageView? = null
     private var backdrop: ImageView? = null
     private var coverView: ImageView? = null
     private var titleView: TextView? = null
@@ -118,14 +112,9 @@ class LyricsOverlay(
             setOnClickListener { onClick() }
         }
 
-    private fun clamp(lp: WindowManager.LayoutParams, view: View) {
-        val dm = context.resources.displayMetrics
-        val viewWidth = if (lp.width > 0) lp.width else view.width.coerceAtLeast(dp(48))
-        val viewHeight = if (view.height > 0) view.height else dp(120)
-        val maxX = ((dm.widthPixels - viewWidth) / 2).coerceAtLeast(0)
-        val maxY = (dm.heightPixels - viewHeight - dp(24)).coerceAtLeast(0)
-        lp.x = lp.x.coerceIn(-maxX, maxX)
-        lp.y = lp.y.coerceIn(0, maxY)
+    private fun statusBarHeight(): Int {
+        val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) context.resources.getDimensionPixelSize(id) else dp(24)
     }
 
     private fun applyMode(animate: Boolean = false) {
@@ -134,16 +123,14 @@ class LyricsOverlay(
         card?.visibility = if (collapsed) View.GONE else View.VISIBLE
         bubble?.visibility = if (collapsed) View.VISIBLE else View.GONE
         lp.width = if (collapsed) WindowManager.LayoutParams.WRAP_CONTENT else cardWidth()
+        lp.gravity = if (collapsed) Gravity.TOP or Gravity.END else Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        lp.x = if (collapsed) dp(12) else 0
+        lp.y = statusBarHeight() + dp(8)
         container.background = glass(if (collapsed) dp(28).toFloat() else dp(24).toFloat())
         container.invalidateOutline()
         if (animate) {
             container.alpha = 0f
             container.animate().alpha(1f).setDuration(160).start()
-        }
-        container.post {
-            // WRAP_CONTENT belum punya ukuran sebelum diukur: jaga posisi setelah layout.
-            clamp(lp, container)
-            runCatching { windowManager.updateViewLayout(container, lp) }
         }
         runCatching { windowManager.updateViewLayout(container, lp) }
     }
@@ -156,11 +143,7 @@ class LyricsOverlay(
 
     /** Dipanggil saat konfigurasi berubah (rotasi, ukuran layar lipat). */
     fun onConfigurationChanged() {
-        val view = root ?: return
-        val lp = params ?: return
-        if (!collapsed) lp.width = cardWidth()
-        clamp(lp, view)
-        runCatching { windowManager.updateViewLayout(view, lp) }
+        applyMode()
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -187,7 +170,6 @@ class LyricsOverlay(
                 addView(brandLogo)
                 addView(brandName, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 addView(headerButton("–") { setCollapsed(true) })
-                addView(headerButton("✕") { onDismiss() })
             }
 
         // Baris lagu: sampul bersudut bulat + judul + artis.
@@ -276,22 +258,12 @@ class LyricsOverlay(
                 addView(progress, lineParams().apply { height = dp(3); topMargin = dp(14) })
             }
 
-        // Gelembung: sampul lagu bulat; logo bila sampul belum ada.
-        val bubbleCoverView =
-            roundedImage(dp(26)).apply {
-                layoutParams = FrameLayout.LayoutParams(dp(52), dp(52))
-                visibility = View.GONE
-            }
-        val bubbleLogoView =
+        // Gelembung: logo Nacitone; ketuk untuk menampilkan kartu lagi.
+        val bubbleView =
             ImageView(context).apply {
                 setImageResource(R.drawable.app_logo)
                 layoutParams = FrameLayout.LayoutParams(dp(52), dp(52))
                 setPadding(dp(12), dp(12), dp(12), dp(12))
-            }
-        val bubbleView =
-            FrameLayout(context).apply {
-                addView(bubbleLogoView)
-                addView(bubbleCoverView)
             }
 
         // Latar kabur dari sampul, di bawah semua isi.
@@ -334,9 +306,9 @@ class LyricsOverlay(
                 flags,
                 PixelFormat.TRANSLUCENT,
             ).apply {
-                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                x = prefs.getInt("x", 0)
-                y = prefs.getInt("y", dp(96))
+                gravity = if (collapsed) Gravity.TOP or Gravity.END else Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                x = if (collapsed) dp(12) else 0
+                y = statusBarHeight() + dp(8)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurSupported()) {
                     // Blur latar sungguhan (Android 12+) = efek kaca yang sebenarnya.
                     this.flags = this.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
@@ -344,47 +316,8 @@ class LyricsOverlay(
                 }
             }
 
-        // Geser bebas dengan satu jari; ketukan singkat membuka aplikasi (atau mengembangkan gelembung).
-        var startX = 0
-        var startY = 0
-        var downX = 0f
-        var downY = 0f
-        var downTime = 0L
-        var moved = false
-        container.setOnTouchListener { _: View, event: MotionEvent ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = lp.x
-                    startY = lp.y
-                    downX = event.rawX
-                    downY = event.rawY
-                    downTime = event.eventTime
-                    moved = false
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - downX
-                    val dy = event.rawY - downY
-                    if (!moved && (abs(dx) > dp(8) || abs(dy) > dp(8))) moved = true
-                    if (moved) {
-                        lp.x = (startX + dx).toInt()
-                        lp.y = (startY + dy).toInt()
-                        clamp(lp, container)
-                        runCatching { windowManager.updateViewLayout(container, lp) }
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (moved) {
-                        prefs.edit().putInt("x", lp.x).putInt("y", lp.y).apply()
-                    } else if (event.eventTime - downTime < 400L) {
-                        if (collapsed) setCollapsed(false) else onOpenApp()
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
+        // Posisi terkunci: ketukan pada kartu membuka aplikasi, ketukan pada logo menampilkan kartu.
+        container.setOnClickListener { if (collapsed) setCollapsed(false) else onOpenApp() }
 
         try {
             container.background = glass(if (collapsed) dp(28).toFloat() else dp(24).toFloat())
@@ -395,8 +328,6 @@ class LyricsOverlay(
             params = lp
             card = cardView
             bubble = bubbleView
-            bubbleCover = bubbleCoverView
-            bubbleLogo = bubbleLogoView
             backdrop = backdropView
             coverView = cover
             titleView = title
@@ -442,12 +373,6 @@ class LyricsOverlay(
                 setImageResource(R.drawable.app_logo)
             }
         }
-        bubbleCover?.apply {
-            visibility = if (has) View.VISIBLE else View.GONE
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            setImageBitmap(bitmap)
-        }
-        bubbleLogo?.visibility = if (has) View.GONE else View.VISIBLE
         backdrop?.apply {
             visibility = if (has) View.VISIBLE else View.GONE
             // Diperkecil lalu dibentangkan = kabur murah tanpa RenderEffect.
@@ -482,8 +407,6 @@ class LyricsOverlay(
         bubble = null
         progressFill = null
         progressRest = null
-        bubbleCover = null
-        bubbleLogo = null
         backdrop = null
         coverView = null
         artistView = null
