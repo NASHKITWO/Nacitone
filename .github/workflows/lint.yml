@@ -35,6 +35,25 @@ jobs:
         run: ./gradlew :app:lintFossDebug --stacktrace
         continue-on-error: true
 
+      - name: Summarize lint
+        run: |
+          python3 - <<'PY'
+          import glob, collections
+          import xml.etree.ElementTree as ET
+          for f in glob.glob('app/build/reports/lint-results-*.xml'):
+              r = ET.parse(f).getroot()
+              c = collections.Counter()
+              for i in r.findall('issue'):
+                  c[(i.get('severity'), i.get('id'))] += 1
+              for k, v in sorted(c.items(), key=lambda x: (x[0][0] not in ('Fatal', 'Error'), -x[1]))[:45]:
+                  print('COUNT', v, k)
+              for i in r.findall('issue'):
+                  if i.get('severity') in ('Fatal', 'Error'):
+                      loc = i.find('location')
+                      where = (loc.get('file', '')[-75:] + ':' + loc.get('line', '')) if loc is not None else ''
+                      print('ERR', i.get('id'), '|', i.get('message')[:140], '|', where)
+          PY
+
       - name: Upload lint reports
         uses: actions/upload-artifact@v7
         with:
