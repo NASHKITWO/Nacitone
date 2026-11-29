@@ -143,8 +143,10 @@ fun LyricVideoDialog(
     // Pratinjau hidup: potongan 8 detik pertama diputar berulang, jadi sorotan karaoke dan visualizer terlihat bergerak.
     val previewBitmap = remember { Bitmap.createBitmap(360, 640, Bitmap.Config.ARGB_8888) }
     var previewTick by remember { mutableStateOf(0) }
-    LaunchedEffect(style, cover, lines, startMs) {
-        if (lines.isEmpty()) return@LaunchedEffect
+    val busy = state is VideoState.Working
+    LaunchedEffect(style, cover, lines, startMs, busy) {
+        // Saat video dibuat, pratinjau berhenti supaya tidak berebut CPU dengan encoder.
+        if (lines.isEmpty() || busy) return@LaunchedEffect
         val renderer =
             LyricVideoRenderer(context, 360, 640, style, mediaMetadata.title, artist, cover, lines, startMs, startMs + 30_000)
         val canvas = Canvas(previewBitmap)
