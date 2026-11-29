@@ -109,6 +109,12 @@ fun PlayerSettings(
         defaultValue = AudioQuality.AUTO
     )
     var showCellularAudioQualityDialog by remember { mutableStateOf(false) }
+    var lyricVideoStyle by rememberEnumPreference(com.nacitone.music.constants.LyricVideoStyleKey, com.nacitone.music.constants.LyricVideoStyle.GLASS)
+    var lyricVideoLength by rememberEnumPreference(com.nacitone.music.constants.LyricVideoLengthKey, com.nacitone.music.constants.LyricVideoLength.MEDIUM)
+    var lyricVideoQuality by rememberEnumPreference(com.nacitone.music.constants.LyricVideoQualityKey, com.nacitone.music.constants.LyricVideoQuality.HD)
+    var showLyricVideoStyleDialog by remember { mutableStateOf(false) }
+    var showLyricVideoLengthDialog by remember { mutableStateOf(false) }
+    var showLyricVideoQualityDialog by remember { mutableStateOf(false) }
     val dataMeter = DataUsageMeter.get(LocalContext.current)
     val meteredBytes by dataMeter.meteredBytes.collectAsState()
     val unmeteredBytes by dataMeter.unmeteredBytes.collectAsState()
@@ -269,6 +275,46 @@ fun PlayerSettings(
 
     var showLoudnessLevelDialog by remember {
         mutableStateOf(false)
+    }
+
+    if (showLyricVideoStyleDialog) {
+        EnumDialog(
+            onDismiss = { showLyricVideoStyleDialog = false },
+            onSelect = {
+                lyricVideoStyle = it
+                showLyricVideoStyleDialog = false
+            },
+            title = stringResource(R.string.lyric_video_style),
+            current = lyricVideoStyle,
+            values = com.nacitone.music.constants.LyricVideoStyle.entries,
+            valueText = { stringResource(com.nacitone.music.ui.component.styleLabel(it)) },
+        )
+    }
+    if (showLyricVideoLengthDialog) {
+        EnumDialog(
+            onDismiss = { showLyricVideoLengthDialog = false },
+            onSelect = {
+                lyricVideoLength = it
+                showLyricVideoLengthDialog = false
+            },
+            title = stringResource(R.string.lyric_video_length),
+            current = lyricVideoLength,
+            values = com.nacitone.music.constants.LyricVideoLength.entries,
+            valueText = { stringResource(R.string.lyric_video_seconds, it.seconds) },
+        )
+    }
+    if (showLyricVideoQualityDialog) {
+        EnumDialog(
+            onDismiss = { showLyricVideoQualityDialog = false },
+            onSelect = {
+                lyricVideoQuality = it
+                showLyricVideoQualityDialog = false
+            },
+            title = stringResource(R.string.lyric_video_quality),
+            current = lyricVideoQuality,
+            values = com.nacitone.music.constants.LyricVideoQuality.entries,
+            valueText = { stringResource(com.nacitone.music.ui.component.qualityLabel(it)) },
+        )
     }
 
     if (showAudioQualityDialog) {
@@ -1106,6 +1152,32 @@ fun PlayerSettings(
                         )
                     },
                     onClick = { onAutoSkipNextOnErrorChange(!autoSkipNextOnError) }
+                )
+            )
+        )
+
+        Spacer(modifier = Modifier.height(27.dp))
+
+        Material3SettingsGroup(
+            title = stringResource(R.string.lyric_video),
+            items = listOf(
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.lyrics),
+                    title = { Text(stringResource(R.string.lyric_video_style)) },
+                    description = { Text(stringResource(com.nacitone.music.ui.component.styleLabel(lyricVideoStyle))) },
+                    onClick = { showLyricVideoStyleDialog = true }
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.lyrics),
+                    title = { Text(stringResource(R.string.lyric_video_length)) },
+                    description = { Text(stringResource(R.string.lyric_video_seconds, lyricVideoLength.seconds)) },
+                    onClick = { showLyricVideoLengthDialog = true }
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.lyrics),
+                    title = { Text(stringResource(R.string.lyric_video_quality)) },
+                    description = { Text(stringResource(com.nacitone.music.ui.component.qualityLabel(lyricVideoQuality))) },
+                    onClick = { showLyricVideoQualityDialog = true }
                 )
             )
         )
