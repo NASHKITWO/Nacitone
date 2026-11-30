@@ -965,4 +965,7 @@
     <string name="snippet_card">Snippet card</string>
     <string name="snippet_card_image">Share as image</string>
     <string name="snippet_card_video">Share 15s video</string>
+    <string name="history_per_day">Per day</string>
+    <string name="history_pick_date">Pick date</string>
+    <string name="history_all_days">All days</string>
 </resources>

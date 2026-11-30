@@ -835,4 +835,7 @@
     <string name="snippet_card">Kartu cuplikan lagu</string>
     <string name="snippet_card_image">Bagikan gambar</string>
     <string name="snippet_card_video">Bagikan video 15 dtk</string>
+    <string name="history_per_day">Per hari</string>
+    <string name="history_pick_date">Pilih tanggal</string>
+    <string name="history_all_days">Semua hari</string>
 </resources>

@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -47,11 +48,19 @@ constructor(
 
     val historyPage = MutableStateFlow<HistoryPage?>(null)
 
+    /** Mode buku harian: kelompokkan per hari, bukan per minggu/bulan. */
+    val perDay = MutableStateFlow(false)
+
+    /** Bila diisi, hanya tampilkan lagu yang diputar pada tanggal ini. */
+    val dayFilter = MutableStateFlow<LocalDate?>(null)
+
     val events =
-        context.dataStore.data
-            .map { it[HideVideoSongsKey] ?: false }
-            .distinctUntilChanged()
-            .flatMapLatest { hideVideoSongs ->
+        combine(
+            context.dataStore.data.map { it[HideVideoSongsKey] ?: false }.distinctUntilChanged(),
+            perDay,
+            dayFilter,
+        ) { hide, day, filter -> Triple(hide, day, filter) }
+            .flatMapLatest { (hideVideoSongs, byDay, filterDay) ->
                 database
                     .historyEvents(
                         tomorrowStart = today.plusDays(1).atStartOfDay(),
@@ -63,10 +72,12 @@ constructor(
                     .map { events ->
                         events
                             .filter { !hideVideoSongs || !it.song.song.isVideo }
+                            .filter { filterDay == null || it.event.timestamp.toLocalDate() == filterDay }
                             .groupBy {
                                 val date = it.event.timestamp.toLocalDate()
                                 val daysAgo = ChronoUnit.DAYS.between(date, today).toInt()
                                 when {
+                                    byDay || filterDay != null -> DateAgo.Day(date)
                                     daysAgo == 0 -> DateAgo.Today
                                     daysAgo == 1 -> DateAgo.Yesterday
                                     date >= thisMonday -> DateAgo.ThisWeek
@@ -81,6 +92,7 @@ constructor(
                                         DateAgo.ThisWeek -> 2L
                                         DateAgo.LastWeek -> 3L
                                         is DateAgo.Other -> ChronoUnit.DAYS.between(dateAgo.date, today)
+                                        is DateAgo.Day -> ChronoUnit.DAYS.between(dateAgo.date, today)
                                     }
                                 },
                             ).mapValues { entry ->
@@ -112,6 +124,14 @@ sealed class DateAgo {
     data object ThisWeek : DateAgo()
 
     data object LastWeek : DateAgo()
+
+    class Day(
+        val date: LocalDate,
+    ) : DateAgo() {
+        override fun equals(other: Any?): Boolean = other is Day && date == other.date
+
+        override fun hashCode(): Int = date.hashCode() + 31
+    }
 
     class Other(
         val date: LocalDate,
