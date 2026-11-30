@@ -52,7 +52,6 @@ import com.nacitone.music.constants.CrossfadeEnabledKey
 import com.nacitone.music.constants.CrossfadeGaplessKey
 import com.nacitone.music.constants.AutoLoadMoreKey
 import com.nacitone.music.constants.AutoRadioQueueKey
-import com.nacitone.music.constants.AutoSkipNextOnErrorKey
 import com.nacitone.music.constants.AutoplayKey
 import com.nacitone.music.constants.DisableLoadMoreWhenRepeatAllKey
 import com.nacitone.music.constants.EnableGoogleCastKey
@@ -199,10 +198,6 @@ fun PlayerSettings(
     val (similarContentEnabled, similarContentEnabledChange) = rememberPreference(
         key = SimilarContent,
         defaultValue = true
-    )
-    val (autoSkipNextOnError, onAutoSkipNextOnErrorChange) = rememberPreference(
-        AutoSkipNextOnErrorKey,
-        defaultValue = false
     )
     val (autoplay, onAutoplayChange) = rememberPreference(
         AutoplayKey,
@@ -1126,27 +1121,6 @@ fun PlayerSettings(
                         )
                     },
                     onClick = { onPreventDuplicateTracksInQueueChange(!preventDuplicateTracksInQueue) }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.skip_next),
-                    title = { Text(stringResource(R.string.auto_skip_next_on_error)) },
-                    description = { Text(stringResource(R.string.auto_skip_next_on_error_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = autoSkipNextOnError,
-                            onCheckedChange = onAutoSkipNextOnErrorChange,
-                            thumbContent = {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (autoSkipNextOnError) R.drawable.check else R.drawable.close
-                                    ),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                                )
-                            }
-                        )
-                    },
-                    onClick = { onAutoSkipNextOnErrorChange(!autoSkipNextOnError) }
                 )
             )
         )

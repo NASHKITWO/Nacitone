@@ -112,7 +112,6 @@ import com.nacitone.music.constants.AudioQualityKey
 import com.nacitone.music.constants.AudioTrackPlaybackParamsKey
 import com.nacitone.music.constants.AutoDownloadOnLikeKey
 import com.nacitone.music.constants.AutoLoadMoreKey
-import com.nacitone.music.constants.AutoSkipNextOnErrorKey
 import com.nacitone.music.constants.AutoplayKey
 import com.nacitone.music.constants.CrossfadeDurationKey
 import com.nacitone.music.constants.CrossfadeEnabledKey
@@ -3010,13 +3009,9 @@ class MusicService :
             }
         }
 
-        if (dataStore.get(AutoSkipNextOnErrorKey, false)) {
-            Timber.tag(TAG).d("Auto-skipping to next track due to unrecoverable error")
-            skipOnError()
-        } else {
-            Timber.tag(TAG).d("Stopping playback due to unrecoverable error")
-            stopOnError()
-        }
+        // Mutlak: lagu yang gagal diputar selalu dilewati; skipOnError sendiri membatasi kegagalan beruntun.
+        Timber.tag(TAG).d("Auto-skipping to next track due to unrecoverable error")
+        skipOnError()
     }
 
     /**
@@ -3352,17 +3347,8 @@ class MusicService :
      * Handles final failure when all recovery attempts have been exhausted.
      */
     private fun handleFinalFailure() {
-        val autoSkipOnError = dataStore.get(AutoSkipNextOnErrorKey, false)
-        val autoplay = dataStore.get(AutoplayKey, true)
-        val canAdvance = player.hasNextMediaItem()
-
-        if (autoSkipOnError || (autoplay && canAdvance)) {
-            Timber.tag(TAG).d("All recovery attempts exhausted, auto-skipping to next track")
-            skipOnError()
-        } else {
-            Timber.tag(TAG).d("All recovery attempts exhausted, stopping playback")
-            stopOnError()
-        }
+        Timber.tag(TAG).d("All recovery attempts exhausted, auto-skipping to next track")
+        skipOnError()
     }
 
     override fun onDeviceVolumeChanged(
