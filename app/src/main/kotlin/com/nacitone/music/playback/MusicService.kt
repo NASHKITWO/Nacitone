@@ -112,7 +112,6 @@ import com.nacitone.music.constants.AudioQualityKey
 import com.nacitone.music.constants.AudioTrackPlaybackParamsKey
 import com.nacitone.music.constants.AutoDownloadOnLikeKey
 import com.nacitone.music.constants.AutoLoadMoreKey
-import com.nacitone.music.constants.AutoSkipNextOnErrorKey
 import com.nacitone.music.constants.AutoplayKey
 import com.nacitone.music.constants.CrossfadeDurationKey
 import com.nacitone.music.constants.CrossfadeEnabledKey
@@ -148,7 +147,6 @@ import com.nacitone.music.constants.ShufflePlaylistFirstKey
 import com.nacitone.music.constants.SimilarContent
 import com.nacitone.music.constants.SkipSilenceInstantKey
 import com.nacitone.music.constants.SkipSilenceKey
-import com.nacitone.music.constants.StopMusicOnTaskClearKey
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.nacitone.music.constants.LyricsOverlayEnabledKey
@@ -3011,13 +3009,9 @@ class MusicService :
             }
         }
 
-        if (dataStore.get(AutoSkipNextOnErrorKey, false)) {
-            Timber.tag(TAG).d("Auto-skipping to next track due to unrecoverable error")
-            skipOnError()
-        } else {
-            Timber.tag(TAG).d("Stopping playback due to unrecoverable error")
-            stopOnError()
-        }
+        // Mutlak: lagu yang gagal diputar selalu dilewati; skipOnError sendiri membatasi kegagalan beruntun.
+        Timber.tag(TAG).d("Auto-skipping to next track due to unrecoverable error")
+        skipOnError()
     }
 
     /**
@@ -3353,17 +3347,8 @@ class MusicService :
      * Handles final failure when all recovery attempts have been exhausted.
      */
     private fun handleFinalFailure() {
-        val autoSkipOnError = dataStore.get(AutoSkipNextOnErrorKey, false)
-        val autoplay = dataStore.get(AutoplayKey, true)
-        val canAdvance = player.hasNextMediaItem()
-
-        if (autoSkipOnError || (autoplay && canAdvance)) {
-            Timber.tag(TAG).d("All recovery attempts exhausted, auto-skipping to next track")
-            skipOnError()
-        } else {
-            Timber.tag(TAG).d("All recovery attempts exhausted, stopping playback")
-            stopOnError()
-        }
+        Timber.tag(TAG).d("All recovery attempts exhausted, auto-skipping to next track")
+        skipOnError()
     }
 
     override fun onDeviceVolumeChanged(
@@ -3903,20 +3888,69 @@ class MusicService :
                 startForeground(NOTIFICATION_ID, notification)
             }
             true
-        } catch (e: ForegroundServiceStartNotAllowedException) {
-            Timber.tag(TAG).w(e, deniedMessage)
-            if (stopOnFailure) {
-                stopSelf()
-            }
-            false
         } catch (e: Exception) {
-            Timber.tag(TAG).e(e, failureMessage)
-            reportException(e)
+            if (e is IllegalStateException && isForegroundServiceStartNotAllowedException(e)) {
+                Timber.tag(TAG).w(e, deniedMessage)
+            } else {
+                Timber.tag(TAG).e(e, failureMessage)
+                reportException(e)
+            }
             if (stopOnFailure) {
                 stopSelf()
             }
             false
         }
+
+
+    /** Baris lirik aktif ditampilkan sebagai subteks notifikasi pemutar (juga di layar kunci). */
+    private fun setupLyricsInNotification(lyricsFlow: kotlinx.coroutines.flow.Flow<LyricsEntity?>) {
+        combine(
+            dataStore.data.map { it[com.nacitone.music.constants.LyricsInNotificationKey] ?: true }.distinctUntilChanged(),
+            lyricsFlow,
+        ) { enabled, entity -> if (enabled) entity else null }
+            .collectLatest(scope) { entity ->
+                val raw = entity?.lyrics
+                val lines =
+                    if (raw != null && raw != LyricsEntity.LYRICS_NOT_FOUND && lyricsTextLooksSynced(raw)) {
+                        LyricsUtils.parseLyrics(raw).filter { it.text.isNotBlank() && !it.isBackground }
+                    } else {
+                        emptyList()
+                    }
+                var lastPosted: String? = null
+                while (true) {
+                    val base = latestMediaNotification
+                    if (lines.isEmpty() || base == null || taskCleared || !player.isPlaying) {
+                        // Tanpa lirik: kembalikan subteks bila sebelumnya kita ubah.
+                        if (lastPosted != null && base != null && !taskCleared && lines.isEmpty()) {
+                            postNotificationSubText(base, null)
+                            lastPosted = null
+                        }
+                        delay(1000)
+                        continue
+                    }
+                    val index = LyricsUtils.findCurrentLineIndex(lines, player.currentPosition)
+                    val line = if (index >= 0) lines[index].text else null
+                    if (line != lastPosted) {
+                        postNotificationSubText(base, line)
+                        lastPosted = line
+                    }
+                    delay(400)
+                }
+            }
+    }
+
+    private fun postNotificationSubText(base: Notification, text: String?) {
+        runCatching {
+            val updated =
+                Notification
+                    .Builder
+                    .recoverBuilder(this, base)
+                    .setSubText(text)
+                    .build()
+            getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, updated)
+            latestMediaNotification = updated
+        }.onFailure { Timber.tag(TAG).w(it, "Lirik notifikasi gagal") }
+    }
 
     /** Lirik mengambang: tampil hanya saat aplikasi di latar belakang, izin diberikan, dan ada lagu. */
     private fun setupLyricsOverlay() {
@@ -3944,6 +3978,7 @@ class MusicService :
                 .flatMapLatest { md ->
                     if (md == null) kotlinx.coroutines.flow.flowOf(null) else database.lyrics(md.id)
                 }
+        setupLyricsInNotification(lyricsFlow)
         combine(
             dataStore.data.map { it[LyricsOverlayEnabledKey] ?: true }.distinctUntilChanged(),
             appInForeground,
@@ -4092,11 +4127,8 @@ class MusicService :
         }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (dataStore.get(StopMusicOnTaskClearKey, false)) {
-            stopOnTaskClear()
-        } else {
-            super.onTaskRemoved(rootIntent)
-        }
+        // Mutlak: jendela aplikasi dihapus dari recents = pemutaran berhenti.
+        stopOnTaskClear()
     }
 
     /**
@@ -4152,8 +4184,6 @@ class MusicService :
         if (taskCleared) return
         try {
             super.onUpdateNotification(session, startInForegroundRequired)
-        } catch (e: ForegroundServiceStartNotAllowedException) {
-            handleForegroundServiceStartNotAllowed(e)
         } catch (e: IllegalStateException) {
             if (isForegroundServiceStartNotAllowedException(e)) {
                 handleForegroundServiceStartNotAllowed(e)

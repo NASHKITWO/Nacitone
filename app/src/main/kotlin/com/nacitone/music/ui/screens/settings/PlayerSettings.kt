@@ -52,7 +52,6 @@ import com.nacitone.music.constants.CrossfadeEnabledKey
 import com.nacitone.music.constants.CrossfadeGaplessKey
 import com.nacitone.music.constants.AutoLoadMoreKey
 import com.nacitone.music.constants.AutoRadioQueueKey
-import com.nacitone.music.constants.AutoSkipNextOnErrorKey
 import com.nacitone.music.constants.AutoplayKey
 import com.nacitone.music.constants.DisableLoadMoreWhenRepeatAllKey
 import com.nacitone.music.constants.EnableGoogleCastKey
@@ -71,7 +70,6 @@ import com.nacitone.music.constants.ShufflePlaylistFirstKey
 import com.nacitone.music.constants.SimilarContent
 import com.nacitone.music.constants.SkipSilenceInstantKey
 import com.nacitone.music.constants.SkipSilenceKey
-import com.nacitone.music.constants.StopMusicOnTaskClearKey
 import com.nacitone.music.constants.VarispeedKey
 import com.nacitone.music.ui.component.DefaultDialog
 import com.nacitone.music.ui.component.EnumDialog
@@ -201,10 +199,6 @@ fun PlayerSettings(
         key = SimilarContent,
         defaultValue = true
     )
-    val (autoSkipNextOnError, onAutoSkipNextOnErrorChange) = rememberPreference(
-        AutoSkipNextOnErrorKey,
-        defaultValue = false
-    )
     val (autoplay, onAutoplayChange) = rememberPreference(
         AutoplayKey,
         defaultValue = true
@@ -225,12 +219,12 @@ fun PlayerSettings(
         PreventDuplicateTracksInQueueKey,
         defaultValue = false
     )
-    val (stopMusicOnTaskClear, onStopMusicOnTaskClearChange) = rememberPreference(
-        StopMusicOnTaskClearKey,
-        defaultValue = false
-    )
     val (lyricsOverlayEnabled, onLyricsOverlayEnabledChange) = rememberPreference(
         com.nacitone.music.constants.LyricsOverlayEnabledKey,
+        defaultValue = true
+    )
+    val (lyricsInNotification, onLyricsInNotificationChange) = rememberPreference(
+        com.nacitone.music.constants.LyricsInNotificationKey,
         defaultValue = true
     )
     val overlayContext = androidx.compose.ui.platform.LocalContext.current
@@ -1131,27 +1125,6 @@ fun PlayerSettings(
                         )
                     },
                     onClick = { onPreventDuplicateTracksInQueueChange(!preventDuplicateTracksInQueue) }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.skip_next),
-                    title = { Text(stringResource(R.string.auto_skip_next_on_error)) },
-                    description = { Text(stringResource(R.string.auto_skip_next_on_error_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = autoSkipNextOnError,
-                            onCheckedChange = onAutoSkipNextOnErrorChange,
-                            thumbContent = {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (autoSkipNextOnError) R.drawable.check else R.drawable.close
-                                    ),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                                )
-                            }
-                        )
-                    },
-                    onClick = { onAutoSkipNextOnErrorChange(!autoSkipNextOnError) }
                 )
             )
         )
@@ -1209,16 +1182,17 @@ fun PlayerSettings(
                     onClick = { toggleLyricsOverlay(!lyricsOverlayEnabled) }
                 ),
                 Material3SettingsItem(
-                    icon = painterResource(R.drawable.clear_all),
-                    title = { Text(stringResource(R.string.stop_music_on_task_clear)) },
+                    icon = painterResource(R.drawable.lyrics),
+                    title = { Text(stringResource(R.string.lyrics_in_notification)) },
+                    description = { Text(stringResource(R.string.lyrics_in_notification_desc)) },
                     trailingContent = {
                         Switch(
-                            checked = stopMusicOnTaskClear,
-                            onCheckedChange = onStopMusicOnTaskClearChange,
+                            checked = lyricsInNotification,
+                            onCheckedChange = onLyricsInNotificationChange,
                             thumbContent = {
                                 Icon(
                                     painter = painterResource(
-                                        id = if (stopMusicOnTaskClear) R.drawable.check else R.drawable.close
+                                        id = if (lyricsInNotification) R.drawable.check else R.drawable.close
                                     ),
                                     contentDescription = null,
                                     modifier = Modifier.size(SwitchDefaults.IconSize)
@@ -1226,7 +1200,7 @@ fun PlayerSettings(
                             }
                         )
                     },
-                    onClick = { onStopMusicOnTaskClearChange(!stopMusicOnTaskClear) }
+                    onClick = { onLyricsInNotificationChange(!lyricsInNotification) }
                 ),
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.volume_off_pause),

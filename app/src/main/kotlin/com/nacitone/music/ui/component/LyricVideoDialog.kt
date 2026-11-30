@@ -39,6 +39,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -91,6 +93,8 @@ fun LyricVideoDialog(
     lyricsRaw: String,
     startPositionMs: Long,
     onDismiss: () -> Unit,
+    quick: Boolean = false,
+    lengthOverride: LyricVideoLength? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -134,8 +138,8 @@ fun LyricVideoDialog(
         }
     val songMs = mediaMetadata.duration * 1000L
     val durationMs =
-        remember(length, startMs, songMs) {
-            val wanted = length.seconds * 1000L
+        remember(length, lengthOverride, startMs, songMs) {
+            val wanted = (lengthOverride ?: length).seconds * 1000L
             if (songMs > 0) wanted.coerceAtMost((songMs - startMs).coerceAtLeast(5000L)) else wanted
         }
 
@@ -143,8 +147,10 @@ fun LyricVideoDialog(
     // Pratinjau hidup: potongan 8 detik pertama diputar berulang, jadi sorotan karaoke dan visualizer terlihat bergerak.
     val previewBitmap = remember { Bitmap.createBitmap(360, 640, Bitmap.Config.ARGB_8888) }
     var previewTick by remember { mutableStateOf(0) }
-    LaunchedEffect(style, cover, lines, startMs) {
-        if (lines.isEmpty()) return@LaunchedEffect
+    val busy = state is VideoState.Working
+    LaunchedEffect(style, cover, lines, startMs, busy) {
+        // Saat video dibuat, pratinjau berhenti supaya tidak berebut CPU dengan encoder.
+        if (lines.isEmpty() || busy) return@LaunchedEffect
         val renderer =
             LyricVideoRenderer(context, 360, 640, style, mediaMetadata.title, artist, cover, lines, startMs, startMs + 30_000)
         val canvas = Canvas(previewBitmap)
@@ -186,6 +192,17 @@ fun LyricVideoDialog(
                     state = VideoState.Failed(e.message ?: e.javaClass.simpleName)
                 }
             }
+    }
+
+    // Mode cepat: pakai gaya, panjang, dan kualitas tersimpan, lalu langsung mulai membuat video.
+    if (quick) {
+        LaunchedEffect(synced, lines.isNotEmpty()) {
+            if (!synced || lines.isEmpty() || state !is VideoState.Idle) return@LaunchedEffect
+            if (mediaMetadata.thumbnailUrl != null) {
+                kotlinx.coroutines.withTimeoutOrNull(4000) { snapshotFlow { cover }.first { it != null } }
+            }
+            if (state is VideoState.Idle) start()
+        }
     }
 
     if (showPicker) {

@@ -829,4 +829,13 @@
     <string name="lyric_video_error">Gagal membuat video: %1$s</string>
     <string name="lyric_video_need_synced">Lagu ini belum punya lirik bersinkron, jadi video lirik belum bisa dibuat.</string>
     <string name="lyric_video_settings_desc">Gaya, durasi, dan kualitas bawaan video lirik</string>
+    <string name="lyrics_in_notification">Lirik di notifikasi</string>
+    <string name="lyrics_in_notification_desc">Tampilkan baris lirik yang sedang dinyanyikan di notifikasi pemutar dan layar kunci</string>
+    <string name="lyric_video_quick">Video lirik cepat</string>
+    <string name="snippet_card">Kartu cuplikan lagu</string>
+    <string name="snippet_card_image">Bagikan gambar</string>
+    <string name="snippet_card_video">Bagikan video 15 dtk</string>
+    <string name="history_per_day">Per hari</string>
+    <string name="history_pick_date">Pilih tanggal</string>
+    <string name="history_all_days">Semua hari</string>
 </resources>

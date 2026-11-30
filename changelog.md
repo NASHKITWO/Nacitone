@@ -1,3 +1,21 @@
+# Nacitone 1.4.12
+
+## Fitur baru
+- Lirik di notifikasi: baris lirik yang sedang dinyanyikan tampil di notifikasi pemutar dan layar kunci. Bisa dimatikan di Pengaturan, Pemutar
+- Video lirik cepat: satu ketukan dari menu lirik membuat video dengan gaya, durasi, dan kualitas yang tersimpan
+- Kartu cuplikan lagu: bagikan gambar 1080x1920 atau video 15 detik berisi sampul dan lirik dari menu lirik
+- Riwayat per hari: layar Riwayat bisa dikelompokkan per hari dan difilter dengan pemilih tanggal
+- Tombol "Video lirik" langsung di menu lirik
+- Kartu pembaruan baru: tampilan kaca dengan catatan perubahan, tombol Perbarui, dan Nanti
+
+## Perubahan
+- Musik selalu berhenti saat aplikasi ditutup dari daftar tugas (pengaturannya dihapus)
+- Lagu yang gagal diputar selalu dilewati otomatis (pengaturannya dihapus)
+
+## Perbaikan
+- Perbaikan crash di Android 11 ke bawah pada layanan latar depan
+- Pratinjau video lirik tidak lagi membebani CPU saat video dibuat
+
 # Nacitone 1.4.11
 
 ## Fitur baru

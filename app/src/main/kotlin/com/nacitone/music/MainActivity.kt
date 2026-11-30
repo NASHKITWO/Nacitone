@@ -9,7 +9,6 @@ import androidx.compose.foundation.Image
 import com.nacitone.music.ui.component.ambientGlow
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.ForegroundServiceStartNotAllowedException
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
@@ -140,9 +139,8 @@ import com.nacitone.music.constants.AppLanguageKey
 import com.nacitone.music.constants.CheckForUpdatesKey
 import com.nacitone.music.constants.DefaultOpenTabKey
 import com.nacitone.music.constants.DismissedStandaloneUpdateKey
-import com.nacitone.music.ui.component.UpdateInstallBlock
+import com.nacitone.music.ui.component.UpdateCard
 import com.nacitone.music.utils.ApkInstaller
-import com.nacitone.music.utils.UpdateInstallState
 import com.nacitone.music.constants.DensityScaleKey
 import com.nacitone.music.constants.DisableScreenshotKey
 import com.nacitone.music.constants.EnableHighRefreshRateKey
@@ -165,7 +163,6 @@ import com.nacitone.music.constants.SYSTEM_DEFAULT
 import com.nacitone.music.constants.SimpMusicMigrationDoneKey
 import com.nacitone.music.constants.SlimNavBarHeight
 import com.nacitone.music.constants.SlimNavBarKey
-import com.nacitone.music.constants.StopMusicOnTaskClearKey
 import com.nacitone.music.constants.UpdateNotificationsEnabledKey
 import com.nacitone.music.constants.UseNewMiniPlayerDesignKey
 import com.nacitone.music.constants.VideoThumbnailMigrationDoneKey
@@ -357,9 +354,8 @@ class MainActivity : FragmentActivity() {
                 } else {
                     startService(serviceIntent)
                 }
-            } catch (e: ForegroundServiceStartNotAllowedException) {
-                Timber.w(e, "Cannot start foreground service from background")
             } catch (e: IllegalStateException) {
+                // Termasuk ForegroundServiceStartNotAllowedException (API 31+), yang turunan IllegalStateException.
                 Timber.w(e, "Failed to start foreground service")
             }
         }
@@ -389,7 +385,8 @@ class MainActivity : FragmentActivity() {
             listenTogetherManager.disconnect()
         }
         super.onDestroy()
-        val stopServiceOnClear = dataStore.get(StopMusicOnTaskClearKey, false) && isFinishing
+        // Mutlak: aplikasi ditutup (jendela dihapus) = musik berhenti, tanpa pengaturan.
+        val stopServiceOnClear = isFinishing
 
         // Full cleanup - only on actual destroy
         playerConnection?.dispose()
@@ -1418,63 +1415,15 @@ class MainActivity : FragmentActivity() {
                                     }
                                 }
                             }
-                            AlertDialog(
-                                onDismissRequest = dismissUpdate,
-                                title = { Text(stringResource(R.string.update_available_title)) },
-                                text = {
-                                    Column(
-                                        modifier =
-                                            Modifier
-                                                .heightIn(max = 480.dp)
-                                                .verticalScroll(rememberScrollState()),
-                                    ) {
-                                        Text(
-                                            text =
-                                                stringResource(
-                                                    R.string.update_available_message,
-                                                    update.release.versionName,
-                                                ),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                        )
-                                        UpdateInstallBlock()
-                                        Text(
-                                            text = stringResource(R.string.changelog),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-                                        )
-                                        Text(
-                                            text = update.release.description.ifBlank { stringResource(R.string.changelog_empty) },
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                    }
-                                },
-                                confirmButton = {
-                                    val installState by ApkInstaller.state.collectAsState()
-                                    val failed = installState is UpdateInstallState.Failed
-                                    Row {
-                                        if (failed) {
-                                            // Jalan keluar bila pemasangan dalam aplikasi gagal: unduh manual lewat browser.
-                                            TextButton(
-                                                onClick = {
-                                                    dismissUpdate()
-                                                    startActivity(Intent(Intent.ACTION_VIEW, update.downloadUrl.toUri()))
-                                                },
-                                            ) {
-                                                Text(stringResource(R.string.update_open_browser))
-                                            }
-                                        }
-                                        TextButton(
-                                            enabled = !ApkInstaller.isBusy,
-                                            onClick = { ApkInstaller.start(this@MainActivity, update.downloadUrl) },
-                                        ) {
-                                            Text(stringResource(R.string.update_action))
-                                        }
-                                    }
-                                },
-                                dismissButton = {
-                                    TextButton(onClick = dismissUpdate) {
-                                        Text(stringResource(R.string.kmp_upgrade_later))
-                                    }
+                            UpdateCard(
+                                currentVersion = BuildConfig.BASE_VERSION_NAME,
+                                newVersion = update.release.versionName,
+                                changelog = update.release.description,
+                                onUpdate = { ApkInstaller.start(this@MainActivity, update.downloadUrl) },
+                                onLater = dismissUpdate,
+                                onOpenBrowser = {
+                                    dismissUpdate()
+                                    startActivity(Intent(Intent.ACTION_VIEW, update.downloadUrl.toUri()))
                                 },
                             )
                         }

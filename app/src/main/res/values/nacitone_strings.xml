@@ -959,4 +959,13 @@
     <string name="lyric_video_error">Couldn\'t create the video: %1$s</string>
     <string name="lyric_video_need_synced">This song has no synced lyrics, so a lyric video can\'t be made.</string>
     <string name="lyric_video_settings_desc">Default style, length and quality for lyric videos</string>
+    <string name="lyrics_in_notification">Lyrics in notification</string>
+    <string name="lyrics_in_notification_desc">Show the current lyric line in the player notification and on the lock screen</string>
+    <string name="lyric_video_quick">Quick lyric video</string>
+    <string name="snippet_card">Snippet card</string>
+    <string name="snippet_card_image">Share as image</string>
+    <string name="snippet_card_video">Share 15s video</string>
+    <string name="history_per_day">Per day</string>
+    <string name="history_pick_date">Pick date</string>
+    <string name="history_all_days">All days</string>
 </resources>

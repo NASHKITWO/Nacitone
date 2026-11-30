@@ -26,6 +26,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -133,6 +134,40 @@ fun HistoryScreen(
     }
 
     val historySource by viewModel.historySource.collectAsStateWithLifecycle()
+    val perDay by viewModel.perDay.collectAsStateWithLifecycle()
+    val dayFilter by viewModel.dayFilter.collectAsStateWithLifecycle()
+    var showDatePicker by remember { mutableStateOf(false) }
+    if (showDatePicker) {
+        val pickerState =
+            androidx.compose.material3.rememberDatePickerState(
+                initialSelectedDateMillis =
+                    (dayFilter ?: java.time.LocalDate.now())
+                        .atStartOfDay(java.time.ZoneOffset.UTC)
+                        .toInstant()
+                        .toEpochMilli(),
+            )
+        androidx.compose.material3.DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { ms ->
+                        viewModel.dayFilter.value =
+                            java.time.Instant
+                                .ofEpochMilli(ms)
+                                .atZone(java.time.ZoneOffset.UTC)
+                                .toLocalDate()
+                    }
+                    showDatePicker = false
+                }) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    viewModel.dayFilter.value = null
+                    showDatePicker = false
+                }) { Text(stringResource(R.string.history_all_days)) }
+            },
+        ) { androidx.compose.material3.DatePicker(state = pickerState) }
+    }
 
     val historyPage by viewModel.historyPage.collectAsStateWithLifecycle()
 
@@ -152,6 +187,10 @@ fun HistoryScreen(
             DateAgo.ThisWeek -> stringResource(R.string.this_week)
             DateAgo.LastWeek -> stringResource(R.string.last_week)
             is DateAgo.Other -> dateAgo.date.format(DateTimeFormatter.ofPattern("yyyy/MM"))
+            is DateAgo.Day ->
+                dateAgo.date.format(
+                    DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL),
+                )
         }
 
     val filteredEvents =
@@ -539,6 +578,30 @@ fun HistoryScreen(
                     )
                 }
             } else if (!isSearching) {
+                IconButton(onClick = { viewModel.perDay.value = !perDay }) {
+                    Icon(
+                        painter = painterResource(R.drawable.list),
+                        contentDescription = stringResource(R.string.history_per_day),
+                        tint =
+                            if (perDay || dayFilter != null) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                LocalContentColor.current
+                            },
+                    )
+                }
+                IconButton(onClick = { showDatePicker = true }) {
+                    Icon(
+                        painter = painterResource(R.drawable.history),
+                        contentDescription = stringResource(R.string.history_pick_date),
+                        tint =
+                            if (dayFilter != null) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                LocalContentColor.current
+                            },
+                    )
+                }
                 IconButton(
                     onClick = { isSearching = true },
                 ) {
