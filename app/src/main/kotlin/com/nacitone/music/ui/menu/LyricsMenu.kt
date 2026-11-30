@@ -130,6 +130,15 @@ fun LyricsMenu(
 
     var showVideoDialog by remember { mutableStateOf(false) }
     var quickVideo by remember { mutableStateOf(false) }
+    var showSnippetCard by remember { mutableStateOf(false) }
+    if (showSnippetCard) {
+        com.nacitone.music.ui.component.SnippetCardDialog(
+            mediaMetadata = mediaMetadataProvider(),
+            lyricsRaw = lyricsProvider()?.lyrics.orEmpty(),
+            positionMs = LocalPlayerConnection.current?.player?.currentPosition ?: 0L,
+            onDismiss = { showSnippetCard = false },
+        )
+    }
     val playerConnection = LocalPlayerConnection.current
     if (showVideoDialog) {
         LyricVideoDialog(
@@ -467,6 +476,20 @@ fun LyricsMenu(
                             onClick = {
                                 quickVideo = false
                                 showVideoDialog = true
+                            },
+                        ),
+                        NewAction(
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.lyrics),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            text = stringResource(R.string.snippet_card),
+                            onClick = {
+                                showSnippetCard = true
                             },
                         ),
                         NewAction(

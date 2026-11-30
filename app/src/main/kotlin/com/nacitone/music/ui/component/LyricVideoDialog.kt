@@ -94,6 +94,7 @@ fun LyricVideoDialog(
     startPositionMs: Long,
     onDismiss: () -> Unit,
     quick: Boolean = false,
+    lengthOverride: LyricVideoLength? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -137,8 +138,8 @@ fun LyricVideoDialog(
         }
     val songMs = mediaMetadata.duration * 1000L
     val durationMs =
-        remember(length, startMs, songMs) {
-            val wanted = length.seconds * 1000L
+        remember(length, lengthOverride, startMs, songMs) {
+            val wanted = (lengthOverride ?: length).seconds * 1000L
             if (songMs > 0) wanted.coerceAtMost((songMs - startMs).coerceAtLeast(5000L)) else wanted
         }
 

@@ -962,4 +962,7 @@
     <string name="lyrics_in_notification">Lyrics in notification</string>
     <string name="lyrics_in_notification_desc">Show the current lyric line in the player notification and on the lock screen</string>
     <string name="lyric_video_quick">Quick lyric video</string>
+    <string name="snippet_card">Snippet card</string>
+    <string name="snippet_card_image">Share as image</string>
+    <string name="snippet_card_video">Share 15s video</string>
 </resources>
