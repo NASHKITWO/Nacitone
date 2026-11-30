@@ -16,6 +16,7 @@ import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -53,6 +54,12 @@ class LyricVideoRenderer(
         cover?.takeIf { it.width > 0 && it.height > 0 }?.let { Bitmap.createScaledBitmap(it, 32, 32, true) }
     private val accents: IntArray = pickAccents(blur)
 
+    private val poster = style == LyricVideoStyle.POSTER
+    private val vinyl = style == LyricVideoStyle.VINYL
+    private val accentBar = style == LyricVideoStyle.NEON || style == LyricVideoStyle.AURORA || style == LyricVideoStyle.VINYL
+    private val posterBase: Int =
+        FloatArray(3).also { Color.colorToHSV(accents[0], it); it[1] = 0.75f; it[2] = 0.55f }.let { Color.HSVToColor(it) }
+
     private val layoutCache = HashMap<Int, Layouts>()
     private val ice = 0xFFDDE6F5.toInt()
 
@@ -62,6 +69,7 @@ class LyricVideoRenderer(
         canvas.save()
         canvas.scale(scale, scale)
         drawBackground(canvas, tMs)
+        if (!poster) drawParticles(canvas, tMs)
         drawHeader(canvas)
         drawCoverCard(canvas, tMs)
         drawLyrics(canvas, tMs)
@@ -92,6 +100,22 @@ class LyricVideoRenderer(
                     c.drawRect(0f, 0f, LOGICAL_W, LOGICAL_H, paint)
                 }
             }
+            LyricVideoStyle.POSTER -> {
+                c.drawColor(0xFF000000.toInt())
+                val sway = 0.5f + 0.5f * sin(seconds * 0.5f)
+                c.drawRect(
+                    0f, 0f, LOGICAL_W, LOGICAL_H,
+                    Paint().apply {
+                        shader =
+                            LinearGradient(
+                                0f, 0f, LOGICAL_W * (0.6f + 0.4f * sway), LOGICAL_H,
+                                intArrayOf(posterBase, withAlpha(posterBase, 0xAA), 0xFF050507.toInt()),
+                                floatArrayOf(0f, 0.45f, 1f),
+                                Shader.TileMode.CLAMP,
+                            )
+                    },
+                )
+            }
             LyricVideoStyle.NEON -> {
                 c.drawColor(0xFF040406.toInt())
                 glow(c, 120f, 260f, 640f, accents[0], 0x99)
@@ -114,6 +138,7 @@ class LyricVideoRenderer(
                 }
             }
         }
+        if (poster) return
         val scrimTop = if (style == LyricVideoStyle.COVER) 0x40000000 else 0x66000000
         c.drawRect(
             0f, 0f, LOGICAL_W, LOGICAL_H,
@@ -144,7 +169,7 @@ class LyricVideoRenderer(
         val gap = 6f
         val barWidth = (600f - gap * (count - 1)) / count
         val baseline = 1166f
-        val neon = style == LyricVideoStyle.NEON || style == LyricVideoStyle.AURORA
+        val neon = style == LyricVideoStyle.NEON || style == LyricVideoStyle.AURORA || vinyl
         for (i in 0 until count) {
             val wave = kotlin.math.abs(sin(t / (240f + i * 11f) + i * 0.7f))
             val breathe = 0.6f + 0.4f * sin(t / 900f + i * 0.5f)
@@ -168,7 +193,103 @@ class LyricVideoRenderer(
         c.drawText(appName, 104f, 94f, p)
     }
 
+    private fun drawParticles(c: Canvas, t: Long) {
+        val seconds = t / 1000f
+        for (i in 0 until 16) {
+            val x = (i * 137.5f) % LOGICAL_W + 14f * sin(seconds * 1.1f + i)
+            val y = LOGICAL_H - ((seconds * (18f + (i % 5) * 9f) + i * 83f) % (LOGICAL_H + 40f))
+            val r = 2f + (i % 3)
+            c.drawCircle(x, y, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(accents[i % accents.size], 0x59) })
+        }
+    }
+
+    private fun drawVinyl(c: Canvas, t: Long) {
+        val cx = LOGICAL_W / 2
+        val cy = 400f
+        val radius = 232f
+        c.drawCircle(
+            cx, cy, radius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFF0B0B0D.toInt()
+                setShadowLayer(60f, 0f, 26f, 0xAA000000.toInt())
+            },
+        )
+        c.save()
+        c.rotate(t * 0.06f, cx, cy)
+        for (i in 0 until 11) {
+            val rr = 112f + i * 11f
+            c.drawCircle(
+                cx, cy, rr,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    this.style = Paint.Style.STROKE
+                    strokeWidth = 1.5f
+                    color = 0x1FFFFFFF
+                },
+            )
+        }
+        c.drawCircle(
+            cx, cy, radius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader =
+                    SweepGradient(
+                        cx, cy,
+                        intArrayOf(0x00FFFFFF, 0x38FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x38FFFFFF, 0x00FFFFFF, 0x00FFFFFF),
+                        floatArrayOf(0f, 0.1f, 0.2f, 0.5f, 0.6f, 0.7f, 1f),
+                    )
+            },
+        )
+        val label = RectF(cx - 92f, cy - 92f, cx + 92f, cy + 92f)
+        val src = cover
+        if (src != null && src.width > 0 && src.height > 0) {
+            val side = minOf(src.width, src.height)
+            val rect = Rect((src.width - side) / 2, (src.height - side) / 2, (src.width + side) / 2, (src.height + side) / 2)
+            val save = c.save()
+            c.clipPath(Path().apply { addCircle(cx, cy, 92f, Path.Direction.CW) })
+            c.drawBitmap(src, rect, label, Paint().apply { isAntiAlias = true; isFilterBitmap = true })
+            c.restoreToCount(save)
+        } else {
+            c.drawCircle(cx, cy, 92f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accents[0] })
+        }
+        c.drawCircle(cx, cy, 92f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.STROKE; strokeWidth = 3f; color = 0x55FFFFFF })
+        c.drawCircle(cx, cy, 9f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF050506.toInt() })
+        c.restore()
+        c.drawCircle(cx, cy, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.STROKE; strokeWidth = 2f; color = 0x33FFFFFF })
+    }
+
+    private fun drawPosterHeader(c: Canvas) {
+        val box = RectF(60f, 150f, 210f, 300f)
+        c.drawRoundRect(box, 28f, 28f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33000000; setShadowLayer(30f, 0f, 14f, 0x88000000.toInt()) })
+        val src = cover
+        if (src != null && src.width > 0 && src.height > 0) {
+            val side = minOf(src.width, src.height)
+            val rect = Rect((src.width - side) / 2, (src.height - side) / 2, (src.width + side) / 2, (src.height + side) / 2)
+            val save = c.save()
+            c.clipPath(Path().apply { addRoundRect(box, 28f, 28f, Path.Direction.CW) })
+            c.drawBitmap(src, rect, box, Paint().apply { isAntiAlias = true; isFilterBitmap = true })
+            c.restoreToCount(save)
+        } else {
+            logo?.let { it.setBounds(85, 175, 185, 275); it.draw(c) }
+        }
+        val titlePaint = text(40f, Color.WHITE, bold = true, serif = true)
+        c.drawText(ellipsize(title, titlePaint, 450f), 236f, 218f, titlePaint)
+        val artistPaint = text(28f, 0xCCFFFFFF.toInt(), bold = false)
+        c.drawText(ellipsize(artist, artistPaint, 450f), 236f, 264f, artistPaint)
+        c.drawRect(60f, 340f, 140f, 346f, Paint().apply { color = 0xE6FFFFFF.toInt() })
+    }
+
     private fun drawCoverCard(c: Canvas, t: Long) {
+        if (poster) {
+            drawPosterHeader(c)
+            return
+        }
+        if (vinyl) {
+            drawVinyl(c, t)
+            val tp = text(40f, Color.WHITE, bold = true, serif = true).apply { textAlign = Paint.Align.CENTER }
+            c.drawText(ellipsize(title, tp, 620f), LOGICAL_W / 2, 700f, tp)
+            val ap = text(28f, 0xB3FFFFFF.toInt(), bold = false).apply { textAlign = Paint.Align.CENTER }
+            c.drawText(ellipsize(artist, ap, 620f), LOGICAL_W / 2, 746f, ap)
+            return
+        }
         val pulse = 1f + 0.012f * sin(t / 600f)
         val size = 400f
         val box = RectF(LOGICAL_W / 2 - size / 2, 170f, LOGICAL_W / 2 + size / 2, 170f + size)
@@ -219,7 +340,7 @@ class LyricVideoRenderer(
 
     private fun drawLyrics(c: Canvas, t: Long) {
         val index = LyricsUtils.findCurrentLineIndex(lines, t)
-        val anchorY = 930f
+        val anchorY = if (poster) 720f else if (vinyl) 960f else 930f
 
         if (index < 0) {
             // Intro instrumental: tiga titik yang berdenyut bergantian.
@@ -268,9 +389,11 @@ class LyricVideoRenderer(
     }
 
     private fun drawSideLine(c: Canvas, text: String, baseline: Float, alpha: Float, below: Boolean) {
-        val p = text(30f, withAlpha(Color.WHITE, (alpha * 255).toInt()), bold = false).apply { textAlign = Paint.Align.CENTER }
+        val p = text(if (poster) 34f else 30f, withAlpha(Color.WHITE, (alpha * 255).toInt()), bold = false).apply {
+            textAlign = if (poster) Paint.Align.LEFT else Paint.Align.CENTER
+        }
         val y = if (below) baseline else baseline
-        c.drawText(ellipsize(text, p, 600f), LOGICAL_W / 2, y, p)
+        c.drawText(ellipsize(text, p, 600f), if (poster) 60f else LOGICAL_W / 2, y, p)
     }
 
     private fun drawProgress(c: Canvas, t: Long) {
@@ -280,7 +403,7 @@ class LyricVideoRenderer(
         val track = RectF(left, y, right, y + 6f)
         c.drawRoundRect(track, 3f, 3f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33FFFFFF })
         val f = ((t - startMs).toFloat() / (endMs - startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
-        c.drawRoundRect(RectF(left, y, left + (right - left) * f, y + 6f), 3f, 3f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6FFFFFF.toInt() })
+        c.drawRoundRect(RectF(left, y, left + (right - left) * f, y + 6f), 3f, 3f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (accentBar) accents[0] else 0xE6FFFFFF.toInt() })
         val small = text(22f, 0x99FFFFFF.toInt(), bold = false)
         c.drawText(format(t), left, y + 38f, small)
         small.textAlign = Paint.Align.RIGHT
@@ -299,7 +422,12 @@ class LyricVideoRenderer(
     private fun layoutsFor(index: Int): Layouts =
         layoutCache.getOrPut(index) {
             val text = lines[index].text
-            val size = if (text.length > 70) 36f else if (text.length > 40) 42f else 50f
+            val size =
+                if (poster) {
+                    if (text.length > 70) 44f else if (text.length > 40) 54f else 66f
+                } else {
+                    if (text.length > 70) 36f else if (text.length > 40) 42f else 50f
+                }
             fun build(color: Int, glow: Boolean): StaticLayout {
                 val paint =
                     text(size, color, bold = true, serif = true).apply {
@@ -309,11 +437,11 @@ class LyricVideoRenderer(
                     }
                 return StaticLayout.Builder
                     .obtain(text, 0, text.length, paint, 600)
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setAlignment(if (poster) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_CENTER)
                     .setLineSpacing(6f, 1f)
                     .build()
             }
-            Layouts(build(0x8CFFFFFF.toInt(), false), build(Color.WHITE, true))
+            Layouts(build(if (poster) 0x66FFFFFF else 0x8CFFFFFF.toInt(), false), build(Color.WHITE, true))
         }
 
     private fun text(size: Float, color: Int, bold: Boolean, serif: Boolean = false) =

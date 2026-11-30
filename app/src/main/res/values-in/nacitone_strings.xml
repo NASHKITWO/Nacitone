@@ -838,4 +838,6 @@
     <string name="history_per_day">Per hari</string>
     <string name="history_pick_date">Pilih tanggal</string>
     <string name="history_all_days">Semua hari</string>
+    <string name="lyric_video_style_vinyl">Piringan hitam</string>
+    <string name="lyric_video_style_poster">Poster</string>
 </resources>

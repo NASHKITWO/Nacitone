@@ -968,4 +968,6 @@
     <string name="history_per_day">Per day</string>
     <string name="history_pick_date">Pick date</string>
     <string name="history_all_days">All days</string>
+    <string name="lyric_video_style_vinyl">Vinyl</string>
+    <string name="lyric_video_style_poster">Poster</string>
 </resources>
