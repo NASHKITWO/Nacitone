@@ -223,6 +223,10 @@ fun PlayerSettings(
         com.nacitone.music.constants.LyricsOverlayEnabledKey,
         defaultValue = true
     )
+    val (lyricsInNotification, onLyricsInNotificationChange) = rememberPreference(
+        com.nacitone.music.constants.LyricsInNotificationKey,
+        defaultValue = true
+    )
     val overlayContext = androidx.compose.ui.platform.LocalContext.current
     val toggleLyricsOverlay: (Boolean) -> Unit = { enable ->
         if (enable && !android.provider.Settings.canDrawOverlays(overlayContext)) {
@@ -1176,6 +1180,27 @@ fun PlayerSettings(
                         )
                     },
                     onClick = { toggleLyricsOverlay(!lyricsOverlayEnabled) }
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.lyrics),
+                    title = { Text(stringResource(R.string.lyrics_in_notification)) },
+                    description = { Text(stringResource(R.string.lyrics_in_notification_desc)) },
+                    trailingContent = {
+                        Switch(
+                            checked = lyricsInNotification,
+                            onCheckedChange = onLyricsInNotificationChange,
+                            thumbContent = {
+                                Icon(
+                                    painter = painterResource(
+                                        id = if (lyricsInNotification) R.drawable.check else R.drawable.close
+                                    ),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize)
+                                )
+                            }
+                        )
+                    },
+                    onClick = { onLyricsInNotificationChange(!lyricsInNotification) }
                 ),
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.volume_off_pause),

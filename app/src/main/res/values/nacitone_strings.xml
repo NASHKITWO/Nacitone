@@ -959,4 +959,6 @@
     <string name="lyric_video_error">Couldn\'t create the video: %1$s</string>
     <string name="lyric_video_need_synced">This song has no synced lyrics, so a lyric video can\'t be made.</string>
     <string name="lyric_video_settings_desc">Default style, length and quality for lyric videos</string>
+    <string name="lyrics_in_notification">Lyrics in notification</string>
+    <string name="lyrics_in_notification_desc">Show the current lyric line in the player notification and on the lock screen</string>
 </resources>

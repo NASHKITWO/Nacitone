@@ -3901,6 +3901,56 @@ class MusicService :
             false
         }
 
+
+    /** Baris lirik aktif ditampilkan sebagai subteks notifikasi pemutar (juga di layar kunci). */
+    private fun setupLyricsInNotification(lyricsFlow: kotlinx.coroutines.flow.Flow<LyricsEntity?>) {
+        combine(
+            dataStore.data.map { it[com.nacitone.music.constants.LyricsInNotificationKey] ?: true }.distinctUntilChanged(),
+            lyricsFlow,
+        ) { enabled, entity -> if (enabled) entity else null }
+            .collectLatest(scope) { entity ->
+                val raw = entity?.lyrics
+                val lines =
+                    if (raw != null && raw != LyricsEntity.LYRICS_NOT_FOUND && lyricsTextLooksSynced(raw)) {
+                        LyricsUtils.parseLyrics(raw).filter { it.text.isNotBlank() && !it.isBackground }
+                    } else {
+                        emptyList()
+                    }
+                var lastPosted: String? = null
+                while (true) {
+                    val base = latestMediaNotification
+                    if (lines.isEmpty() || base == null || taskCleared || !player.isPlaying) {
+                        // Tanpa lirik: kembalikan subteks bila sebelumnya kita ubah.
+                        if (lastPosted != null && base != null && !taskCleared && lines.isEmpty()) {
+                            postNotificationSubText(base, null)
+                            lastPosted = null
+                        }
+                        delay(1000)
+                        continue
+                    }
+                    val index = LyricsUtils.findCurrentLineIndex(lines, player.currentPosition)
+                    val line = if (index >= 0) lines[index].text else null
+                    if (line != lastPosted) {
+                        postNotificationSubText(base, line)
+                        lastPosted = line
+                    }
+                    delay(400)
+                }
+            }
+    }
+
+    private fun postNotificationSubText(base: Notification, text: String?) {
+        runCatching {
+            val updated =
+                NotificationCompat
+                    .Builder.recoverBuilder(this, base)
+                    .setSubText(text)
+                    .build()
+            getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, updated)
+            latestMediaNotification = updated
+        }.onFailure { Timber.tag(TAG).w(it, "Lirik notifikasi gagal") }
+    }
+
     /** Lirik mengambang: tampil hanya saat aplikasi di latar belakang, izin diberikan, dan ada lagu. */
     private fun setupLyricsOverlay() {
         val overlay =
@@ -3927,6 +3977,7 @@ class MusicService :
                 .flatMapLatest { md ->
                     if (md == null) kotlinx.coroutines.flow.flowOf(null) else database.lyrics(md.id)
                 }
+        setupLyricsInNotification(lyricsFlow)
         combine(
             dataStore.data.map { it[LyricsOverlayEnabledKey] ?: true }.distinctUntilChanged(),
             appInForeground,
