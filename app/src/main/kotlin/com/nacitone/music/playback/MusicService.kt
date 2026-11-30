@@ -3942,8 +3942,9 @@ class MusicService :
     private fun postNotificationSubText(base: Notification, text: String?) {
         runCatching {
             val updated =
-                NotificationCompat
-                    .Builder.recoverBuilder(this, base)
+                Notification
+                    .Builder
+                    .recoverBuilder(this, base)
                     .setSubText(text)
                     .build()
             getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, updated)
