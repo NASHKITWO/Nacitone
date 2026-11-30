@@ -39,6 +39,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -91,6 +93,7 @@ fun LyricVideoDialog(
     lyricsRaw: String,
     startPositionMs: Long,
     onDismiss: () -> Unit,
+    quick: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -188,6 +191,17 @@ fun LyricVideoDialog(
                     state = VideoState.Failed(e.message ?: e.javaClass.simpleName)
                 }
             }
+    }
+
+    // Mode cepat: pakai gaya, panjang, dan kualitas tersimpan, lalu langsung mulai membuat video.
+    if (quick) {
+        LaunchedEffect(synced, lines.isNotEmpty()) {
+            if (!synced || lines.isEmpty() || state !is VideoState.Idle) return@LaunchedEffect
+            if (mediaMetadata.thumbnailUrl != null) {
+                kotlinx.coroutines.withTimeoutOrNull(4000) { snapshotFlow { cover }.first { it != null } }
+            }
+            if (state is VideoState.Idle) start()
+        }
     }
 
     if (showPicker) {

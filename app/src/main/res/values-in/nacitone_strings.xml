@@ -831,4 +831,5 @@
     <string name="lyric_video_settings_desc">Gaya, durasi, dan kualitas bawaan video lirik</string>
     <string name="lyrics_in_notification">Lirik di notifikasi</string>
     <string name="lyrics_in_notification_desc">Tampilkan baris lirik yang sedang dinyanyikan di notifikasi pemutar dan layar kunci</string>
+    <string name="lyric_video_quick">Video lirik cepat</string>
 </resources>

@@ -961,4 +961,5 @@
     <string name="lyric_video_settings_desc">Default style, length and quality for lyric videos</string>
     <string name="lyrics_in_notification">Lyrics in notification</string>
     <string name="lyrics_in_notification_desc">Show the current lyric line in the player notification and on the lock screen</string>
+    <string name="lyric_video_quick">Quick lyric video</string>
 </resources>

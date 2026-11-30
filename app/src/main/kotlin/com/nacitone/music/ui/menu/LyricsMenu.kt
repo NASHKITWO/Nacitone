@@ -129,6 +129,7 @@ fun LyricsMenu(
     }
 
     var showVideoDialog by remember { mutableStateOf(false) }
+    var quickVideo by remember { mutableStateOf(false) }
     val playerConnection = LocalPlayerConnection.current
     if (showVideoDialog) {
         LyricVideoDialog(
@@ -136,6 +137,7 @@ fun LyricsMenu(
             lyricsRaw = lyricsProvider()?.lyrics.orEmpty(),
             startPositionMs = playerConnection?.player?.currentPosition ?: 0L,
             onDismiss = { showVideoDialog = false },
+            quick = quickVideo,
         )
     }
 
@@ -463,6 +465,22 @@ fun LyricsMenu(
                             },
                             text = stringResource(R.string.lyric_video),
                             onClick = {
+                                quickVideo = false
+                                showVideoDialog = true
+                            },
+                        ),
+                        NewAction(
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.lyrics),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            text = stringResource(R.string.lyric_video_quick),
+                            onClick = {
+                                quickVideo = true
                                 showVideoDialog = true
                             },
                         ),
