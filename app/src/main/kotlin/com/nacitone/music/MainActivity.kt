@@ -164,7 +164,6 @@ import com.nacitone.music.constants.SYSTEM_DEFAULT
 import com.nacitone.music.constants.SimpMusicMigrationDoneKey
 import com.nacitone.music.constants.SlimNavBarHeight
 import com.nacitone.music.constants.SlimNavBarKey
-import com.nacitone.music.constants.StopMusicOnTaskClearKey
 import com.nacitone.music.constants.UpdateNotificationsEnabledKey
 import com.nacitone.music.constants.UseNewMiniPlayerDesignKey
 import com.nacitone.music.constants.VideoThumbnailMigrationDoneKey
@@ -387,7 +386,8 @@ class MainActivity : FragmentActivity() {
             listenTogetherManager.disconnect()
         }
         super.onDestroy()
-        val stopServiceOnClear = dataStore.get(StopMusicOnTaskClearKey, false) && isFinishing
+        // Mutlak: aplikasi ditutup (jendela dihapus) = musik berhenti, tanpa pengaturan.
+        val stopServiceOnClear = isFinishing
 
         // Full cleanup - only on actual destroy
         playerConnection?.dispose()

@@ -148,7 +148,6 @@ import com.nacitone.music.constants.ShufflePlaylistFirstKey
 import com.nacitone.music.constants.SimilarContent
 import com.nacitone.music.constants.SkipSilenceInstantKey
 import com.nacitone.music.constants.SkipSilenceKey
-import com.nacitone.music.constants.StopMusicOnTaskClearKey
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.nacitone.music.constants.LyricsOverlayEnabledKey
@@ -4090,11 +4089,8 @@ class MusicService :
         }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (dataStore.get(StopMusicOnTaskClearKey, false)) {
-            stopOnTaskClear()
-        } else {
-            super.onTaskRemoved(rootIntent)
-        }
+        // Mutlak: jendela aplikasi dihapus dari recents = pemutaran berhenti.
+        stopOnTaskClear()
     }
 
     /**

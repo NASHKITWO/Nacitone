@@ -71,7 +71,6 @@ import com.nacitone.music.constants.ShufflePlaylistFirstKey
 import com.nacitone.music.constants.SimilarContent
 import com.nacitone.music.constants.SkipSilenceInstantKey
 import com.nacitone.music.constants.SkipSilenceKey
-import com.nacitone.music.constants.StopMusicOnTaskClearKey
 import com.nacitone.music.constants.VarispeedKey
 import com.nacitone.music.ui.component.DefaultDialog
 import com.nacitone.music.ui.component.EnumDialog
@@ -223,10 +222,6 @@ fun PlayerSettings(
     )
     val (preventDuplicateTracksInQueue, onPreventDuplicateTracksInQueueChange) = rememberPreference(
         PreventDuplicateTracksInQueueKey,
-        defaultValue = false
-    )
-    val (stopMusicOnTaskClear, onStopMusicOnTaskClearChange) = rememberPreference(
-        StopMusicOnTaskClearKey,
         defaultValue = false
     )
     val (lyricsOverlayEnabled, onLyricsOverlayEnabledChange) = rememberPreference(
@@ -1207,26 +1202,6 @@ fun PlayerSettings(
                         )
                     },
                     onClick = { toggleLyricsOverlay(!lyricsOverlayEnabled) }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.clear_all),
-                    title = { Text(stringResource(R.string.stop_music_on_task_clear)) },
-                    trailingContent = {
-                        Switch(
-                            checked = stopMusicOnTaskClear,
-                            onCheckedChange = onStopMusicOnTaskClearChange,
-                            thumbContent = {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (stopMusicOnTaskClear) R.drawable.check else R.drawable.close
-                                    ),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                                )
-                            }
-                        )
-                    },
-                    onClick = { onStopMusicOnTaskClearChange(!stopMusicOnTaskClear) }
                 ),
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.volume_off_pause),

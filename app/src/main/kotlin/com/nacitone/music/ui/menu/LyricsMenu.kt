@@ -70,7 +70,9 @@ import com.nacitone.music.db.entities.SongEntity
 import com.nacitone.music.lyrics.LyricsTranslationHelper
 import com.nacitone.music.lyrics.LyricsUtils
 import com.nacitone.music.models.MediaMetadata
+import com.nacitone.music.LocalPlayerConnection
 import com.nacitone.music.ui.component.DefaultDialog
+import com.nacitone.music.ui.component.LyricVideoDialog
 import com.nacitone.music.ui.component.ListDialog
 import com.nacitone.music.ui.component.Material3MenuGroup
 import com.nacitone.music.ui.component.Material3MenuItemData
@@ -124,6 +126,17 @@ fun LyricsMenu(
 
     var showEditDialog by rememberSaveable {
         mutableStateOf(false)
+    }
+
+    var showVideoDialog by remember { mutableStateOf(false) }
+    val playerConnection = LocalPlayerConnection.current
+    if (showVideoDialog) {
+        LyricVideoDialog(
+            mediaMetadata = mediaMetadataProvider(),
+            lyricsRaw = lyricsProvider()?.lyrics.orEmpty(),
+            startPositionMs = playerConnection?.player?.currentPosition ?: 0L,
+            onDismiss = { showVideoDialog = false },
+        )
     }
 
     if (showEditDialog) {
@@ -437,6 +450,20 @@ fun LyricsMenu(
                             text = stringResource(R.string.search),
                             onClick = {
                                 showSearchDialog = true
+                            },
+                        ),
+                        NewAction(
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.lyrics),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            text = stringResource(R.string.lyric_video),
+                            onClick = {
+                                showVideoDialog = true
                             },
                         ),
                         NewAction(
