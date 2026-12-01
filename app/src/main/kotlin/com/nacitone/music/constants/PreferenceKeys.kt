@@ -682,7 +682,7 @@ val CountryCodeToName =
         "ZW" to "Zimbabwe",
     )
 
-enum class LyricVideoStyle { GLASS, COVER, AURORA, NEON }
+enum class LyricVideoStyle { GLASS, COVER, AURORA, NEON, VINYL, POSTER }
 
 enum class LyricVideoQuality(val width: Int, val height: Int, val bitrate: Int) {
     HD(720, 1280, 5_000_000),

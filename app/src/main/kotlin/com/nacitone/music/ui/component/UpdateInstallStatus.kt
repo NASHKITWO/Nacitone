@@ -105,7 +105,7 @@ fun UpdateInstallBlock(modifier: Modifier = Modifier) {
 }
 
 /** Satu baris changelog yang sudah dipilah: judul bagian, butir, atau teks biasa. */
-private sealed interface ChangelogLine {
+internal sealed interface ChangelogLine {
     data class Heading(val text: String) : ChangelogLine
 
     data class Bullet(val text: String) : ChangelogLine
@@ -113,7 +113,7 @@ private sealed interface ChangelogLine {
     data class Plain(val text: String) : ChangelogLine
 }
 
-private fun parseChangelog(raw: String): List<ChangelogLine> =
+internal fun parseChangelog(raw: String): List<ChangelogLine> =
     raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
         when {
             line.startsWith("#") -> ChangelogLine.Heading(line.trimStart('#').trim())
@@ -263,6 +263,42 @@ fun UpdateCard(
                 ) {
                     Text(stringResource(R.string.kmp_upgrade_later))
                 }
+            }
+        }
+    }
+}
+
+
+/** Daftar changelog yang rapi: judul bagian berwarna, butir dengan titik aksen. */
+@Composable
+fun ChangelogList(raw: String, modifier: Modifier = Modifier) {
+    val lines = remember(raw) { parseChangelog(raw) }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (lines.isEmpty()) {
+            Text(stringResource(R.string.changelog_empty), style = MaterialTheme.typography.bodySmall)
+        }
+        lines.forEach { line ->
+            when (line) {
+                is ChangelogLine.Heading ->
+                    Text(
+                        line.text,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                is ChangelogLine.Bullet ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Box(
+                            Modifier
+                                .padding(top = 7.dp, end = 10.dp)
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)),
+                        )
+                        Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                    }
+                is ChangelogLine.Plain -> Text(line.text, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

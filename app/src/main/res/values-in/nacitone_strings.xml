@@ -838,4 +838,13 @@
     <string name="history_per_day">Per hari</string>
     <string name="history_pick_date">Pilih tanggal</string>
     <string name="history_all_days">Semua hari</string>
+    <string name="lyric_video_style_vinyl">Piringan hitam</string>
+    <string name="lyric_video_style_poster">Poster</string>
+    <string name="lyrics_overlay_hint">Seret kartu untuk memindahkan. Tarik sudut kanan bawah atau cubit untuk mengubah ukuran.</string>
+    <string name="lyrics_overlay_reset">Atur ulang posisi lirik mengambang</string>
+    <string name="lyrics_overlay_reset_desc">Kembali ke posisi dan ukuran bawaan</string>
+    <string name="lyrics_overlay_reset_done">Posisi dan ukuran diatur ulang</string>
+    <string name="support_chip_free">Gratis</string>
+    <string name="support_chip_noads">Tanpa iklan</string>
+    <string name="support_chip_open">Sumber terbuka</string>
 </resources>

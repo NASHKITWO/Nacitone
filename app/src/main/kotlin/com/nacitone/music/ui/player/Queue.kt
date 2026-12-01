@@ -178,6 +178,18 @@ fun Queue(
 
     val currentWindowIndex by playerConnection.currentWindowIndex.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    var showLyricVideo by remember { mutableStateOf(false) }
+    if (showLyricVideo) {
+        val footerLyrics by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
+        mediaMetadata?.let { md ->
+            com.nacitone.music.ui.component.LyricVideoDialog(
+                mediaMetadata = md,
+                lyricsRaw = footerLyrics?.lyrics.orEmpty(),
+                startPositionMs = playerConnection.player.currentPosition,
+                onDismiss = { showLyricVideo = false },
+            )
+        } ?: run { showLyricVideo = false }
+    }
 
     val currentFormat by playerConnection.currentFormat.collectAsStateWithLifecycle(initialValue = null)
 
@@ -363,6 +375,18 @@ fun Queue(
                     )
 
                     PlayerQueueButton(
+                        icon = R.drawable.movie,
+                        onClick = { showLyricVideo = true },
+                        isActive = false,
+                        shape = middleShape,
+                        modifier = Modifier.size(buttonSize),
+                        textButtonColor = textButtonColor,
+                        iconButtonColor = iconButtonColor,
+                        iconSize = iconSize,
+                        textBackgroundColor = TextBackgroundColor,
+                    )
+
+                    PlayerQueueButton(
                         icon =
                             when (repeatMode) {
                                 Player.REPEAT_MODE_ALL -> R.drawable.repeat
@@ -533,6 +557,15 @@ fun Queue(
                                 modifier = Modifier.basicMarquee(),
                             )
                         }
+                    }
+
+                    IconButton(onClick = { showLyricVideo = true }) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.movie),
+                            contentDescription = stringResource(R.string.lyric_video),
+                            modifier = Modifier.size(22.dp),
+                            tint = TextBackgroundColor,
+                        )
                     }
                 }
             }

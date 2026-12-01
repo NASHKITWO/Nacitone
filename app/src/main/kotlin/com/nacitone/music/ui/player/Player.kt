@@ -5,6 +5,7 @@
 
 package com.nacitone.music.ui.player
 
+import com.nacitone.music.ui.component.GlassAlertDialog
 import androidx.activity.compose.BackHandler
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -522,7 +523,7 @@ fun BottomSheetPlayer(
 
 
     if (showSleepTimerDialog) {
-        AlertDialog(
+        GlassAlertDialog(
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { showSleepTimerDialog = false },
             icon = {

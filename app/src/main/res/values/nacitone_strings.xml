@@ -968,4 +968,13 @@
     <string name="history_per_day">Per day</string>
     <string name="history_pick_date">Pick date</string>
     <string name="history_all_days">All days</string>
+    <string name="lyric_video_style_vinyl">Vinyl</string>
+    <string name="lyric_video_style_poster">Poster</string>
+    <string name="lyrics_overlay_hint">Drag the card to move it. Pull the bottom-right corner or pinch to resize.</string>
+    <string name="lyrics_overlay_reset">Reset floating lyrics position</string>
+    <string name="lyrics_overlay_reset_desc">Back to the default position and size</string>
+    <string name="lyrics_overlay_reset_done">Position and size reset</string>
+    <string name="support_chip_free">Free</string>
+    <string name="support_chip_noads">No ads</string>
+    <string name="support_chip_open">Open source</string>
 </resources>

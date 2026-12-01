@@ -54,7 +54,7 @@ fun PlaylistQrDialog(
     val failedTemplate = stringResource(R.string.failed_to_create_image)
     val shareTitle = stringResource(R.string.share)
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.qr_share_title)) },
         text = {

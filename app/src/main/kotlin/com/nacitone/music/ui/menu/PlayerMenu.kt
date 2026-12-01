@@ -5,6 +5,9 @@
 
 package com.nacitone.music.ui.menu
 
+import com.nacitone.music.ui.component.glassOutlinedTextFieldColors
+import com.nacitone.music.ui.component.GlassFieldShape
+import com.nacitone.music.ui.component.GlassAlertDialog
 import com.nacitone.music.ui.component.GlassTint
 import android.content.Context
 import android.content.Intent
@@ -759,7 +762,7 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
     val listenTogetherManager = com.nacitone.music.LocalListenTogetherManager.current
     val isInRoom = listenTogetherManager?.isInRoom ?: false
 
-    AlertDialog(
+    GlassAlertDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = {
@@ -825,7 +828,7 @@ fun SpeedDialog(onDismiss: () -> Unit) {
     }
     val listenTogetherManager = com.nacitone.music.LocalListenTogetherManager.current
 
-    AlertDialog(
+    GlassAlertDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = {
@@ -1884,13 +1887,8 @@ fun ListenTogetherDialog(
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors =
-                                OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                ),
+                            shape = GlassFieldShape,
+                            colors = glassOutlinedTextFieldColors(),
                             modifier = Modifier.fillMaxWidth(),
                         )
 
@@ -1923,13 +1921,8 @@ fun ListenTogetherDialog(
                                 )
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors =
-                                OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                ),
+                            shape = GlassFieldShape,
+                            colors = glassOutlinedTextFieldColors(),
                             modifier = Modifier.fillMaxWidth(),
                         )
 

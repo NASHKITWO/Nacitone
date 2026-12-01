@@ -5,6 +5,7 @@
 
 package com.nacitone.music
 
+import com.nacitone.music.ui.component.GlassAlertDialog
 import androidx.compose.foundation.Image
 import com.nacitone.music.ui.component.ambientGlow
 import android.Manifest
@@ -1375,7 +1376,7 @@ class MainActivity : FragmentActivity() {
                     }
 
                     pendingListenCode?.let { code ->
-                        AlertDialog(
+                        GlassAlertDialog(
                             onDismissRequest = { pendingListenCode = null },
                             title = { Text(stringResource(R.string.listen_link_join_title)) },
                             text = { Text(stringResource(R.string.listen_link_join_message, code)) },

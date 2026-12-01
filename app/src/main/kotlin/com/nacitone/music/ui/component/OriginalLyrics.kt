@@ -2008,7 +2008,9 @@ fun OriginalLyrics(
 
             BasicAlertDialog(onDismissRequest = { showColorPickerDialog = false }) {
                 Card(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = glassPanelColors(),
+                    border = glassCardBorder(),
                     modifier =
                         Modifier
                             .fillMaxWidth()

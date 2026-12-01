@@ -1,3 +1,18 @@
+# Nacitone 1.4.13
+
+## Fitur baru
+- Tombol Video lirik di footer pemutar, tepat di samping tombol lirik
+- Gaya video lirik baru: Piringan hitam (piringan berputar dengan sampul sebagai label) dan Poster (blok warna dari sampul, lirik besar rata kiri)
+- Video lirik: partikel cahaya melayang, dan bar progres memakai warna aksen sampul
+- Lirik mengambang bisa digeser ke mana saja dan ukurannya diatur sendiri: tarik sudut kanan bawah atau cubit dua jari. Gelembung logo menempel ke tepi layar. Posisi dan ukuran diingat
+- Pengaturan baru "Atur ulang posisi lirik mengambang"
+- Kartu dukungan, pop-up dukungan, kartu pengembang, catatan rilis, dan kartu integrasi tampil dengan cahaya aksen dan label Gratis, Tanpa iklan, Sumber terbuka
+- Catatan rilis menampilkan nomor versi dan daftar perubahan berpoin
+
+## Perubahan
+- Tombol "Aa" pada lirik mengambang dihapus; ukuran diatur langsung dengan gestur
+- Semua dialog aplikasi memakai gaya kaca yang seragam, begitu pula kolom teks di menu pemutar dan pencarian online
+
 # Nacitone 1.4.12
 
 ## Fitur baru

@@ -185,3 +185,29 @@ fun Modifier.ambientGlow(): Modifier =
             drawRect(bottom)
         }
     }
+
+
+/**
+ * Cahaya aksen lembut di pojok kiri atas dan kanan bawah, untuk kartu yang perlu menonjol
+ * (dukungan, catatan rilis). Dipasang setelah clip bentuk kartu agar cahaya tidak keluar dari sudut bulat.
+ */
+fun Modifier.accentGlow(color: Color): Modifier =
+    drawWithCache {
+        val r = size.maxDimension
+        val a =
+            Brush.radialGradient(
+                listOf(color.copy(alpha = 0.26f), Color.Transparent),
+                center = Offset(size.width * 0.08f, size.height * 0.05f),
+                radius = r * 0.75f,
+            )
+        val b =
+            Brush.radialGradient(
+                listOf(color.copy(alpha = 0.12f), Color.Transparent),
+                center = Offset(size.width * 0.98f, size.height * 1.0f),
+                radius = r * 0.6f,
+            )
+        onDrawBehind {
+            drawRect(a)
+            drawRect(b)
+        }
+    }
