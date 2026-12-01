@@ -844,4 +844,7 @@
     <string name="lyrics_overlay_reset">Atur ulang posisi lirik mengambang</string>
     <string name="lyrics_overlay_reset_desc">Kembali ke posisi dan ukuran bawaan</string>
     <string name="lyrics_overlay_reset_done">Posisi dan ukuran diatur ulang</string>
+    <string name="support_chip_free">Gratis</string>
+    <string name="support_chip_noads">Tanpa iklan</string>
+    <string name="support_chip_open">Sumber terbuka</string>
 </resources>

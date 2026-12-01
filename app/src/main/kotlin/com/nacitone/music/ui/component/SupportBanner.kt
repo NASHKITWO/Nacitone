@@ -31,6 +31,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nacitone.music.R
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.map
 import com.nacitone.music.utils.dataStore
@@ -45,6 +51,109 @@ const val SUPPORT_URL = "https://sociabuzz.com/nacitwo/tribe"
 
 private const val SUPPORT_BANNER_COOLDOWN_MS = 30L * 24 * 60 * 60 * 1000
 
+/** Lencana bulat dengan halo: logo Nacitone di tengah, dipakai di banner dan pop-up dukungan. */
+@Composable
+fun SupportBadge(sizeDp: Int = 56) {
+    val primary = MaterialTheme.colorScheme.primary
+    Box(
+        modifier =
+            Modifier
+                .size(sizeDp.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(listOf(primary.copy(alpha = 0.34f), primary.copy(alpha = 0.08f))),
+                ).border(1.dp, primary.copy(alpha = 0.45f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.small_icon),
+            contentDescription = null,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(primary),
+            modifier = Modifier.size((sizeDp * 0.5f).dp),
+        )
+    }
+}
+
+/** Tiga lencana kecil: gratis, tanpa iklan, sumber terbuka. */
+@Composable
+fun SupportChips(modifier: Modifier = Modifier, center: Boolean = false) {
+    val labels =
+        listOf(
+            R.string.support_chip_free,
+            R.string.support_chip_noads,
+            R.string.support_chip_open,
+        )
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, if (center) Alignment.CenterHorizontally else Alignment.Start),
+    ) {
+        labels.forEach { res ->
+            Text(
+                text = stringResource(res),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f), RoundedCornerShape(50))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+/** Isi kartu dukungan; [centered] dipakai pop-up, rata kiri dipakai banner Beranda. */
+@Composable
+private fun SupportContent(centered: Boolean, onSupport: () -> Unit, onLater: () -> Unit) {
+    val align = if (centered) Alignment.CenterHorizontally else Alignment.Start
+    Column(horizontalAlignment = align) {
+        if (centered) {
+            SupportBadge(72)
+            Spacer(Modifier.height(14.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!centered) {
+                SupportBadge(48)
+                Spacer(Modifier.width(14.dp))
+            }
+            Text(
+                text = stringResource(R.string.support_banner_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else null,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.support_banner_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else null,
+        )
+        Spacer(Modifier.height(12.dp))
+        SupportChips(center = centered)
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onSupport,
+            shape = CircleShape,
+            modifier = Modifier.fillMaxWidth().pressScale(0.98f),
+        ) {
+            androidx.compose.material3.Icon(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.buymeacoffee),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.support_founder), fontWeight = FontWeight.ExtraBold)
+        }
+        TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.support_banner_later))
+        }
+    }
+}
+
 /** Banner dukungan di Beranda. Setelah ditutup, tidak tampil lagi selama 30 hari. */
 @Composable
 fun SupportBanner(modifier: Modifier = Modifier) {
@@ -54,42 +163,28 @@ fun SupportBanner(modifier: Modifier = Modifier) {
     // Sebelum DataStore selesai dibaca (null), jangan tampilkan: mencegah kedipan banner.
     if (dismissedAt == null || System.currentTimeMillis() - dismissedAt < SUPPORT_BANNER_COOLDOWN_MS) return
 
+    val shape = RoundedCornerShape(28.dp)
     Card(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(20.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .softEnter()
+                .clip(shape)
+                .accentGlow(MaterialTheme.colorScheme.primary),
+        shape = shape,
         colors = glassCardColors(),
         border = glassCardBorder(),
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = stringResource(R.string.support_banner_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+        Box(Modifier.padding(20.dp)) {
+            SupportContent(
+                centered = false,
+                onSupport = {
+                    setDismissedAt(System.currentTimeMillis())
+                    uriHandler.openUri(SUPPORT_URL)
+                },
+                onLater = { setDismissedAt(System.currentTimeMillis()) },
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.support_banner_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = { setDismissedAt(System.currentTimeMillis()) }) {
-                    Text(stringResource(R.string.support_banner_later))
-                }
-                Button(
-                    onClick = {
-                        setDismissedAt(System.currentTimeMillis())
-                        uriHandler.openUri(SUPPORT_URL)
-                    },
-                ) {
-                    Text(stringResource(R.string.support_founder))
-                }
-            }
         }
     }
 }
@@ -132,32 +227,26 @@ fun SupportPopup() {
         supportPopupVisible = false
         setShownAt(System.currentTimeMillis())
     }
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = { close() },
-        title = {
-            Text(
-                text = stringResource(R.string.support_banner_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-        },
-        text = { Text(stringResource(R.string.support_banner_message)) },
-        confirmButton = {
-            Button(
-                onClick = {
-                    close()
-                    uriHandler.openUri(SUPPORT_URL)
-                },
-            ) {
-                Text(stringResource(R.string.support_founder))
+    androidx.compose.material3.BasicAlertDialog(onDismissRequest = { close() }) {
+        val shape = RoundedCornerShape(32.dp)
+        Card(
+            shape = shape,
+            colors = glassPanelColors(),
+            border = glassCardBorder(),
+            modifier = Modifier.padding(16.dp).fillMaxWidth().clip(shape).accentGlow(MaterialTheme.colorScheme.primary),
+        ) {
+            Box(Modifier.padding(24.dp)) {
+                SupportContent(
+                    centered = true,
+                    onSupport = {
+                        close()
+                        uriHandler.openUri(SUPPORT_URL)
+                    },
+                    onLater = { close() },
+                )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = { close() }) {
-                Text(stringResource(R.string.support_banner_later))
-            }
-        },
-    )
+        }
+    }
 }
 
 /**

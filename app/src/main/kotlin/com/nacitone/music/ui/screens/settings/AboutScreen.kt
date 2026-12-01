@@ -39,6 +39,7 @@ import com.nacitone.music.ui.component.GlassTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalUriHandler
@@ -53,6 +54,8 @@ import com.nacitone.music.LocalPlayerAwareWindowInsets
 import com.nacitone.music.R
 import com.nacitone.music.ui.component.IconButton
 import com.nacitone.music.ui.component.SUPPORT_URL
+import com.nacitone.music.ui.component.SupportChips
+import com.nacitone.music.ui.component.accentGlow
 import androidx.compose.material3.TextButton
 import com.nacitone.music.ui.component.Material3SettingsGroup
 import com.nacitone.music.ui.component.Material3SettingsItem
@@ -214,7 +217,10 @@ fun AboutScreen(
             colors = glassCardColors(),
             border = glassCardBorder(),
             shape = RoundedCornerShape(32.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(32.dp))
+                .accentGlow(MaterialTheme.colorScheme.primary)
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 Row(
@@ -260,7 +266,9 @@ fun AboutScreen(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
+                SupportChips(modifier = Modifier.padding(horizontal = 8.dp))
+                Spacer(Modifier.height(16.dp))
 
                 Button(
                     onClick = { try { uriHandler.openUri(SUPPORT_URL) } catch (e: Exception) { timber.log.Timber.w(e, "AboutScreen: diabaikan") } },

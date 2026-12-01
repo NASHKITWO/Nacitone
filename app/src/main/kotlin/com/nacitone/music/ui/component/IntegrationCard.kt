@@ -74,7 +74,8 @@ fun IntegrationCard(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .animateContentSize(),
+                        .animateContentSize()
+                        .then(if (item.onClick != null) Modifier.pressScale(0.98f) else Modifier),
                     shape = shape,
                     colors = glassCardColors(),
         border = glassCardBorder(),
@@ -111,9 +112,12 @@ private fun IntegrationCardItemRow(
                     .size(40.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(
-                        GlassTint.copy(
-                            alpha = if (item.isHighlighted) 0.15f else 0.1f
-                        )
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = if (item.isHighlighted) 0.30f else 0.20f),
+                                GlassTint.copy(alpha = 0.06f),
+                            ),
+                        ),
                     ),
                 contentAlignment = Alignment.Center
             ) {
