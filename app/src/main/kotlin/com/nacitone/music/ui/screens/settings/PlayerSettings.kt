@@ -1203,6 +1203,24 @@ fun PlayerSettings(
                     onClick = { onLyricsInNotificationChange(!lyricsInNotification) }
                 ),
                 Material3SettingsItem(
+                    icon = painterResource(R.drawable.lyrics),
+                    title = { Text(stringResource(R.string.lyrics_overlay_reset)) },
+                    description = { Text(stringResource(R.string.lyrics_overlay_reset_desc)) },
+                    onClick = {
+                        overlayContext
+                            .getSharedPreferences("lyrics_overlay", android.content.Context.MODE_PRIVATE)
+                            .edit()
+                            .remove("card_x").remove("card_y").remove("bubble_x").remove("bubble_y")
+                            .remove("scale").remove("hint_shown")
+                            .apply()
+                        android.widget.Toast.makeText(
+                            overlayContext,
+                            R.string.lyrics_overlay_reset_done,
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                ),
+                Material3SettingsItem(
                     icon = painterResource(R.drawable.volume_off_pause),
                     title = { Text(stringResource(R.string.pause_music_when_media_is_muted)) },
                     trailingContent = {
