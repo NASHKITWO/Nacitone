@@ -1868,8 +1868,6 @@ fun ListenTogetherDialog(
                         )
 
                         OutlinedTextField(
-                            shape = GlassFieldShape,
-                            colors = glassOutlinedTextFieldColors(),
                             value = usernameInput,
                             onValueChange = { usernameInput = it },
                             label = { Text(stringResource(R.string.username)) },
@@ -1889,13 +1887,8 @@ fun ListenTogetherDialog(
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors =
-                                OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                ),
+                            shape = GlassFieldShape,
+                            colors = glassOutlinedTextFieldColors(),
                             modifier = Modifier.fillMaxWidth(),
                         )
 
@@ -1909,8 +1902,6 @@ fun ListenTogetherDialog(
                         )
 
                         OutlinedTextField(
-                            shape = GlassFieldShape,
-                            colors = glassOutlinedTextFieldColors(),
                             value = roomCodeInput,
                             onValueChange = { roomCodeInput = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(8) },
                             label = { Text(stringResource(R.string.room_code)) },
@@ -1930,13 +1921,8 @@ fun ListenTogetherDialog(
                                 )
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors =
-                                OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                                ),
+                            shape = GlassFieldShape,
+                            colors = glassOutlinedTextFieldColors(),
                             modifier = Modifier.fillMaxWidth(),
                         )
 
