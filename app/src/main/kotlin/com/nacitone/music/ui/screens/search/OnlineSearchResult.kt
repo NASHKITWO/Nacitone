@@ -5,6 +5,7 @@
 
 package com.nacitone.music.ui.screens.search
 
+import com.nacitone.music.ui.component.GlassTint
 import com.nacitone.music.ui.component.glassOutlinedTextFieldColors
 import com.nacitone.music.ui.component.GlassFieldShape
 import androidx.activity.compose.BackHandler
@@ -371,8 +372,6 @@ fun OnlineSearchResult(
     ) {
         // Google-style SearchBar with Material 3 design
         OutlinedTextField(
-            shape = GlassFieldShape,
-            colors = glassOutlinedTextFieldColors(),
             value = query,
             onValueChange = { newQuery ->
                 query = newQuery
@@ -424,10 +423,10 @@ fun OnlineSearchResult(
             shape = RoundedCornerShape(28.dp),
             colors =
                 OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent,
+                    focusedContainerColor = GlassTint.copy(alpha = 0.12f),
+                    unfocusedContainerColor = GlassTint.copy(alpha = 0.08f),
+                    focusedBorderColor = GlassTint.copy(alpha = 0.30f),
+                    unfocusedBorderColor = GlassTint.copy(alpha = 0.16f),
                 ),
             modifier =
                 Modifier
