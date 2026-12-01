@@ -1,5 +1,6 @@
 package com.nacitone.music.ui.screens.equalizer
 
+import com.nacitone.music.ui.component.GlassAlertDialog
 import android.annotation.SuppressLint
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -134,7 +135,7 @@ fun EqScreen(
 
     // Error dialog
     if (showError != null) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showError = null },
             title = {
                 Text(stringResource(R.string.import_error_title))
@@ -152,7 +153,7 @@ fun EqScreen(
 
     // Error dialog for apply failure
     if (state.error != null) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { viewModel.clearError() },
             title = {
                 Text(stringResource(R.string.error_title))
@@ -381,7 +382,7 @@ private fun EQProfileItem(
 
     // Delete confirmation dialog
     if (showDeleteDialog) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = { Text(stringResource(R.string.delete_profile_desc)) },
             text = {

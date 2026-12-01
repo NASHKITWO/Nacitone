@@ -5,6 +5,7 @@
 
 package com.nacitone.music.ui.screens.settings
 
+import com.nacitone.music.ui.component.GlassAlertDialog
 import com.nacitone.music.ui.component.glassOutlinedTextFieldColors
 import com.nacitone.music.ui.component.GlassFieldShape
 import android.content.Intent
@@ -194,7 +195,7 @@ fun ContentSettings(
         var tempProxyPassword by rememberSaveable { mutableStateOf(proxyPassword) }
         var authEnabled by rememberSaveable { mutableStateOf(proxyUsername.isNotBlank() || proxyPassword.isNotBlank()) }
 
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showProxyConfigurationDialog = false },
             title = {
                 Text(stringResource(R.string.config_proxy))
@@ -377,7 +378,7 @@ fun ContentSettings(
     }
 
     if (showProviderSelectionDialog) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showProviderSelectionDialog = false },
             title = { Text(stringResource(R.string.lyrics_provider_selection)) },
             text = {
@@ -639,7 +640,7 @@ fun ContentSettings(
     if (showTopLengthDialog) {
         var tempLength by rememberSaveable { mutableFloatStateOf(lengthTop.toFloat()) }
 
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showTopLengthDialog = false },
             title = { Text(stringResource(R.string.top_length)) },
             text = {
@@ -706,7 +707,7 @@ fun ContentSettings(
             )
         }
 
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showProviderPriorityDialog = false },
             title = { Text(stringResource(R.string.lyrics_provider_priority)) },
             text = {

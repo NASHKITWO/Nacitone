@@ -345,7 +345,7 @@ fun TextFieldDialog(
                         placeholder = { Text(label) },
                         singleLine = singleLine,
                         maxLines = maxLines,
-                        colors = OutlinedTextFieldDefaults.colors(),
+                        colors = glassTextFieldColors(),
                         keyboardOptions =
                             KeyboardOptions(
                                 imeAction = if (singleLine) ImeAction.Done else ImeAction.None,
@@ -386,7 +386,7 @@ fun TextFieldDialog(
                         placeholder = placeholder,
                         singleLine = singleLine,
                         maxLines = maxLines,
-                        colors = OutlinedTextFieldDefaults.colors(),
+                        colors = glassTextFieldColors(),
                         keyboardOptions =
                             KeyboardOptions(
                                 imeAction = if (singleLine) ImeAction.Done else ImeAction.None,

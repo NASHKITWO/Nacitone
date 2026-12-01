@@ -5,6 +5,7 @@
 
 package com.nacitone.music.ui.screens.settings.integrations
 
+import com.nacitone.music.ui.component.GlassAlertDialog
 import com.nacitone.music.ui.component.glassOutlinedTextFieldColors
 import com.nacitone.music.ui.component.GlassFieldShape
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +130,7 @@ fun LastFMSettings(
         var tempUsername by rememberSaveable { mutableStateOf("") }
         var tempPassword by rememberSaveable { mutableStateOf("") }
 
-        AlertDialog(
+        GlassAlertDialog(
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = {
                 if (!isLoggingIn) {

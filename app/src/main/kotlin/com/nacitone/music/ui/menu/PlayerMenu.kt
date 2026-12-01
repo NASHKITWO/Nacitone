@@ -5,6 +5,9 @@
 
 package com.nacitone.music.ui.menu
 
+import com.nacitone.music.ui.component.glassOutlinedTextFieldColors
+import com.nacitone.music.ui.component.GlassFieldShape
+import com.nacitone.music.ui.component.GlassAlertDialog
 import com.nacitone.music.ui.component.GlassTint
 import android.content.Context
 import android.content.Intent
@@ -759,7 +762,7 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
     val listenTogetherManager = com.nacitone.music.LocalListenTogetherManager.current
     val isInRoom = listenTogetherManager?.isInRoom ?: false
 
-    AlertDialog(
+    GlassAlertDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = {
@@ -825,7 +828,7 @@ fun SpeedDialog(onDismiss: () -> Unit) {
     }
     val listenTogetherManager = com.nacitone.music.LocalListenTogetherManager.current
 
-    AlertDialog(
+    GlassAlertDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = {
@@ -1865,6 +1868,8 @@ fun ListenTogetherDialog(
                         )
 
                         OutlinedTextField(
+                            shape = GlassFieldShape,
+                            colors = glassOutlinedTextFieldColors(),
                             value = usernameInput,
                             onValueChange = { usernameInput = it },
                             label = { Text(stringResource(R.string.username)) },
@@ -1904,6 +1909,8 @@ fun ListenTogetherDialog(
                         )
 
                         OutlinedTextField(
+                            shape = GlassFieldShape,
+                            colors = glassOutlinedTextFieldColors(),
                             value = roomCodeInput,
                             onValueChange = { roomCodeInput = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(8) },
                             label = { Text(stringResource(R.string.room_code)) },

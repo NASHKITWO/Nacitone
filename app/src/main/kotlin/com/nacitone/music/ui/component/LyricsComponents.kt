@@ -343,7 +343,12 @@ internal fun LyricsColorPickerDialog(
     }
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
-        Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+        Card(
+            shape = RoundedCornerShape(28.dp),
+            colors = glassPanelColors(),
+            border = glassCardBorder(),
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+        ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp)

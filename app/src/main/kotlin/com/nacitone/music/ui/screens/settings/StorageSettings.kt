@@ -5,6 +5,7 @@
 
 package com.nacitone.music.ui.screens.settings
 
+import com.nacitone.music.ui.component.GlassAlertDialog
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -247,7 +248,7 @@ fun StorageSettings(
 
     // Confirmation Dialog
     if (showCacheWarningDialog) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showCacheWarningDialog = false },
             title = { Text(stringResource(R.string.cache_size_warning_title)) },
             text = {

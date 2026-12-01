@@ -5,6 +5,7 @@
 
 package com.nacitone.music.ui.screens.settings
 
+import com.nacitone.music.ui.component.GlassAlertDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -235,7 +236,7 @@ fun BackupAndRestore(
     )
 
     if (showSpotifyGuide) {
-        androidx.compose.material3.AlertDialog(
+        com.nacitone.music.ui.component.GlassAlertDialog(
             onDismissRequest = { showSpotifyGuide = false },
             title = { Text(stringResource(R.string.import_spotify)) },
             text = { Text(stringResource(R.string.import_spotify_steps)) },
