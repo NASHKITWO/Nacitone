@@ -105,7 +105,7 @@ class LyricVideoRenderer(
         val room = LOGICAL_W - MARGIN - textX
         val titlePaint = text(30f, Color.WHITE, bold = true)
         c.drawText(ellipsize(title, titlePaint, room), textX, 160f, titlePaint)
-        val artistPaint = text(24f, 0x9EFFFFFF.toInt(), bold = false)
+        val artistPaint = text(24f, 0x9EFFFFFF.toInt(), bold = false, medium = true)
         c.drawText(ellipsize(artist, artistPaint, room), textX, 198f, artistPaint)
     }
 
@@ -131,8 +131,10 @@ class LyricVideoRenderer(
         val blockHeight = layouts.dim.height.toFloat()
         val top = ANCHOR_Y - blockHeight / 2 + (1f - transition) * 28f
 
-        lines.getOrNull(index - 1)?.let { drawSideLine(c, it.text, top - 36f, 0.30f) }
-        lines.getOrNull(index + 1)?.let { drawSideLine(c, it.text, top + blockHeight + 64f, 0.40f) }
+        lines.getOrNull(index - 1)?.let { drawSideLine(c, it.text, top - 40f, 0.34f) }
+        lines.getOrNull(index - 2)?.let { drawSideLine(c, it.text, top - 40f - 56f, 0.14f) }
+        lines.getOrNull(index + 1)?.let { drawSideLine(c, it.text, top + blockHeight + 68f, 0.44f) }
+        lines.getOrNull(index + 2)?.let { drawSideLine(c, it.text, top + blockHeight + 68f + 56f, 0.18f) }
 
         c.save()
         c.translate(MARGIN, top)
@@ -160,7 +162,7 @@ class LyricVideoRenderer(
     }
 
     private fun drawSideLine(c: Canvas, text: String, baseline: Float, alpha: Float) {
-        val p = text(30f, withAlpha(Color.WHITE, (alpha * 255).toInt()), bold = false)
+        val p = text(30f, withAlpha(Color.WHITE, (alpha * 255).toInt()), bold = false, medium = true)
         c.drawText(ellipsize(text, p, TEXT_W), MARGIN, baseline, p)
     }
 
@@ -169,7 +171,7 @@ class LyricVideoRenderer(
         c.drawRect(MARGIN, y, LOGICAL_W - MARGIN, y + 2f, Paint().apply { color = 0x2EFFFFFF })
         val f = ((t - startMs).toFloat() / (endMs - startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
         c.drawRect(MARGIN, y, MARGIN + (LOGICAL_W - 2 * MARGIN) * f, y + 2f, Paint().apply { color = Color.WHITE })
-        c.drawText(appName, MARGIN, y + 46f, text(22f, 0x66FFFFFF, bold = false))
+        c.drawText(appName, MARGIN, y + 46f, text(22f, 0x66FFFFFF, bold = false, medium = true).apply { letterSpacing = 0.12f })
     }
 
     private fun drawFades(c: Canvas, t: Long) {
@@ -182,24 +184,33 @@ class LyricVideoRenderer(
     private fun layoutsFor(index: Int): Layouts =
         layoutCache.getOrPut(index) {
             val text = lines[index].text
-            val size = if (text.length > 70) 38f else if (text.length > 40) 46f else 56f
+            val size = if (text.length > 80) 38f else if (text.length > 50) 44f else if (text.length > 28) 52f else 62f
 
             fun build(color: Int): StaticLayout {
-                val paint = text(size, color, bold = true)
+                val paint = text(size, color, bold = true, serif = style == LyricVideoStyle.POSTER)
                 return StaticLayout.Builder
                     .obtain(text, 0, text.length, paint, TEXT_W.toInt())
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                    .setLineSpacing(8f, 1f)
+                    .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
+                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                    .setLineSpacing(4f, 1.02f)
                     .build()
             }
             Layouts(build(0x66FFFFFF), build(Color.WHITE))
         }
 
-    private fun text(size: Float, color: Int, bold: Boolean) =
+    private fun text(size: Float, color: Int, bold: Boolean, medium: Boolean = false, serif: Boolean = false) =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             textSize = size
-            typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            typeface =
+                when {
+                    serif -> Typeface.create(Typeface.SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
+                    bold -> Typeface.create("sans-serif", Typeface.BOLD)
+                    medium -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    else -> Typeface.DEFAULT
+                }
+            letterSpacing = if (bold && !serif) -0.01f else 0f
         }
 
     private fun ellipsize(text: String, paint: TextPaint, max: Float) =
