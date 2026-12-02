@@ -935,8 +935,8 @@
     <string name="lyric_video">Lyric video</string>
     <string name="lyric_video_create">Create video</string>
     <string name="lyric_video_style">Style</string>
-    <string name="lyric_video_style_glass">Black glass</string>
-    <string name="lyric_video_style_cover">Blurred cover</string>
+    <string name="lyric_video_style_glass">Plain</string>
+    <string name="lyric_video_style_cover">Cover</string>
     <string name="lyric_video_style_aurora">Aurora</string>
     <string name="lyric_video_style_neon">Neon</string>
     <string name="lyric_video_pick_line">Pick line</string>
@@ -969,7 +969,7 @@
     <string name="history_pick_date">Pick date</string>
     <string name="history_all_days">All days</string>
     <string name="lyric_video_style_vinyl">Vinyl</string>
-    <string name="lyric_video_style_poster">Poster</string>
+    <string name="lyric_video_style_poster">Color</string>
     <string name="lyrics_overlay_hint">Drag the card to move it. Pull the bottom-right corner or pinch to resize.</string>
     <string name="lyrics_overlay_reset">Reset floating lyrics position</string>
     <string name="lyrics_overlay_reset_desc">Back to the default position and size</string>
