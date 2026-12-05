@@ -10,9 +10,13 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.LinearGradient
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -129,7 +133,11 @@ class LyricVideoRenderer(
         val transition = easeOut(((t - start) / 380f).coerceIn(0f, 1f))
         val layouts = layoutsFor(index)
         val blockHeight = layouts.dim.height.toFloat()
-        val top = ANCHOR_Y - blockHeight / 2 + (1f - transition) * 28f
+        // Seluruh isi bergeser naik sejauh tinggi baris sebelumnya, jadi pergantian baris terasa menggulung halus.
+        val shift =
+            (1f - transition) *
+                if (index > 0) (layoutsFor(index - 1).dim.height + blockHeight) / 2f + 40f else 28f
+        val top = ANCHOR_Y - blockHeight / 2 + shift
 
         lines.getOrNull(index - 1)?.let { drawSideLine(c, it.text, top - 40f, 0.34f) }
         lines.getOrNull(index - 2)?.let { drawSideLine(c, it.text, top - 40f - 56f, 0.14f) }
@@ -152,9 +160,30 @@ class LyricVideoRenderer(
             filled -= lineWidth
             if (part <= 0f) continue
             val left = layouts.bright.getLineLeft(i)
+            val rect = RectF(left, layouts.bright.getLineTop(i).toFloat(), left + lineWidth + 2f, layouts.bright.getLineBottom(i).toFloat())
             c.save()
-            c.clipRect(left, layouts.bright.getLineTop(i).toFloat(), left + part, layouts.bright.getLineBottom(i).toFloat())
-            layouts.bright.draw(c)
+            c.clipRect(rect)
+            if (part >= lineWidth - 0.5f) {
+                layouts.bright.draw(c)
+            } else {
+                // Tepi sorotan memudar lembut (48px) alih-alih terpotong tajam.
+                c.saveLayer(rect, null)
+                layouts.bright.draw(c)
+                val edge = left + part
+                c.drawRect(
+                    rect,
+                    Paint().apply {
+                        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+                        shader =
+                            LinearGradient(
+                                edge - 48f, 0f, edge, 0f,
+                                Color.WHITE, Color.TRANSPARENT,
+                                Shader.TileMode.CLAMP,
+                            )
+                    },
+                )
+                c.restore()
+            }
             c.restore()
         }
         c.restore()
