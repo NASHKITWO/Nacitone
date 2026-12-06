@@ -2,30 +2,30 @@ package com.nacitone.desktop
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,17 +59,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.awt.Desktop
+import java.net.URI
 
-private val NacitoneColors =
-    darkColorScheme(
-        primary = Color(0xFF8AB4F8),
-        onPrimary = Color(0xFF00182E),
-        background = Color(0xFF000000),
-        surface = Color(0xFF0B0B0D),
-    )
+private enum class Page { Search, Queue }
 
-private val GlassFill = Color.White.copy(alpha = 0.07f)
-private val GlassBorder = Color.White.copy(alpha = 0.16f)
+private val Suggestions = listOf("Lagu Indonesia", "Pop", "Lofi", "Akustik", "Dangdut", "Hits terbaru")
 
 fun main() =
     application {
@@ -77,7 +72,7 @@ fun main() =
         Window(
             onCloseRequest = ::exitApplication,
             title = "Nacitone",
-            state = rememberWindowState(size = DpSize(1100.dp, 780.dp)),
+            state = rememberWindowState(size = DpSize(1180.dp, 800.dp)),
         ) {
             MaterialTheme(colorScheme = NacitoneColors) { App(player) }
         }
@@ -87,7 +82,7 @@ fun main() =
 private fun App(audio: AudioPlayer) {
     val scope = rememberCoroutineScope()
     val controller = remember { PlayerController(scope, audio) }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { controller.shutdown() } }
+    DisposableEffect(Unit) { onDispose { controller.shutdown() } }
     LaunchedEffect(Unit) {
         while (true) {
             delay(400)
@@ -95,24 +90,29 @@ private fun App(audio: AudioPlayer) {
         }
     }
 
+    var page by remember { mutableStateOf(Page.Search) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
     var searchJob by remember { mutableStateOf<Job?>(null) }
 
-    fun search() {
-        val q = query.trim()
+    fun search(text: String = query) {
+        val q = text.trim()
         if (q.isEmpty()) return
+        query = q
+        page = Page.Search
         searchJob?.cancel()
         searching = true
         searchJob =
             scope.launch {
                 val result = withContext(Dispatchers.IO) { YouTube.search(q, YouTube.SearchFilter.FILTER_SONG) }
                 searching = false
+                searched = true
                 result
                     .onSuccess {
                         results = it.items.filterIsInstance<SongItem>()
-                        if (!controller.vlcMissing && !controller.isLoading) {
+                        if (!controller.vlcMissing && !controller.isLoading && controller.queue.current == null) {
                             controller.showStatus(if (results.isEmpty()) "Tidak ada hasil untuk \"$q\"." else "${results.size} lagu")
                         }
                     }.onFailure { controller.showStatus("Pencarian gagal: ${it.message ?: "periksa koneksi internet"}") }
@@ -122,64 +122,147 @@ private fun App(audio: AudioPlayer) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0A1020))))
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0A0A0B), Color(0xFF111113)))),
     ) {
-        Text("Nacitone", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                label = { Text("Cari lagu atau artis") },
-                shape = RoundedCornerShape(28.dp),
-                modifier =
-                    Modifier.weight(1f).onKeyEvent {
-                        if (it.key == Key.Enter && it.type == KeyEventType.KeyUp) {
-                            search()
-                            true
-                        } else {
-                            false
-                        }
-                    },
-            )
-            Button(onClick = ::search, enabled = !searching && query.isNotBlank(), shape = RoundedCornerShape(24.dp)) {
-                Text(if (searching) "Mencari…" else "Cari")
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+            Sidebar(page) { page = it }
+            Column(Modifier.weight(1f).fillMaxHeight().padding(top = 24.dp, end = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (controller.vlcMissing) VlcBanner()
+                when (page) {
+                    Page.Search ->
+                        SearchPage(
+                            query = query,
+                            onQuery = { query = it },
+                            searching = searching,
+                            searched = searched,
+                            results = results,
+                            current = controller.queue.current?.id,
+                            onSearch = { search(it) },
+                            onPlay = { controller.playFrom(results, it) },
+                        )
+                    Page.Queue ->
+                        QueuePage(controller.queue, controller.isPlaying) { controller.playFrom(controller.queue.items, it) }
+                }
             }
         }
-
-        if (controller.vlcMissing) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0x33FF6B6B))
-                    .padding(16.dp),
-            ) { Text(PlayerController.VLC_MESSAGE) }
-        }
-
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(results, key = { _, song -> song.id }) { index, song ->
-                SongRow(song, selected = controller.queue.current?.id == song.id) { controller.playFrom(results, index) }
-            }
-        }
-
         PlayerBar(controller)
+    }
+}
+
+@Composable
+private fun Sidebar(page: Page, onPage: (Page) -> Unit) {
+    Column(
+        Modifier.width(236.dp).fillMaxHeight().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Nacitone", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Musik tanpa iklan", style = MaterialTheme.typography.bodySmall, color = MutedText)
+        Spacer(Modifier.height(20.dp))
+        NavItem(Glyph.Search, "Cari", page == Page.Search) { onPage(Page.Search) }
+        NavItem(Glyph.Queue, "Antrean", page == Page.Queue) { onPage(Page.Queue) }
+        Spacer(Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Sumber terbuka", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text("Dibuat oleh Muhammad Ikhsan.", style = MaterialTheme.typography.bodySmall, color = MutedText)
+            PillButton("Buka GitHub", onClick = {
+                runCatching { Desktop.getDesktop().browse(URI("https://github.com/NASHKITWO/Nacitone")) }
+            }, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun VlcBanner() {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(0x33FF6B6B)).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("VLC belum terpasang", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text("Nacitone memakai VLC untuk memutar suara. Pasang VLC 64-bit, lalu buka ulang aplikasi.", style = MaterialTheme.typography.bodyMedium)
+        PillButton("Unduh VLC", onClick = {
+            runCatching { Desktop.getDesktop().browse(URI("https://www.videolan.org/vlc/")) }
+        })
+    }
+}
+
+@Composable
+private fun SearchPage(
+    query: String,
+    onQuery: (String) -> Unit,
+    searching: Boolean,
+    searched: Boolean,
+    results: List<SongItem>,
+    current: String?,
+    onSearch: (String) -> Unit,
+    onPlay: (Int) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQuery,
+            singleLine = true,
+            placeholder = { Text("Cari lagu atau artis", color = MutedText) },
+            shape = RoundedCornerShape(50),
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = GlassFill,
+                    unfocusedContainerColor = GlassFill,
+                    focusedBorderColor = GlassStrokeStrong,
+                    unfocusedBorderColor = GlassStroke,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                ),
+            modifier =
+                Modifier.weight(1f).onKeyEvent {
+                    if (it.key == Key.Enter && it.type == KeyEventType.KeyUp) {
+                        onSearch(query)
+                        true
+                    } else {
+                        false
+                    }
+                },
+        )
+        PillButton(if (searching) "Mencari…" else "Cari", onClick = { onSearch(query) }, enabled = !searching && query.isNotBlank())
+    }
+    if (results.isEmpty()) {
+        if (searching) {
+            Text("Mencari…", color = MutedText)
+        } else if (searched) {
+            Text("Tidak ada hasil. Coba kata kunci lain.", color = MutedText)
+        } else {
+            Text("Coba cari", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Suggestions.forEach { s -> GlassChip(s) { onSearch(s) } }
+            }
+        }
+        return
+    }
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        itemsIndexed(results, key = { _, song -> song.id }) { index, song ->
+            SongRow(song, selected = current == song.id) { onPlay(index) }
+        }
+    }
+}
+
+@Composable
+private fun QueuePage(queue: PlayQueue, playing: Boolean, onJump: (Int) -> Unit) {
+    Text("Antrean", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    if (queue.items.isEmpty()) {
+        Text("Antrean kosong. Cari lagu lalu klik untuk memutar.", color = MutedText)
+        return
+    }
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        itemsIndexed(queue.items, key = { i, song -> "$i-${song.id}" }) { index, song ->
+            SongRow(song, selected = index == queue.index) { onJump(index) }
+        }
     }
 }
 
 @Composable
 private fun SongRow(song: SongItem, selected: Boolean, onClick: () -> Unit) {
     val cover by produceState<ImageBitmap?>(null, song.thumbnail) { value = Covers.load(song.thumbnail) }
+    val shape = RoundedCornerShape(22.dp)
     Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Color.White.copy(alpha = 0.14f) else GlassFill)
-            .border(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else GlassBorder, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(12.dp),
+        Modifier.fillMaxWidth().clip(shape).glass(shape, selected).clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -189,20 +272,18 @@ private fun SongRow(song: SongItem, selected: Boolean, onClick: () -> Unit) {
             Text(
                 song.artists.joinToString { it.name },
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.6f),
+                color = MutedText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        song.duration?.let { Text(formatTime(it * 1000L), color = Color.White.copy(alpha = 0.5f)) }
+        song.duration?.let { Text(formatTime(it * 1000L), color = MutedText, style = MaterialTheme.typography.labelLarge) }
     }
 }
 
 @Composable
 private fun CoverImage(bitmap: ImageBitmap?, sizeDp: Int) {
-    Box(
-        Modifier.size(sizeDp.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.08f)),
-    ) {
+    Box(Modifier.size(sizeDp.dp).clip(RoundedCornerShape(14.dp)).background(GlassFill)) {
         if (bitmap != null) {
             Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
@@ -216,67 +297,80 @@ private fun PlayerBar(controller: PlayerController) {
     var dragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableStateOf(0f) }
     val fraction = if (controller.lengthMs > 0) (controller.positionMs.toFloat() / controller.lengthMs).coerceIn(0f, 1f) else 0f
+    val ready = song != null && !controller.vlcMissing
+    val sliderColors =
+        SliderDefaults.colors(
+            thumbColor = MaterialTheme.colorScheme.primary,
+            activeTrackColor = MaterialTheme.colorScheme.primary,
+            inactiveTrackColor = Color.White.copy(alpha = 0.2f),
+        )
+    val barShape = RoundedCornerShape(28.dp)
 
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(GlassFill)
-            .border(1.dp, GlassBorder, RoundedCornerShape(24.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    Row(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 20.dp).clip(barShape).glass(barShape).padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CoverImage(cover, 64)
-            Column(Modifier.weight(1f)) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            CoverImage(cover, 60)
+            Column {
+                Text(song?.title ?: "Belum ada lagu", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    song?.title ?: "Belum ada lagu",
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    if (song != null) song.artists.joinToString { it.name } else controller.status,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MutedText,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    song?.artists?.joinToString { it.name }.orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.6f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (song != null && (controller.isLoading || !controller.isPlaying && controller.lengthMs == 0L)) {
+                    Text(controller.status, style = MaterialTheme.typography.labelSmall, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            OutlinedButton(onClick = controller::previous, enabled = song != null && !controller.vlcMissing) { Text("Sebelumnya") }
-            Button(
-                onClick = controller::togglePause,
-                enabled = song != null && !controller.isLoading && !controller.vlcMissing,
-                colors = ButtonDefaults.buttonColors(),
-                modifier = Modifier.width(110.dp),
-            ) { Text(if (controller.isPlaying) "Jeda" else "Putar") }
-            OutlinedButton(onClick = controller::next, enabled = controller.queue.hasNext && !controller.vlcMissing) { Text("Berikutnya") }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(formatTime(if (dragging) (controller.lengthMs * dragFraction).toLong() else controller.positionMs), style = MaterialTheme.typography.labelMedium)
-            Slider(
-                value = if (dragging) dragFraction else fraction,
-                onValueChange = {
-                    dragging = true
-                    dragFraction = it
-                },
-                onValueChangeFinished = {
-                    controller.seek(dragFraction)
-                    dragging = false
-                },
-                enabled = controller.lengthMs > 0,
-                modifier = Modifier.weight(1f),
-            )
-            Text(formatTime(controller.lengthMs), style = MaterialTheme.typography.labelMedium)
-            Spacer(Modifier.width(12.dp))
-            Text("Volume", style = MaterialTheme.typography.labelMedium)
+        Column(Modifier.weight(1.6f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                RoundIconButton(Glyph.Previous, controller::previous, enabled = ready)
+                RoundIconButton(
+                    if (controller.isPlaying) Glyph.Pause else Glyph.Play,
+                    controller::togglePause,
+                    enabled = ready && !controller.isLoading,
+                    filled = true,
+                    size = 56.dp,
+                )
+                RoundIconButton(Glyph.Next, controller::next, enabled = controller.queue.hasNext && !controller.vlcMissing)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    formatTime(if (dragging) (controller.lengthMs * dragFraction).toLong() else controller.positionMs),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MutedText,
+                )
+                Slider(
+                    value = if (dragging) dragFraction else fraction,
+                    onValueChange = {
+                        dragging = true
+                        dragFraction = it
+                    },
+                    onValueChangeFinished = {
+                        controller.seek(dragFraction)
+                        dragging = false
+                    },
+                    enabled = controller.lengthMs > 0,
+                    colors = sliderColors,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(formatTime(controller.lengthMs), style = MaterialTheme.typography.labelSmall, color = MutedText)
+            }
+        }
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(Glyph.Volume, MutedText)
             Slider(
                 value = controller.volume,
                 onValueChange = controller::changeVolume,
                 valueRange = 0f..100f,
-                modifier = Modifier.width(130.dp),
+                colors = sliderColors,
+                modifier = Modifier.width(140.dp),
             )
         }
-        Text(controller.status, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
