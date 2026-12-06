@@ -49,7 +49,7 @@ class PlayerController(
     private var ended = false
     private val errors = ErrorBudget()
 
-    // Inisialisasi VLC (pencarian pustaka native) bbisa lambat: jangan tahan frame pertama.
+    // Inisialisasi VLC (pencarian pustaka native) bisa lambat: jangan tahan frame pertama.
     private val initJob: Job
 
     init {
