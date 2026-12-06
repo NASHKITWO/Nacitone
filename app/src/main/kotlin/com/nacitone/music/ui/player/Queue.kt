@@ -1325,7 +1325,7 @@ private fun PlayerQueueButton(
             Text(
                 text = text,
                 color = Color.White.copy(alpha = if (enabled) 1f else 0.6f),
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
