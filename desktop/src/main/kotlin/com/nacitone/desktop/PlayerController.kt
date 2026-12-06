@@ -50,7 +50,7 @@ class PlayerController(
         else audio.setVolume(volume.toInt())
     }
 
-    fun setStatus(text: String) {
+    fun showStatus(text: String) {
         status = text
     }
 

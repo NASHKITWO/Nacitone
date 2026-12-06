@@ -113,9 +113,9 @@ private fun App(audio: AudioPlayer) {
                     .onSuccess {
                         results = it.items.filterIsInstance<SongItem>()
                         if (!controller.vlcMissing && !controller.isLoading) {
-                            controller.setStatus(if (results.isEmpty()) "Tidak ada hasil untuk \"$q\"." else "${results.size} lagu")
+                            controller.showStatus(if (results.isEmpty()) "Tidak ada hasil untuk \"$q\"." else "${results.size} lagu")
                         }
-                    }.onFailure { controller.setStatus("Pencarian gagal: ${it.message ?: "periksa koneksi internet"}") }
+                    }.onFailure { controller.showStatus("Pencarian gagal: ${it.message ?: "periksa koneksi internet"}") }
             }
     }
 
