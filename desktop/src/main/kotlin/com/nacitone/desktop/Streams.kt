@@ -34,8 +34,10 @@ object Streams {
         "https://raw.githubusercontent.com/ZemerTeam/zemer-cipher/master/library/src/main/assets/player_configs.json"
 
     private val mutex = Mutex()
-    private var extractor: InnerTubeExtractor? = null
-    private var generation = -1L
+    private class Holder(val extractor: InnerTubeExtractor, val generation: Long)
+
+    @Volatile
+    private var holder: Holder? = null
 
     private val logger = InnerTubeLogger { event ->
         if (System.getenv("NACITONE_DEBUG") != null) System.err.println("[${event.level}] ${event.tag}: ${event.message}")
@@ -44,11 +46,21 @@ object Streams {
     private val config =
         object : PlayerConfigRepository {
             private val file = File(System.getProperty("user.home"), ".nacitone/player_config.properties")
-            private val props = Properties().also { p -> if (file.exists()) file.inputStream().use(p::load) }
+            private val props =
+                Properties().also { p -> runCatching { if (file.exists()) file.inputStream().use(p::load) } }
 
+            @Synchronized
             private fun save() {
-                file.parentFile.mkdirs()
-                file.outputStream().use { props.store(it, null) }
+                runCatching {
+                    file.parentFile.mkdirs()
+                    val tmp = File(file.parentFile, file.name + ".tmp")
+                    tmp.outputStream().use { props.store(it, null) }
+                    java.nio.file.Files.move(
+                        tmp.toPath(),
+                        file.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    )
+                }
             }
 
             override val enabled: Boolean = true
@@ -58,7 +70,7 @@ object Streams {
                 get() = props.getProperty("json", "")
                 set(value) { props.setProperty("json", value); save() }
             override var cachedAtMs: Long
-                get() = props.getProperty("cached_at_ms", "0").toLong()
+                get() = props.getProperty("cached_at_ms", "0").toLongOrNull() ?: 0L
                 set(value) { props.setProperty("cached_at_ms", value.toString()); save() }
             override var cachedSourceUrl: String
                 get() = props.getProperty("source_url", "")
@@ -79,10 +91,10 @@ object Streams {
 
     private suspend fun extractor(): InnerTubeExtractor {
         val transport = YouTube.extractionTransport()
-        extractor?.takeIf { generation == transport.generation }?.let { return it }
+        holder?.takeIf { it.generation == transport.generation }?.let { return it.extractor }
         return mutex.withLock {
             val latest = YouTube.extractionTransport()
-            extractor?.takeIf { generation == latest.generation }?.let { return@withLock it }
+            holder?.takeIf { it.generation == latest.generation }?.let { return@withLock it.extractor }
             val store = RemotePlayerConfigStore(latest.httpClient, config, logger)
             val cipher = YouTubeCipherService(latest.httpClient, store, logger)
             InnerTubeExtractor(
@@ -91,10 +103,7 @@ object Streams {
                 innerTube = latest.innerTube,
                 tokenProvider = tokenProvider,
                 logger = logger,
-            ).also {
-                extractor = it
-                generation = latest.generation
-            }
+            ).also { holder = Holder(it, latest.generation) }
         }
     }
 

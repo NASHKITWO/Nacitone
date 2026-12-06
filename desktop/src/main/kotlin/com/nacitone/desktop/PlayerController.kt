@@ -15,8 +15,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * Menggabungkan antrean, pemutar VLC, dan status layar. Semua perubahan state terjadi di thread UI;
- * kejadian dari VLC diteruskan lewat scope.launch. Setiap permintaan putar membatalkan permintaan sebelumnya,
- * jadi klik cepat berulang tidak membuat dua lagu bertumpuk.
+ * kejadian dari VLC diteruskan lewat scope.launch. Setiap pemutaran punya nomor generasi: kejadian VLC
+ * (selesai/galat) diabaikan selama lagu baru masih dimuat dan hanya diproses sekali per generasi, jadi
+ * lagu lama tidak bisa membatalkan pilihan pengguna dan satu kegagalan tidak melompati dua lagu.
  */
 class PlayerController(
     private val scope: CoroutineScope,
@@ -43,14 +44,27 @@ class PlayerController(
         private set
 
     private var loadJob: Job? = null
+    private var generation = 0
+    private var handledGeneration = -1
+    private var ended = false
     private val errors = ErrorBudget()
 
+    // Inisialisasi VLC (pencarian pustaka native) bbisa lambat: jangan tahan frame pertama.
+    private val initJob: Job
+
     init {
-        audio.onFinished = { scope.launch { advance(auto = true) } }
-        audio.onError = { scope.launch { onPlaybackError("Pemutar melaporkan kesalahan") } }
-        vlcMissing = !audio.init()
-        if (vlcMissing) status = VLC_MESSAGE
-        else audio.setVolume(volume.toInt())
+        audio.onFinished = { scope.launch { onVlcFinished() } }
+        audio.onError = { scope.launch { onVlcError() } }
+        initJob =
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) { audio.init() }
+                if (ok) {
+                    audio.setVolume(volume.toInt())
+                } else {
+                    vlcMissing = true
+                    status = VLC_MESSAGE
+                }
+            }
     }
 
     fun showStatus(text: String) {
@@ -67,9 +81,14 @@ class PlayerController(
 
     fun togglePause() {
         if (queue.current == null || isLoading) return
-        val shouldPause = audio.isPlaying
-        audio.setPaused(shouldPause)
-        isPlaying = !shouldPause
+        if (ended) {
+            load()
+            return
+        }
+        // Model jadi sumber kebenaran; status VLC baru terbaca setelah lagu benar-benar berjalan.
+        val pause = isPlaying
+        audio.setPaused(pause)
+        isPlaying = !pause
     }
 
     fun next() = advance(auto = false)
@@ -78,7 +97,13 @@ class PlayerController(
         if (queue.current == null) return
         // Lebih dari 3 detik berjalan: ulang lagu ini dulu, seperti pemutar umumnya.
         if (positionMs > 3000L || !queue.hasPrevious) {
-            if (positionMs > 3000L) audio.seek(0f) else load()
+            if (isLoading || ended || lengthMs == 0L) {
+                errors.reset()
+                load()
+            } else {
+                audio.seek(0f)
+                positionMs = 0L
+            }
             return
         }
         queue = queue.previous()
@@ -87,9 +112,10 @@ class PlayerController(
     }
 
     fun seek(fraction: Float) {
-        if (lengthMs > 0) {
-            audio.seek(fraction)
-            positionMs = (lengthMs * fraction.coerceIn(0f, 1f)).toLong()
+        if (lengthMs > 0 && fraction.isFinite()) {
+            val f = fraction.coerceIn(0f, 1f)
+            audio.seek(f)
+            positionMs = (lengthMs * f).toLong()
         }
     }
 
@@ -99,29 +125,47 @@ class PlayerController(
     }
 
     fun changeVolume(value: Float) {
+        if (!value.isFinite()) return
         volume = value.coerceIn(0f, 100f)
         audio.setVolume(volume.toInt())
     }
 
     /** Dipanggil berkala oleh UI untuk menyegarkan posisi dan status putar. */
     fun refresh() {
-        if (vlcMissing || isLoading || queue.current == null) return
+        if (vlcMissing || isLoading || ended || queue.current == null) return
         runCatching {
-            positionMs = audio.timeMs().coerceAtLeast(0L)
-            lengthMs = audio.lengthMs().coerceAtLeast(0L)
-            isPlaying = audio.isPlaying
+            val time = audio.timeMs().coerceAtLeast(0L)
+            val length = audio.lengthMs().coerceAtLeast(0L)
+            positionMs = time
+            lengthMs = length
+            // Saat VLC masih membuka/menyangga (waktu 0, panjang belum ada) pertahankan status model.
+            if (time > 0L || length > 0L) isPlaying = audio.isPlaying
         }
     }
 
     fun shutdown() {
         loadJob?.cancel()
+        initJob.cancel()
         audio.release()
+    }
+
+    private fun onVlcFinished() {
+        if (isLoading || handledGeneration == generation) return
+        handledGeneration = generation
+        advance(auto = true)
+    }
+
+    private fun onVlcError() {
+        if (isLoading || handledGeneration == generation) return
+        handledGeneration = generation
+        onPlaybackError("Pemutar melaporkan kesalahan")
     }
 
     private fun advance(auto: Boolean) {
         val nextQueue = queue.next()
         if (nextQueue == null) {
             if (auto) {
+                ended = true
                 isPlaying = false
                 positionMs = 0L
                 status = "Antrean selesai."
@@ -135,19 +179,25 @@ class PlayerController(
 
     private fun load() {
         val song = queue.current ?: return
-        if (vlcMissing) {
-            status = VLC_MESSAGE
-            return
-        }
         loadJob?.cancel()
+        generation++
+        ended = false
         isLoading = true
         isPlaying = false
         positionMs = 0L
         lengthMs = 0L
         status = "Memuat ${song.title}…"
+        // Hentikan lagu lama segera supaya tidak terus terdengar di bawah judul baru.
+        if (!vlcMissing) runCatching { audio.stop() }
         loadJob =
             scope.launch {
                 try {
+                    initJob.join()
+                    if (vlcMissing) {
+                        isLoading = false
+                        status = VLC_MESSAGE
+                        return@launch
+                    }
                     val stream = withContext(Dispatchers.IO) { Streams.resolve(song.id) }
                     ensureActive()
                     val resolved = stream.getOrElse { return@launch onPlaybackError(it.message ?: "stream tidak tersedia") }

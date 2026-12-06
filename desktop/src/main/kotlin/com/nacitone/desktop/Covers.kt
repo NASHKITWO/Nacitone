@@ -13,11 +13,24 @@ import java.time.Duration
 
 /** Pengambil sampul dengan cache memori terbatas. Gagal diam-diam: sampul hanya hiasan. */
 object Covers {
-    private const val MAX_ENTRIES = 200
+    private const val MAX_BYTES = 96L * 1024 * 1024
+    private var bytes = 0L
     private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build()
-    private val cache =
-        object : LinkedHashMap<String, ImageBitmap>(64, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?) = size > MAX_ENTRIES
+    private val cache = LinkedHashMap<String, ImageBitmap>(64, 0.75f, true)
+
+    private fun size(b: ImageBitmap) = b.width.toLong() * b.height * 4
+
+    private fun put(url: String, bitmap: ImageBitmap) =
+        synchronized(cache) {
+            cache.put(url, bitmap)?.let { bytes -= size(it) }
+            bytes += size(bitmap)
+            val it = cache.entries.iterator()
+            while (bytes > MAX_BYTES && it.hasNext()) {
+                val eldest = it.next()
+                if (eldest.key == url) continue
+                bytes -= size(eldest.value)
+                it.remove()
+            }
         }
 
     suspend fun load(url: String?): ImageBitmap? {
@@ -29,7 +42,7 @@ object Covers {
                 val response = http.send(request, HttpResponse.BodyHandlers.ofByteArray())
                 if (response.statusCode() !in 200..299) return@runCatching null
                 Image.makeFromEncoded(response.body()).toComposeImageBitmap()
-            }.getOrNull()?.also { synchronized(cache) { cache[url] = it } }
+            }.getOrNull()?.also { put(url, it) }
         }
     }
 }

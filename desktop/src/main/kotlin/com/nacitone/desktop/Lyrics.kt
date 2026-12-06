@@ -64,14 +64,17 @@ object LyricsClient {
 
     suspend fun fetch(title: String, artist: String, durationSec: Int?): Lyrics? =
         withContext(Dispatchers.IO) {
-            runCatching {
-                val t = enc(title)
-                val a = enc(artist)
-                val exact = get("https://lrclib.net/api/get?track_name=$t&artist_name=$a" + (durationSec?.let { "&duration=$it" } ?: ""))
-                toLyrics(exact as? JsonObject)
-                    ?: (get("https://lrclib.net/api/search?track_name=$t&artist_name=$a") as? JsonArray)
+            val t = enc(title)
+            val a = enc(artist)
+            val exact =
+                runCatching {
+                    toLyrics(get("https://lrclib.net/api/get?track_name=$t&artist_name=$a" + (durationSec?.let { "&duration=$it" } ?: "")) as? JsonObject)
+                }.getOrNull()
+            exact
+                ?: runCatching {
+                    (get("https://lrclib.net/api/search?track_name=$t&artist_name=$a") as? JsonArray)
                         ?.firstNotNullOfOrNull { toLyrics(it as? JsonObject) }
-            }.getOrNull()
+                }.getOrNull()
         }
 
     private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)

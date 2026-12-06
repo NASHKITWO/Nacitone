@@ -12,7 +12,10 @@ import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
  */
 class AudioPlayer {
     private val lock = Any()
+    @Volatile
     private var factory: MediaPlayerFactory? = null
+
+    @Volatile
     private var player: MediaPlayer? = null
 
     @Volatile
@@ -46,15 +49,19 @@ class AudioPlayer {
         }
 
     fun play(stream: ResolvedStream) {
-        val p = checkNotNull(player) { "VLC belum siap" }
-        val options = mutableListOf<String>()
-        stream.headers.forEach { (name, value) ->
-            when (name.lowercase()) {
-                "user-agent" -> options += ":http-user-agent=$value"
-                "referer" -> options += ":http-referrer=$value"
+        // Satu kunci dengan release(): jendela ditutup saat memuat tidak boleh membebaskan libvlc di tengah play().
+        synchronized(lock) {
+            check(!released) { "Pemutar sudah ditutup" }
+            val p = checkNotNull(player) { "VLC belum siap" }
+            val options = mutableListOf<String>()
+            stream.headers.forEach { (name, value) ->
+                when (name.lowercase()) {
+                    "user-agent" -> options += ":http-user-agent=$value"
+                    "referer", "referrer" -> options += ":http-referrer=$value"
+                }
             }
+            check(p.media().play(stream.url, *options.toTypedArray())) { "VLC menolak stream ini" }
         }
-        check(p.media().play(stream.url, *options.toTypedArray())) { "VLC menolak stream ini" }
     }
 
     fun setPaused(paused: Boolean) {

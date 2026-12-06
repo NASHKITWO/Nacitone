@@ -100,7 +100,10 @@ fun CoverImage(bitmap: ImageBitmap?, size: Dp, shape: Shape = RoundedCornerShape
 
 @Composable
 fun rememberCover(url: String?): ImageBitmap? {
-    val cover by produceState<ImageBitmap?>(null, url) { value = Covers.load(url) }
+    val cover by produceState<ImageBitmap?>(null, url) {
+        value = null
+        value = Covers.load(url)
+    }
     return cover
 }
 
@@ -180,7 +183,7 @@ fun ColumnScope.HomePageScreen(
                         Text(section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         section.label?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MutedText) }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(section.items, key = { it.id }) { item -> ItemCard(item) { onItem(item, section.items) } }
+                            itemsIndexed(section.items, key = { i, it -> "$i-${it.id}" }) { _, item -> ItemCard(item) { onItem(item, section.items) } }
                         }
                     }
                 }
@@ -269,7 +272,7 @@ fun ColumnScope.ExploreScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Rilis baru", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(page.newReleaseAlbums, key = { it.id }) { a -> ItemCard(a) { onItem(a, page.newReleaseAlbums) } }
+                                itemsIndexed(page.newReleaseAlbums, key = { i, it -> "$i-${it.id}" }) { _, a -> ItemCard(a) { onItem(a, page.newReleaseAlbums) } }
                             }
                         }
                     }
@@ -306,7 +309,11 @@ fun ColumnScope.LibraryScreen(controller: PlayerController, onItem: (YTItem, Lis
         itemsIndexed(songs, key = { i, s -> "$i-${s.id}" }) { index, song ->
             val selected = tab == LibraryTab.Queue && index == controller.queue.index
             ItemRow(song, selected = selected) {
-                if (tab == LibraryTab.Queue) controller.playFrom(songs, index) else onItem(song, songs)
+                if (tab == LibraryTab.Queue) {
+                    if (!selected) controller.playFrom(songs, index)
+                } else {
+                    onItem(song, songs)
+                }
             }
         }
     }
