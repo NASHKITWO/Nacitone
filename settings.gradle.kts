@@ -39,4 +39,6 @@ dependencyResolutionManagement {
 // F-Droid doesn't support foojay-resolver plugin
 rootProject.name = "Nacitone"
 include(":app")
+// Aplikasi desktop (Compose Multiplatform) hanya dimuat saat diminta: ./gradlew -Pdesktop :desktop:run
+if (providers.gradleProperty("desktop").isPresent) include(":desktop")
 include(":innertube")
