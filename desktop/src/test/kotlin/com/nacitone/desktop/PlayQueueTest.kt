@@ -119,3 +119,28 @@ class LyricsAndHistoryTest {
         assertEquals(listOf("3", "1"), store.add(s("3")).map { it.id })
     }
 }
+
+class RepeatQueueTest {
+    private fun song(id: String) = SongItem(id = id, title = id, artists = listOf(Artist("a", null)), thumbnail = "")
+
+    @Test
+    fun repeatAllWrapsToFirstSong() {
+        val q = PlayQueue(listOf(song("a"), song("b")), index = 1, repeat = Repeat.All)
+        assertTrue(q.canAdvance)
+        assertEquals(0, q.next()!!.index)
+    }
+
+    @Test
+    fun repeatOffStopsAtEnd() {
+        val q = PlayQueue(listOf(song("a"), song("b")), index = 1)
+        assertFalse(q.canAdvance)
+        assertNull(q.next())
+    }
+
+    @Test
+    fun emptyQueueCannotAdvanceEvenWithRepeatAll() {
+        val q = PlayQueue(repeat = Repeat.All)
+        assertFalse(q.canAdvance)
+        assertNull(q.next())
+    }
+}

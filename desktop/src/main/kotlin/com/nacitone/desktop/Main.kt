@@ -23,6 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -53,19 +59,35 @@ fun openUrl(url: String) {
 fun main() =
     application {
         val player = remember { AudioPlayer() }
+        val scope = rememberCoroutineScope()
+        val controller = remember { PlayerController(scope, player) }
         Window(
             onCloseRequest = ::exitApplication,
             title = "Nacitone",
             state = rememberWindowState(size = DpSize(1240.dp, 820.dp)),
+            onPreviewKeyEvent = { handleShortcut(it, controller) },
         ) {
-            MaterialTheme(colorScheme = NacitoneColors) { App(player) }
+            MaterialTheme(colorScheme = NacitoneColors) { App(controller) }
         }
     }
 
+/** Pintasan: Ctrl+Spasi putar/jeda, Ctrl+Kiri/Kanan lagu sebelumnya/berikutnya, Ctrl+Atas/Bawah volume. */
+private fun handleShortcut(e: KeyEvent, c: PlayerController): Boolean {
+    if (e.type != KeyEventType.KeyDown || !e.isCtrlPressed) return false
+    when (e.key) {
+        Key.Spacebar -> c.togglePause()
+        Key.DirectionRight -> c.next()
+        Key.DirectionLeft -> c.previous()
+        Key.DirectionUp -> c.changeVolume(c.volume + 5f)
+        Key.DirectionDown -> c.changeVolume(c.volume - 5f)
+        else -> return false
+    }
+    return true
+}
+
 @Composable
-private fun App(audio: AudioPlayer) {
+private fun App(controller: PlayerController) {
     val scope = rememberCoroutineScope()
-    val controller = remember { PlayerController(scope, audio) }
     DisposableEffect(Unit) { onDispose { controller.shutdown() } }
     LaunchedEffect(Unit) {
         while (true) {
@@ -75,7 +97,8 @@ private fun App(audio: AudioPlayer) {
     }
 
     var dest by remember { mutableStateOf(Dest.Home) }
-    var detail by remember { mutableStateOf<YTItem?>(null) }
+    var stack by remember { mutableStateOf<List<YTItem>>(emptyList()) }
+    val detail = stack.lastOrNull()
     var showPlayer by remember { mutableStateOf(false) }
 
     // Beranda
@@ -118,7 +141,7 @@ private fun App(audio: AudioPlayer) {
         query = q
         kind = newKind
         dest = Dest.Search
-        detail = null
+        stack = emptyList()
         searchJob?.cancel()
         searching = true
         searchError = null
@@ -143,8 +166,7 @@ private fun App(audio: AudioPlayer) {
                 val songs = siblings.filterIsInstance<SongItem>()
                 controller.playFrom(songs, songs.indexOfFirst { it.id == item.id }.coerceAtLeast(0))
             }
-            is AlbumItem, is PlaylistItem -> detail = item
-            is ArtistItem -> search(item.title, SearchKind.Song)
+            is AlbumItem, is PlaylistItem, is ArtistItem -> stack = stack + item
             else -> Unit
         }
     }
@@ -158,7 +180,7 @@ private fun App(audio: AudioPlayer) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Rail(dest, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
                     dest = it
-                    detail = null
+                    stack = emptyList()
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight().padding(top = 24.dp, end = 24.dp),
@@ -167,7 +189,7 @@ private fun App(audio: AudioPlayer) {
                     if (controller.vlcMissing) VlcBanner()
                     val d = detail
                     if (d != null) {
-                        DetailPage(d, controller, onBack = { detail = null })
+                        DetailPage(d, controller, onBack = { stack = stack.dropLast(1) }, onOpen = { stack = stack + it })
                     } else {
                         when (dest) {
                             Dest.Home ->

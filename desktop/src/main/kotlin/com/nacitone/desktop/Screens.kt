@@ -43,6 +43,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,6 +56,7 @@ import com.nacitone.innertube.models.ArtistItem
 import com.nacitone.innertube.models.PlaylistItem
 import com.nacitone.innertube.models.SongItem
 import com.nacitone.innertube.models.YTItem
+import com.nacitone.innertube.pages.ArtistPage
 import com.nacitone.innertube.pages.ExplorePage
 import com.nacitone.innertube.pages.HomePage
 import kotlinx.coroutines.Dispatchers
@@ -112,7 +115,7 @@ fun rememberCover(url: String?): ImageBitmap? {
 private fun ItemCard(item: YTItem, onClick: () -> Unit) {
     val cover = rememberCover(item.thumbnail)
     Column(
-        Modifier.width(172.dp).clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick).padding(6.dp),
+        Modifier.width(172.dp).clip(RoundedCornerShape(22.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CoverImage(cover, 160.dp, if (item is ArtistItem) CircleShape else RoundedCornerShape(20.dp))
@@ -127,7 +130,7 @@ fun ItemRow(item: YTItem, selected: Boolean = false, index: Int? = null, onClick
     val cover = rememberCover(item.thumbnail)
     val shape = RoundedCornerShape(22.dp)
     Row(
-        Modifier.fillMaxWidth().clip(shape).glass(shape, selected).clickable(onClick = onClick).padding(12.dp),
+        Modifier.fillMaxWidth().clip(shape).glass(shape, selected).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -320,7 +323,11 @@ fun ColumnScope.LibraryScreen(controller: PlayerController, onItem: (YTItem, Lis
 }
 
 @Composable
-fun ColumnScope.DetailPage(item: YTItem, controller: PlayerController, onBack: () -> Unit) {
+fun ColumnScope.DetailPage(item: YTItem, controller: PlayerController, onBack: () -> Unit, onOpen: (YTItem) -> Unit) {
+    if (item is ArtistItem) {
+        ArtistDetail(item, controller, onBack, onOpen)
+        return
+    }
     var songs by remember(item.id) { mutableStateOf<List<SongItem>?>(null) }
     var error by remember(item.id) { mutableStateOf<String?>(null) }
     var reload by remember(item.id) { mutableStateOf(0) }
@@ -363,6 +370,65 @@ fun ColumnScope.DetailPage(item: YTItem, controller: PlayerController, onBack: (
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { index, song ->
                     ItemRow(song, selected = controller.queue.current?.id == song.id, index = index) { controller.playFrom(list, index) }
+                }
+            }
+    }
+}
+
+@Composable
+private fun ColumnScope.ArtistDetail(item: ArtistItem, controller: PlayerController, onBack: () -> Unit, onOpen: (YTItem) -> Unit) {
+    var page by remember(item.id) { mutableStateOf<ArtistPage?>(null) }
+    var error by remember(item.id) { mutableStateOf<String?>(null) }
+    var reload by remember(item.id) { mutableStateOf(0) }
+    val cover = rememberCover(page?.artist?.thumbnail ?: item.thumbnail)
+    LaunchedEffect(item.id, reload) {
+        page = null
+        error = null
+        withContext(Dispatchers.IO) { YouTube.artist(item.id) }
+            .onSuccess { page = it }
+            .onFailure { error = it.message ?: "periksa koneksi internet" }
+    }
+    val loaded = page
+    val topSongs = loaded?.sections?.firstNotNullOfOrNull { s -> s.items.filterIsInstance<SongItem>().takeIf { it.isNotEmpty() } }.orEmpty()
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        RoundIconButton(Glyph.Back, onBack)
+        CoverImage(cover, 140.dp, CircleShape)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(item.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOfNotNull(loaded?.monthlyListenerCount, loaded?.subscriberCountText).joinToString(" • ").ifEmpty { "Artis" },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MutedText,
+            )
+            PillButton("Putar lagu populer", onClick = { controller.playFrom(topSongs, 0) }, enabled = topSongs.isNotEmpty())
+        }
+    }
+    when {
+        error != null -> ErrorCard(error!!) { reload++ }
+        loaded == null -> Text("Memuat artis…", color = MutedText)
+        else ->
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                loaded.description?.takeIf { it.isNotBlank() }?.let { d ->
+                    item { Text(d, style = MaterialTheme.typography.bodyMedium, color = MutedText, maxLines = 4, overflow = TextOverflow.Ellipsis) }
+                }
+                items(loaded.sections.filter { it.items.isNotEmpty() }) { section ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        val songs = section.items.filterIsInstance<SongItem>()
+                        if (songs.size == section.items.size) {
+                            songs.take(8).forEachIndexed { index, song ->
+                                ItemRow(song, selected = controller.queue.current?.id == song.id, index = index) { controller.playFrom(songs, index) }
+                            }
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                itemsIndexed(section.items, key = { i, it -> "$i-${it.id}" }) { _, it ->
+                                    ItemCard(it) {
+                                        if (it is SongItem) controller.playFrom(songs, songs.indexOfFirst { s -> s.id == it.id }.coerceAtLeast(0)) else onOpen(it)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
     }

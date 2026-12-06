@@ -79,6 +79,7 @@ fun SeekRow(controller: PlayerController, modifier: Modifier = Modifier) {
 fun TransportControls(controller: PlayerController) {
     val ready = controller.queue.current != null && !controller.vlcMissing
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        RoundIconButton(Glyph.Shuffle, controller::toggleShuffle, enabled = ready, active = controller.shuffle, size = 36.dp)
         RoundIconButton(Glyph.Previous, controller::previous, enabled = ready)
         RoundIconButton(
             if (controller.isPlaying) Glyph.Pause else Glyph.Play,
@@ -87,7 +88,14 @@ fun TransportControls(controller: PlayerController) {
             filled = true,
             size = 56.dp,
         )
-        RoundIconButton(Glyph.Next, controller::next, enabled = controller.queue.hasNext && !controller.vlcMissing)
+        RoundIconButton(Glyph.Next, controller::next, enabled = controller.queue.canAdvance && !controller.vlcMissing)
+        RoundIconButton(
+            if (controller.repeat == Repeat.One) Glyph.RepeatOne else Glyph.Repeat,
+            controller::cycleRepeat,
+            enabled = ready,
+            active = controller.repeat != Repeat.Off,
+            size = 36.dp,
+        )
     }
 }
 

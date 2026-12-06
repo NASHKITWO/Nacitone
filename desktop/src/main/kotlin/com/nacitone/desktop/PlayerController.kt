@@ -42,11 +42,16 @@ class PlayerController(
         private set
     var recent by mutableStateOf(history.load())
         private set
+    var repeat by mutableStateOf(Repeat.Off)
+        private set
+    var shuffle by mutableStateOf(false)
+        private set
 
     private var loadJob: Job? = null
     private var generation = 0
     private var handledGeneration = -1
     private var ended = false
+    private var originalItems: List<SongItem> = emptyList()
     private val errors = ErrorBudget()
 
     // Inisialisasi VLC (pencarian pustaka native) bisa lambat: jangan tahan frame pertama.
@@ -73,10 +78,36 @@ class PlayerController(
 
     /** Putar [index] dari [songs]; antrean diganti dengan daftar ini. */
     fun playFrom(songs: List<SongItem>, index: Int) {
-        val q = PlayQueue(songs).jump(index) ?: return
-        queue = q
+        val q = PlayQueue(songs, repeat = repeat).jump(index) ?: return
+        originalItems = songs
+        queue = if (shuffle) shuffled(q) else q
         errors.reset()
         load()
+    }
+
+    /** Lagu yang sedang diputar tetap di depan, sisanya diacak. */
+    private fun shuffled(q: PlayQueue): PlayQueue {
+        val current = q.current ?: return q
+        val rest = q.items.filterIndexed { i, _ -> i != q.index }.shuffled()
+        return q.copy(items = listOf(current) + rest, index = 0)
+    }
+
+    fun toggleShuffle() {
+        shuffle = !shuffle
+        val current = queue.current ?: return
+        queue =
+            if (shuffle) {
+                originalItems = queue.items
+                shuffled(queue)
+            } else {
+                val restored = originalItems.ifEmpty { queue.items }
+                queue.copy(items = restored, index = restored.indexOfFirst { it.id == current.id }.coerceAtLeast(0))
+            }
+    }
+
+    fun cycleRepeat() {
+        repeat = Repeat.entries[(repeat.ordinal + 1) % Repeat.entries.size]
+        queue = queue.copy(repeat = repeat)
     }
 
     fun togglePause() {
@@ -152,7 +183,12 @@ class PlayerController(
     private fun onVlcFinished() {
         if (isLoading || handledGeneration == generation) return
         handledGeneration = generation
-        advance(auto = true)
+        if (repeat == Repeat.One && queue.current != null) {
+            errors.reset()
+            load()
+        } else {
+            advance(auto = true)
+        }
     }
 
     private fun onVlcError() {
@@ -219,7 +255,7 @@ class PlayerController(
     private fun onPlaybackError(reason: String) {
         isLoading = false
         isPlaying = false
-        if (errors.failAndCanSkip() && queue.hasNext) {
+        if (errors.failAndCanSkip() && queue.canAdvance) {
             status = "Gagal memutar, lanjut ke lagu berikutnya ($reason)"
             queue = queue.next() ?: return
             load()

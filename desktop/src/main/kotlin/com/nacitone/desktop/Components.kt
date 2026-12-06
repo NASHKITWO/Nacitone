@@ -23,6 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -30,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Library, Back, Close, Lyrics }
+enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Library, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne }
 
 /** Ikon digambar dengan Canvas supaya tidak perlu pustaka ikon tambahan. */
 @Composable
@@ -122,6 +124,17 @@ fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp, modifier: Modifier = 
                 drawLine(tint, Offset(w * 0.2f, h * 0.52f), Offset(w * 0.7f, h * 0.52f), stroke.width, StrokeCap.Round)
                 drawLine(tint, Offset(w * 0.2f, h * 0.74f), Offset(w * 0.58f, h * 0.74f), stroke.width, StrokeCap.Round)
             }
+            Glyph.Shuffle -> {
+                drawLine(tint, Offset(w * 0.18f, h * 0.3f), Offset(w * 0.78f, h * 0.7f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.18f, h * 0.7f), Offset(w * 0.78f, h * 0.3f), stroke.width, StrokeCap.Round)
+                drawPath(tri(0.74f, 0.2f, 0.9f, 0.3f, 0.74f, 0.4f), tint)
+                drawPath(tri(0.74f, 0.6f, 0.9f, 0.7f, 0.74f, 0.8f), tint)
+            }
+            Glyph.Repeat, Glyph.RepeatOne -> {
+                drawRoundRect(tint, Offset(w * 0.16f, h * 0.28f), Size(w * 0.68f, h * 0.44f), androidx.compose.ui.geometry.CornerRadius(w * 0.14f), style = stroke)
+                drawPath(tri(0.62f, 0.14f, 0.8f, 0.28f, 0.62f, 0.42f), tint)
+                if (glyph == Glyph.RepeatOne) drawCircle(tint, radius = w * 0.07f, center = Offset(w * 0.5f, h * 0.5f))
+            }
             Glyph.Github -> {
                 drawCircle(tint, radius = w * 0.36f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
                 drawCircle(tint, radius = w * 0.1f, center = Offset(w * 0.5f, h * 0.5f))
@@ -138,6 +151,7 @@ fun RoundIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     filled: Boolean = false,
+    active: Boolean = false,
     size: Dp = 44.dp,
 ) {
     val container = if (filled) MaterialTheme.colorScheme.primary else GlassFill
@@ -148,7 +162,8 @@ fun RoundIconButton(
             .alpha(if (enabled) 1f else 0.35f)
             .clip(CircleShape)
             .background(container)
-            .then(if (filled) Modifier else Modifier.glass(CircleShape))
+            .then(if (filled) Modifier else Modifier.glass(CircleShape, selected = active))
+            .pointerHoverIcon(PointerIcon.Hand)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { GlyphIcon(glyph, content, size * 0.5f) }
@@ -169,6 +184,7 @@ fun PillButton(
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
             .then(if (primary) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier.glass(shape))
+            .pointerHoverIcon(PointerIcon.Hand)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
@@ -186,7 +202,7 @@ fun PillButton(
 fun GlassChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.clip(shape).glass(shape, selected).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.clip(shape).glass(shape, selected).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -217,7 +233,7 @@ fun NavItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit)
 @Composable
 fun RailItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = 6.dp).width(72.dp),
+        Modifier.clip(RoundedCornerShape(18.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = 6.dp).width(72.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

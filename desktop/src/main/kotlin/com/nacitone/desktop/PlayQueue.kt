@@ -2,10 +2,13 @@ package com.nacitone.desktop
 
 import com.nacitone.innertube.models.SongItem
 
+enum class Repeat { Off, All, One }
+
 /** Antrean putar yang tidak bisa diubah: setiap operasi mengembalikan antrean baru. */
 data class PlayQueue(
     val items: List<SongItem> = emptyList(),
     val index: Int = -1,
+    val repeat: Repeat = Repeat.Off,
 ) {
     val current: SongItem? get() = items.getOrNull(index)
     val hasNext: Boolean get() = index in 0 until items.lastIndex
@@ -14,8 +17,16 @@ data class PlayQueue(
     /** Pindah ke [target]; null bila di luar daftar. */
     fun jump(target: Int): PlayQueue? = if (target in items.indices) copy(index = target) else null
 
-    /** Lagu berikutnya; null bila sudah di akhir. */
-    fun next(): PlayQueue? = if (hasNext) copy(index = index + 1) else null
+    /** Ada lagu berikutnya, termasuk kembali ke awal bila mode ulang semua. */
+    val canAdvance: Boolean get() = current != null && (hasNext || repeat == Repeat.All)
+
+    /** Lagu berikutnya; null bila sudah di akhir (kecuali ulang semua, yang kembali ke lagu pertama). */
+    fun next(): PlayQueue? =
+        when {
+            hasNext -> copy(index = index + 1)
+            current != null && repeat == Repeat.All -> copy(index = 0)
+            else -> null
+        }
 
     /** Lagu sebelumnya; tetap di lagu pertama bila sudah di awal. */
     fun previous(): PlayQueue = if (hasPrevious) copy(index = index - 1) else this
