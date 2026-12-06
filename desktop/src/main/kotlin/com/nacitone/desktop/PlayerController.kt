@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 class PlayerController(
     private val scope: CoroutineScope,
     private val audio: AudioPlayer,
+    private val history: HistoryStore = HistoryStore(),
 ) {
     var queue by mutableStateOf(PlayQueue())
         private set
@@ -37,6 +38,8 @@ class PlayerController(
     var volume by mutableFloatStateOf(80f)
         private set
     var vlcMissing by mutableStateOf(false)
+        private set
+    var recent by mutableStateOf(history.load())
         private set
 
     private var loadJob: Job? = null
@@ -88,6 +91,11 @@ class PlayerController(
             audio.seek(fraction)
             positionMs = (lengthMs * fraction.coerceIn(0f, 1f)).toLong()
         }
+    }
+
+    /** Lompat ke [ms] milidetik, mis. dari klik baris lirik. */
+    fun seekToMs(ms: Long) {
+        if (lengthMs > 0) seek(ms.toFloat() / lengthMs)
     }
 
     fun changeVolume(value: Float) {
@@ -149,6 +157,7 @@ class PlayerController(
                     isLoading = false
                     isPlaying = true
                     status = "Memutar: ${song.title}"
+                    recent = withContext(Dispatchers.IO) { history.add(song) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {

@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,12 +30,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github }
+enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Library, Back, Close, Lyrics }
 
 /** Ikon digambar dengan Canvas supaya tidak perlu pustaka ikon tambahan. */
 @Composable
-fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp) {
-    Canvas(Modifier.size(size)) {
+fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
         val stroke = Stroke(width = w * 0.09f, cap = StrokeCap.Round)
@@ -81,6 +84,43 @@ fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp) {
                     }
                 drawPath(p, tint)
                 drawArc(tint, -45f, 90f, false, Offset(w * 0.46f, h * 0.3f), Size(w * 0.4f, h * 0.4f), style = stroke)
+            }
+            Glyph.Home -> {
+                val roof =
+                    Path().apply {
+                        moveTo(w * 0.14f, h * 0.5f)
+                        lineTo(w * 0.5f, h * 0.18f)
+                        lineTo(w * 0.86f, h * 0.5f)
+                        moveTo(w * 0.24f, h * 0.44f)
+                        lineTo(w * 0.24f, h * 0.82f)
+                        lineTo(w * 0.76f, h * 0.82f)
+                        lineTo(w * 0.76f, h * 0.44f)
+                    }
+                drawPath(roof, tint, style = stroke)
+            }
+            Glyph.Explore -> {
+                drawCircle(tint, radius = w * 0.36f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                drawPath(tri(0.5f, 0.28f, 0.62f, 0.62f, 0.38f, 0.62f), tint)
+            }
+            Glyph.Library -> {
+                drawLine(tint, Offset(w * 0.22f, h * 0.24f), Offset(w * 0.78f, h * 0.24f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.16f, h * 0.4f), Offset(w * 0.84f, h * 0.4f), stroke.width, StrokeCap.Round)
+                drawRoundRect(tint, Offset(w * 0.14f, h * 0.54f), Size(w * 0.72f, h * 0.3f), androidx.compose.ui.geometry.CornerRadius(w * 0.08f), style = stroke)
+            }
+            Glyph.Back -> {
+                drawLine(tint, Offset(w * 0.78f, h * 0.5f), Offset(w * 0.22f, h * 0.5f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.22f, h * 0.5f), Offset(w * 0.46f, h * 0.26f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.22f, h * 0.5f), Offset(w * 0.46f, h * 0.74f), stroke.width, StrokeCap.Round)
+            }
+            Glyph.Close -> {
+                drawLine(tint, Offset(w * 0.26f, h * 0.26f), Offset(w * 0.74f, h * 0.74f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.74f, h * 0.26f), Offset(w * 0.26f, h * 0.74f), stroke.width, StrokeCap.Round)
+            }
+            Glyph.Lyrics -> {
+                drawCircle(tint, radius = w * 0.07f, center = Offset(w * 0.2f, h * 0.3f))
+                drawLine(tint, Offset(w * 0.36f, h * 0.3f), Offset(w * 0.84f, h * 0.3f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.2f, h * 0.52f), Offset(w * 0.7f, h * 0.52f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.2f, h * 0.74f), Offset(w * 0.58f, h * 0.74f), stroke.width, StrokeCap.Round)
             }
             Glyph.Github -> {
                 drawCircle(tint, radius = w * 0.36f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
@@ -143,10 +183,10 @@ fun PillButton(
 
 /** Chip kaca untuk saran pencarian. */
 @Composable
-fun GlassChip(text: String, onClick: () -> Unit) {
+fun GlassChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.clip(shape).glass(shape).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.clip(shape).glass(shape, selected).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -167,6 +207,31 @@ fun NavItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit)
         Text(
             label,
             style = MaterialTheme.typography.titleSmall,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) MaterialTheme.colorScheme.onSurface else MutedText,
+        )
+    }
+}
+
+/** Item rel navigasi seperti NavigationRail di Android: ikon dengan pil kaca saat aktif, label di bawah. */
+@Composable
+fun RailItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = 6.dp).width(72.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
+            Modifier
+                .width(56.dp)
+                .height(32.dp)
+                .clip(RoundedCornerShape(50))
+                .then(if (selected) Modifier.glass(RoundedCornerShape(50), selected = true) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(glyph, if (selected) MaterialTheme.colorScheme.primary else MutedText) }
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) MaterialTheme.colorScheme.onSurface else MutedText,
         )
