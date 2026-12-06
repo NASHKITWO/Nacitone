@@ -177,6 +177,8 @@ fun ColumnScope.HomePageScreen(
     onRetry: () -> Unit,
     recent: List<SongItem>,
     onPlayRecent: () -> Unit,
+    current: String?,
+    playing: Boolean,
     onItem: (YTItem, List<YTItem>) -> Unit,
 ) {
     Heading("Beranda")
@@ -207,8 +209,23 @@ fun ColumnScope.HomePageScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         section.label?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MutedText) }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            itemsIndexed(section.items, key = { i, it -> "$i-${it.id}" }) { _, item -> ItemCard(item) { onItem(item, section.items) } }
+                        val songs = section.items.filterIsInstance<SongItem>()
+                        if (songs.size == section.items.size && songs.size >= 4) {
+                            // Bagian berisi lagu semua (mis. pilihan cepat): dua kolom baris ringkas, lebih padat daripada kartu.
+                            songs.take(8).chunked(2).forEach { pair ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    pair.forEach { song ->
+                                        Box(Modifier.weight(1f)) {
+                                            ItemRow(song, selected = current == song.id, playing = playing) { onItem(song, section.items) }
+                                        }
+                                    }
+                                    if (pair.size == 1) Box(Modifier.weight(1f))
+                                }
+                            }
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                itemsIndexed(section.items, key = { i, it -> "$i-${it.id}" }) { _, item -> ItemCard(item) { onItem(item, section.items) } }
+                            }
                         }
                     }
                 }

@@ -222,6 +222,8 @@ private fun App(controller: PlayerController) {
                                     onRetry = { homeReload++ },
                                     recent = controller.recent,
                                     onPlayRecent = { controller.playFrom(controller.recent, 0) },
+                                    current = controller.queue.current?.id,
+                                    playing = controller.isPlaying,
                                     onItem = ::open,
                                 )
                             Dest.Search ->
