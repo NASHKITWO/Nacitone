@@ -1,3 +1,10 @@
+# Nacitone 1.4.14
+
+## Perubahan
+- Video lirik kini hanya teks, tanpa grafik hias: tiga gaya polos (Kaca, Sampul, Warna), lirik rata kiri dengan ukuran menyesuaikan panjang baris, dua baris konteks di atas dan bawah
+- Sorotan karaoke bertepi lembut dan baris lirik menggulung halus
+- Gaya Piringan hitam dihapus karena memakai grafik
+
 # Nacitone 1.4.13
 
 ## Fitur baru

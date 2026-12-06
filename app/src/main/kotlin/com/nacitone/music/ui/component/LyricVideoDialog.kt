@@ -416,9 +416,6 @@ fun styleLabel(style: LyricVideoStyle): Int =
     when (style) {
         LyricVideoStyle.GLASS -> R.string.lyric_video_style_glass
         LyricVideoStyle.COVER -> R.string.lyric_video_style_cover
-        LyricVideoStyle.AURORA -> R.string.lyric_video_style_aurora
-        LyricVideoStyle.NEON -> R.string.lyric_video_style_neon
-        LyricVideoStyle.VINYL -> R.string.lyric_video_style_vinyl
         LyricVideoStyle.POSTER -> R.string.lyric_video_style_poster
     }
 
