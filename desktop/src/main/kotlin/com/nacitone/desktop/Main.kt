@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -186,7 +187,7 @@ private fun VlcBanner() {
 }
 
 @Composable
-private fun SearchPage(
+private fun ColumnScope.SearchPage(
     query: String,
     onQuery: (String) -> Unit,
     searching: Boolean,
@@ -244,7 +245,7 @@ private fun SearchPage(
 }
 
 @Composable
-private fun QueuePage(queue: PlayQueue, playing: Boolean, onJump: (Int) -> Unit) {
+private fun ColumnScope.QueuePage(queue: PlayQueue, playing: Boolean, onJump: (Int) -> Unit) {
     Text("Antrean", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
     if (queue.items.isEmpty()) {
         Text("Antrean kosong. Cari lagu lalu klik untuk memutar.", color = MutedText)
