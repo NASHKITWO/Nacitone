@@ -26,6 +26,8 @@ dependencies {
     implementation(libs.ktor.client.encoding)
     // Pemutar audio: memakai VLC yang terpasang di komputer.
     implementation("uk.co.caprica:vlcj:4.8.3")
+
+    testImplementation(libs.junit)
 }
 
 compose.desktop {
