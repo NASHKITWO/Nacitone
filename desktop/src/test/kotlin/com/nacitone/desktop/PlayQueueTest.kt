@@ -1,0 +1,121 @@
+package com.nacitone.desktop
+
+import com.nacitone.innertube.models.Artist
+import com.nacitone.innertube.models.SongItem
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PlayQueueTest {
+    private fun song(id: String) =
+        SongItem(id = id, title = id, artists = listOf(Artist(name = "a", id = null)), thumbnail = "")
+
+    private fun queue(n: Int, index: Int = 0) = PlayQueue((1..n).map { song("s$it") }, index)
+
+    @Test
+    fun emptyQueueHasNoCurrent() {
+        val q = PlayQueue()
+        assertNull(q.current)
+        assertFalse(q.hasNext)
+        assertFalse(q.hasPrevious)
+        assertNull(q.next())
+        assertNull(q.jump(0))
+    }
+
+    @Test
+    fun nextWalksToTheEndThenStops() {
+        var q: PlayQueue? = queue(3)
+        assertEquals("s2", q!!.next()!!.current!!.id)
+        q = q.next()!!.next()
+        assertEquals("s3", q!!.current!!.id)
+        assertFalse(q.hasNext)
+        assertNull(q.next())
+    }
+
+    @Test
+    fun previousStaysAtFirstSong() {
+        val q = queue(3, index = 0)
+        assertEquals(0, q.previous().index)
+        assertEquals(1, queue(3, index = 2).previous().index)
+    }
+
+    @Test
+    fun jumpRejectsOutOfRange() {
+        val q = queue(3)
+        assertNull(q.jump(3))
+        assertNull(q.jump(-1))
+        assertEquals("s3", q.jump(2)!!.current!!.id)
+    }
+
+    @Test
+    fun errorBudgetAllowsThreeSkipsThenStops() {
+        val budget = ErrorBudget(max = 3)
+        assertTrue(budget.failAndCanSkip())
+        assertTrue(budget.failAndCanSkip())
+        assertTrue(budget.failAndCanSkip())
+        assertFalse(budget.failAndCanSkip())
+        budget.reset()
+        assertTrue(budget.failAndCanSkip())
+    }
+
+    @Test
+    fun formatTimeHandlesEdges() {
+        assertEquals("0:00", formatTime(0))
+        assertEquals("0:00", formatTime(-5000))
+        assertEquals("0:59", formatTime(59_999))
+        assertEquals("1:05", formatTime(65_000))
+        assertEquals("1:01:40", formatTime(3_700_000))
+    }
+}
+
+class LyricsAndHistoryTest {
+    @Test
+    fun lrcParsesTimesAndSortsAndSkipsBlank() {
+        val raw = "[ar:x]\n[00:12.50]dua\n[00:01.00]satu\n[00:30.5]\n[01:02]tiga"
+        val lines = LrcParser.parse(raw)
+        assertEquals(listOf("satu", "dua", "tiga"), lines.map { it.text })
+        assertEquals(listOf(1000L, 12500L, 62000L), lines.map { it.timeMs })
+    }
+
+    @Test
+    fun lrcSupportsMultipleTagsPerLine() {
+        val lines = LrcParser.parse("[00:05.00][00:20.00]ulang")
+        assertEquals(listOf(5000L, 20000L), lines.map { it.timeMs })
+    }
+
+    @Test
+    fun activeIndexFindsCurrentLine() {
+        val lines = LrcParser.parse("[00:01.00]a\n[00:05.00]b\n[00:09.00]c")
+        assertEquals(-1, LrcParser.activeIndex(lines, 500))
+        assertEquals(0, LrcParser.activeIndex(lines, 1000))
+        assertEquals(1, LrcParser.activeIndex(lines, 8999))
+        assertEquals(2, LrcParser.activeIndex(lines, 999_999))
+        assertEquals(-1, LrcParser.activeIndex(emptyList(), 100))
+    }
+
+    @Test
+    fun historyEncodeDecodeRoundTrip() {
+        val song = SongItem(id = "x1", title = "Judul\tAneh", artists = listOf(Artist("A", null), Artist("B", null)), duration = 200, thumbnail = "http://t/c.jpg")
+        val back = HistoryStore.decode(HistoryStore.encode(song))!!
+        assertEquals("x1", back.id)
+        assertEquals("Judul Aneh", back.title)
+        assertEquals(listOf("A", "B"), back.artists.map { it.name })
+        assertEquals(200, back.duration)
+        assertNull(HistoryStore.decode("rusak"))
+    }
+
+    @Test
+    fun historyStoreKeepsNewestFirstWithoutDuplicates() {
+        val file = java.io.File.createTempFile("hist", ".tsv").also { it.deleteOnExit() }
+        val store = HistoryStore(file, max = 2)
+        fun s(id: String) = SongItem(id = id, title = id, artists = listOf(Artist("a", null)), thumbnail = "")
+        store.add(s("1"))
+        store.add(s("2"))
+        val list = store.add(s("1"))
+        assertEquals(listOf("1", "2"), list.map { it.id })
+        assertEquals(listOf("1", "2"), store.load().map { it.id })
+        assertEquals(listOf("3", "1"), store.add(s("3")).map { it.id })
+    }
+}
