@@ -115,7 +115,7 @@ fun rememberCover(url: String?): ImageBitmap? {
 private fun ItemCard(item: YTItem, onClick: () -> Unit) {
     val cover = rememberCover(item.thumbnail)
     Column(
-        Modifier.width(172.dp).clip(RoundedCornerShape(22.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(6.dp),
+        Modifier.width(172.dp).clip(RoundedCornerShape(22.dp)).hoverGlow(RoundedCornerShape(22.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CoverImage(cover, 160.dp, if (item is ArtistItem) CircleShape else RoundedCornerShape(20.dp))
@@ -126,16 +126,23 @@ private fun ItemCard(item: YTItem, onClick: () -> Unit) {
 
 /** Baris kaca: dipakai untuk hasil pencarian, antrean, riwayat, dan isi album. */
 @Composable
-fun ItemRow(item: YTItem, selected: Boolean = false, index: Int? = null, onClick: () -> Unit) {
+fun ItemRow(item: YTItem, selected: Boolean = false, index: Int? = null, playing: Boolean = false, onClick: () -> Unit) {
     val cover = rememberCover(item.thumbnail)
     val shape = RoundedCornerShape(22.dp)
     Row(
-        Modifier.fillMaxWidth().clip(shape).glass(shape, selected).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(12.dp),
+        Modifier.fillMaxWidth().clip(shape).glass(shape, selected).hoverGlow(shape).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (index != null) Text("${index + 1}", color = MutedText, modifier = Modifier.width(28.dp))
-        CoverImage(cover, 52.dp, if (item is ArtistItem) CircleShape else RoundedCornerShape(14.dp))
+        Box(contentAlignment = Alignment.Center) {
+            CoverImage(cover, 52.dp, if (item is ArtistItem) CircleShape else RoundedCornerShape(14.dp))
+            if (selected && item is SongItem) {
+                Box(Modifier.size(52.dp).background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    EqBars(playing, Color.White)
+                }
+            }
+        }
         Column(Modifier.weight(1f)) {
             Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitleOf(item), style = MaterialTheme.typography.bodyMedium, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -154,7 +161,7 @@ private fun ErrorCard(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun Heading(text: String) = Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+private fun Heading(text: String) = Text(text, style = MaterialTheme.typography.headlineSmall)
 
 @Composable
 fun ColumnScope.HomePageScreen(
@@ -163,9 +170,12 @@ fun ColumnScope.HomePageScreen(
     chip: String?,
     onChip: (String?) -> Unit,
     onRetry: () -> Unit,
+    recent: List<SongItem>,
+    onPlayRecent: () -> Unit,
     onItem: (YTItem, List<YTItem>) -> Unit,
 ) {
     Heading("Beranda")
+    val last = recent.firstOrNull()
     home?.chips?.takeIf { it.isNotEmpty() }?.let { chips ->
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(chips) { c ->
@@ -176,11 +186,18 @@ fun ColumnScope.HomePageScreen(
         }
     }
     when {
-        error != null -> ErrorCard(error, onRetry)
-        home == null -> Text("Memuat rekomendasi…", color = MutedText)
-        home.sections.isEmpty() -> Text("Belum ada rekomendasi.", color = MutedText)
+        error != null -> {
+            last?.let { HeroCard(it, onPlayRecent) }
+            ErrorCard(error, onRetry)
+        }
+        home == null -> {
+            last?.let { HeroCard(it, onPlayRecent) }
+            SkeletonCards()
+        }
+        home.sections.isEmpty() -> Text("YouTube Music belum mengirim rekomendasi. Coba lagi nanti atau cari lagu langsung.", color = MutedText)
         else ->
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                last?.let { item { HeroCard(it, onPlayRecent) } }
                 items(home.sections.filter { it.items.isNotEmpty() }) { section ->
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -205,6 +222,7 @@ fun ColumnScope.SearchScreen(
     error: String?,
     results: List<YTItem>,
     current: String?,
+    playing: Boolean,
     onSearch: (String) -> Unit,
     onItem: (YTItem, List<YTItem>) -> Unit,
 ) {
@@ -240,8 +258,8 @@ fun ColumnScope.SearchScreen(
     }
     when {
         error != null -> ErrorCard(error) { onSearch(query) }
-        results.isEmpty() && searching -> Text("Mencari…", color = MutedText)
-        results.isEmpty() && searched -> Text("Tidak ada hasil. Coba kata kunci lain.", color = MutedText)
+        results.isEmpty() && searching -> SkeletonRows()
+        results.isEmpty() && searched -> Text("Tidak ada hasil untuk \"$query\". Periksa ejaannya atau ganti filter di atas.", color = MutedText)
         results.isEmpty() -> {
             Text("Coba cari", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Suggestions.forEach { s -> GlassChip(s) { onSearch(s) } } }
@@ -249,7 +267,7 @@ fun ColumnScope.SearchScreen(
         else ->
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(results, key = { i, item -> "$i-${item.id}" }) { _, item ->
-                    ItemRow(item, selected = current == item.id) { onItem(item, results) }
+                    ItemRow(item, selected = current == item.id, playing = playing) { onItem(item, results) }
                 }
             }
     }
@@ -267,7 +285,7 @@ fun ColumnScope.ExploreScreen(
     Heading("Jelajah")
     when {
         error != null -> ErrorCard(error, onRetry)
-        page == null -> Text("Memuat…", color = MutedText)
+        page == null -> SkeletonCards(1)
         else ->
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 if (page.newReleaseAlbums.isNotEmpty()) {
@@ -297,7 +315,7 @@ fun ColumnScope.ExploreScreen(
 private enum class LibraryTab(val label: String) { History("Riwayat"), Queue("Antrean") }
 
 @Composable
-fun ColumnScope.LibraryScreen(controller: PlayerController, onItem: (YTItem, List<YTItem>) -> Unit) {
+fun ColumnScope.LibraryScreen(controller: PlayerController, onGoSearch: () -> Unit, onItem: (YTItem, List<YTItem>) -> Unit) {
     var tab by remember { mutableStateOf(LibraryTab.History) }
     Heading("Pustaka")
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -305,13 +323,14 @@ fun ColumnScope.LibraryScreen(controller: PlayerController, onItem: (YTItem, Lis
     }
     val songs = if (tab == LibraryTab.History) controller.recent else controller.queue.items
     if (songs.isEmpty()) {
-        Text(if (tab == LibraryTab.History) "Belum ada riwayat. Putar lagu dulu." else "Antrean kosong.", color = MutedText)
+        Text(if (tab == LibraryTab.History) "Lagu yang kamu putar akan muncul di sini." else "Belum ada lagu di antrean. Putar satu lagu untuk memulai.", color = MutedText)
+        PillButton("Cari lagu", onClick = onGoSearch)
         return
     }
     LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(songs, key = { i, s -> "$i-${s.id}" }) { index, song ->
             val selected = tab == LibraryTab.Queue && index == controller.queue.index
-            ItemRow(song, selected = selected) {
+            ItemRow(song, selected = selected, playing = controller.isPlaying) {
                 if (tab == LibraryTab.Queue) {
                     if (!selected) controller.playFrom(songs, index)
                 } else {
@@ -364,12 +383,12 @@ fun ColumnScope.DetailPage(item: YTItem, controller: PlayerController, onBack: (
     val list = songs
     when {
         error != null -> ErrorCard(error!!) { reload++ }
-        list == null -> Text("Memuat lagu…", color = MutedText)
+        list == null -> SkeletonRows()
         list.isEmpty() -> Text("Tidak ada lagu.", color = MutedText)
         else ->
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { index, song ->
-                    ItemRow(song, selected = controller.queue.current?.id == song.id, index = index) { controller.playFrom(list, index) }
+                    ItemRow(song, selected = controller.queue.current?.id == song.id, index = index, playing = controller.isPlaying) { controller.playFrom(list, index) }
                 }
             }
     }
@@ -405,7 +424,7 @@ private fun ColumnScope.ArtistDetail(item: ArtistItem, controller: PlayerControl
     }
     when {
         error != null -> ErrorCard(error!!) { reload++ }
-        loaded == null -> Text("Memuat artis…", color = MutedText)
+        loaded == null -> SkeletonRows(4)
         else ->
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 loaded.description?.takeIf { it.isNotBlank() }?.let { d ->
@@ -417,7 +436,7 @@ private fun ColumnScope.ArtistDetail(item: ArtistItem, controller: PlayerControl
                         val songs = section.items.filterIsInstance<SongItem>()
                         if (songs.size == section.items.size) {
                             songs.take(8).forEachIndexed { index, song ->
-                                ItemRow(song, selected = controller.queue.current?.id == song.id, index = index) { controller.playFrom(songs, index) }
+                                ItemRow(song, selected = controller.queue.current?.id == song.id, index = index, playing = controller.isPlaying) { controller.playFrom(songs, index) }
                             }
                         } else {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

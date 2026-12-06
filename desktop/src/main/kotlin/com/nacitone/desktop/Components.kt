@@ -202,7 +202,7 @@ fun PillButton(
 fun GlassChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.clip(shape).glass(shape, selected).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.clip(shape).glass(shape, selected).hoverGlow(shape).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -233,7 +233,7 @@ fun NavItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit)
 @Composable
 fun RailItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(18.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = 6.dp).width(72.dp),
+        Modifier.clip(RoundedCornerShape(18.dp)).hoverGlow(RoundedCornerShape(18.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = 6.dp).width(72.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

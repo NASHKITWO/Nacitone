@@ -1,5 +1,7 @@
 package com.nacitone.desktop
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,11 +18,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -67,7 +71,10 @@ fun main() =
             state = rememberWindowState(size = DpSize(1240.dp, 820.dp)),
             onPreviewKeyEvent = { handleShortcut(it, controller) },
         ) {
-            MaterialTheme(colorScheme = NacitoneColors) { App(controller) }
+            MaterialTheme(colorScheme = NacitoneColors, typography = NacitoneTypography) {
+                LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(960, 640) }
+                App(controller)
+            }
         }
     }
 
@@ -95,6 +102,13 @@ private fun App(controller: PlayerController) {
             controller.refresh()
         }
     }
+
+    // Cahaya latar mengikuti warna sampul lagu yang diputar; berpindah halus saat lagu berganti.
+    val nowCover = rememberCover(controller.queue.current?.thumbnail)
+    val accent by produceState(Color.Transparent, nowCover) {
+        value = nowCover?.let { withContext(Dispatchers.Default) { dominantColor(it) } } ?: Color.Transparent
+    }
+    val ambient by animateColorAsState(accent, tween(900))
 
     var dest by remember { mutableStateOf(Dest.Home) }
     var stack by remember { mutableStateOf<List<YTItem>>(emptyList()) }
@@ -175,7 +189,8 @@ private fun App(controller: PlayerController) {
         Column(
             Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0A0A0B), Color(0xFF111113)))),
+                .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0A0A0B), Color(0xFF111113))))
+                .background(Brush.radialGradient(listOf(ambient.copy(alpha = 0.30f), Color.Transparent), center = Offset(260f, 0f), radius = 1300f)),
         ) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Rail(dest, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
@@ -199,6 +214,8 @@ private fun App(controller: PlayerController) {
                                     chip = homeChip,
                                     onChip = { homeChip = it },
                                     onRetry = { homeReload++ },
+                                    recent = controller.recent,
+                                    onPlayRecent = { controller.playFrom(controller.recent, 0) },
                                     onItem = ::open,
                                 )
                             Dest.Search ->
@@ -215,6 +232,7 @@ private fun App(controller: PlayerController) {
                                     error = searchError,
                                     results = results,
                                     current = controller.queue.current?.id,
+                                    playing = controller.isPlaying,
                                     onSearch = { search(it) },
                                     onItem = ::open,
                                 )
@@ -226,7 +244,7 @@ private fun App(controller: PlayerController) {
                                     onItem = ::open,
                                     onMood = { search(it, SearchKind.Song) },
                                 )
-                            Dest.Library -> LibraryScreen(controller, onItem = ::open)
+                            Dest.Library -> LibraryScreen(controller, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                         }
                     }
                 }
