@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Library, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne, History }
+enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne, History }
 
 /** Ikon digambar dengan Canvas supaya tidak perlu pustaka ikon tambahan. */
 @Composable
@@ -104,11 +104,6 @@ fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp, modifier: Modifier = 
             Glyph.Explore -> {
                 drawCircle(tint, radius = w * 0.36f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
                 drawPath(tri(0.5f, 0.28f, 0.62f, 0.62f, 0.38f, 0.62f), tint)
-            }
-            Glyph.Library -> {
-                drawLine(tint, Offset(w * 0.22f, h * 0.24f), Offset(w * 0.78f, h * 0.24f), stroke.width, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.16f, h * 0.4f), Offset(w * 0.84f, h * 0.4f), stroke.width, StrokeCap.Round)
-                drawRoundRect(tint, Offset(w * 0.14f, h * 0.54f), Size(w * 0.72f, h * 0.3f), androidx.compose.ui.geometry.CornerRadius(w * 0.08f), style = stroke)
             }
             Glyph.Back -> {
                 drawLine(tint, Offset(w * 0.78f, h * 0.5f), Offset(w * 0.22f, h * 0.5f), stroke.width, StrokeCap.Round)
@@ -232,31 +227,6 @@ fun NavItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit)
         Text(
             label,
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.onSurface else MutedText,
-        )
-    }
-}
-
-/** Item rel navigasi seperti NavigationRail di Android: ikon dengan pil kaca saat aktif, label di bawah. */
-@Composable
-fun RailItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit) {
-    Column(
-        Modifier.clip(RoundedCornerShape(18.dp)).hoverGlow(RoundedCornerShape(18.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = 6.dp).width(72.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Box(
-            Modifier
-                .width(56.dp)
-                .height(32.dp)
-                .clip(RoundedCornerShape(50))
-                .then(if (selected) Modifier.glass(RoundedCornerShape(50), selected = true) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) { GlyphIcon(glyph, if (selected) MaterialTheme.colorScheme.primary else MutedText) }
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) MaterialTheme.colorScheme.onSurface else MutedText,
         )
