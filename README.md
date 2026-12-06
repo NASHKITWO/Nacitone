@@ -5,7 +5,7 @@
   <img src="assets/logo/nacitone-horizontal.svg" alt="Nacitone" height="96">
 </picture>
 
-**Pemutar musik Android bergaya Nusantara: cepat, hemat kuota, dan terbuka.**
+**Pemutar musik bergaya Nusantara: cepat, hemat kuota, dan terbuka. Android, dan pratinjau desktop Windows.**
 
 [![Release](https://img.shields.io/github/v/release/NASHKITWO/Nacitone?style=flat-square&logo=github)](https://github.com/NASHKITWO/Nacitone/releases/latest)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
@@ -24,7 +24,10 @@
 
 - **Tanpa akun.** Tidak perlu login. Pustaka, playlist, dan riwayat tersimpan di perangkat Anda.
 - **Hemat kuota.** Kualitas otomatis lebih rendah di jaringan seluler, plus penunjuk pemakaian data per sesi.
-- **Lirik tersinkron** dan kartu lirik untuk Story Instagram.
+- **Lirik tersinkron**, termasuk di notifikasi dan layar kunci, serta lirik mengambang yang bisa digeser dan diubah ukurannya sesuka Anda.
+- **Video lirik** hanya teks, bersih tanpa grafik hias, dalam tiga gaya (Kaca, Sampul, Warna). Tersedia juga versi cepat satu ketukan.
+- **Kartu cuplikan lagu** untuk dibagikan sebagai gambar 1080x1920 atau video 15 detik, cocok untuk Story Instagram.
+- **Riwayat per hari** dengan pemilih tanggal.
 - **Rekap Mingguan** bergaya "Wrapped" yang bisa dibagikan sebagai gambar.
 - **Tema Nusantara** dan warna dinamis dari sampul lagu.
 - **Berbagi playlist lewat QR**, widget layar utama, pengatur waktu tidur, dan alarm musik.
@@ -47,6 +50,15 @@
 1. Buka halaman [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
 2. Unduh `Nacitone-<versi>.apk`.
 3. Izinkan pemasangan dari sumber ini, lalu buka berkas APK.
+
+## Versi desktop (pratinjau)
+
+Aplikasi desktop native (Compose Multiplatform) dengan tema kaca yang sama: Beranda, Cari, Jelajah, Pustaka (riwayat dan antrean), halaman album dan playlist, serta pemutar penuh dengan lirik tersinkron.
+
+- **Wajib pasang [VLC](https://www.videolan.org/vlc/) 64-bit.** Suara diputar lewat VLC.
+- Belum ada login, pustaka akun, halaman artis, dan pengaturan. Sebagian lagu bisa gagal diputar karena YouTube meminta PoToken, yang belum didukung di desktop.
+- Pemasang Windows (`.msi`) tidak ada di halaman Releases. Unduh dari tab [Actions](https://github.com/NASHKITWO/Nacitone/actions/workflows/desktop.yml): buka run **Desktop** terbaru yang hijau, lalu unduh artifact `nacitone-desktop-windows`.
+- Jalankan dari sumber: `./gradlew -Pdesktop :desktop:run`. Buat pemasang: `./gradlew -Pdesktop :desktop:packageMsi` (Windows).
 
 ## Bangun sendiri
 
