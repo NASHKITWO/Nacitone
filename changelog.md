@@ -1,3 +1,9 @@
+# Nacitone 1.4.15
+
+## Perbaikan
+- Tombol ikon tanpa label (tutup, cari, kembali, opsi lainnya) kini punya deskripsi untuk pembaca layar
+- Teks kecil dinaikkan menjadi minimal 11 sampai 12sp agar lebih mudah dibaca
+
 # Nacitone 1.4.14
 
 ## Perubahan
