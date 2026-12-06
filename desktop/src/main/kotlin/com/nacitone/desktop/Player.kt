@@ -99,51 +99,51 @@ fun TransportControls(controller: PlayerController) {
     }
 }
 
-/** Pemutar mini di bawah, seperti mini player Android. Klik info lagu atau tombol lirik untuk membuka pemutar penuh. */
+/** Bar pemutar selebar jendela: info lagu di kiri, bilah putar di tengah, kontrol di kanan. Klik info atau tombol lirik membuka pemutar penuh. */
 @Composable
 fun PlayerBar(controller: PlayerController, onOpen: () -> Unit) {
     val song = controller.queue.current
     val cover = rememberCover(song?.thumbnail)
-    val barShape = RoundedCornerShape(28.dp)
-    Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 20.dp).clip(barShape).glass(barShape).padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
+    Column(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.45f))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(GlassStroke))
         Row(
-            Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable(enabled = song != null, onClick = onOpen),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            CoverImage(cover, 60.dp)
-            Column {
-                Text(song?.title ?: "Belum ada lagu", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    if (song != null) song.artists.joinToString { it.name } else controller.status,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MutedText,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (song != null && (controller.isLoading || (!controller.isPlaying && controller.lengthMs == 0L))) {
-                    Text(controller.status, style = MaterialTheme.typography.labelSmall, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(
+                Modifier.width(280.dp).clip(RoundedCornerShape(16.dp)).clickable(enabled = song != null, onClick = onOpen),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                CoverImage(cover, 56.dp)
+                Column {
+                    Text(song?.title ?: "Belum ada lagu", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        if (song != null) song.artists.joinToString { it.name } else controller.status,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MutedText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (song != null && (controller.isLoading || (!controller.isPlaying && controller.lengthMs == 0L))) {
+                        Text(controller.status, style = MaterialTheme.typography.labelSmall, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
-        }
-        Column(Modifier.weight(1.6f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            SeekRow(controller, Modifier.weight(1f))
             TransportControls(controller)
-            SeekRow(controller)
-        }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             RoundIconButton(Glyph.Lyrics, onOpen, enabled = song != null, size = 40.dp)
-            GlyphIcon(Glyph.Volume, MutedText, modifier = Modifier.padding(start = 12.dp))
-            Slider(
-                value = controller.volume,
-                onValueChange = controller::changeVolume,
-                valueRange = 0f..100f,
-                colors = sliderColors(),
-                modifier = Modifier.width(120.dp),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GlyphIcon(Glyph.Volume, MutedText)
+                Slider(
+                    value = controller.volume,
+                    onValueChange = controller::changeVolume,
+                    valueRange = 0f..100f,
+                    colors = sliderColors(),
+                    modifier = Modifier.width(100.dp),
+                )
+            }
         }
     }
 }

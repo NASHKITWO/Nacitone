@@ -2,6 +2,7 @@ package com.nacitone.desktop
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -54,7 +59,7 @@ import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.net.URI
 
-enum class Dest { Home, Search, Explore, Library }
+enum class Dest { Home, Search, Explore, History, Queue }
 
 fun openUrl(url: String) {
     runCatching { Desktop.getDesktop().browse(URI(url)) }
@@ -72,7 +77,7 @@ fun main() =
             onPreviewKeyEvent = { handleShortcut(it, controller) },
         ) {
             MaterialTheme(colorScheme = NacitoneColors, typography = NacitoneTypography) {
-                LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(960, 640) }
+                LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(1000, 640) }
                 App(controller)
             }
         }
@@ -186,14 +191,14 @@ private fun App(controller: PlayerController) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0A0A0B), Color(0xFF111113))))
-                .background(Brush.radialGradient(listOf(ambient.copy(alpha = 0.30f), Color.Transparent), center = Offset(260f, 0f), radius = 1300f)),
-        ) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0A0A0B), Color(0xFF111113)))))
+        if (nowCover != null) {
+            Image(nowCover, contentDescription = null, contentScale = ContentScale.Crop, alpha = 0.22f, modifier = Modifier.fillMaxSize().blur(90.dp))
+        }
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(ambient.copy(alpha = 0.30f), Color.Transparent), center = Offset(260f, 0f), radius = 1300f)))
+        Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                Rail(dest, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
+                Sidebar(dest, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
                     dest = it
                     stack = emptyList()
                 }
@@ -244,7 +249,8 @@ private fun App(controller: PlayerController) {
                                     onItem = ::open,
                                     onMood = { search(it, SearchKind.Song) },
                                 )
-                            Dest.Library -> LibraryScreen(controller, onGoSearch = { dest = Dest.Search }, onItem = ::open)
+                            Dest.History -> LibraryScreen(controller, LibraryTab.History, onGoSearch = { dest = Dest.Search }, onItem = ::open)
+                            Dest.Queue -> LibraryScreen(controller, LibraryTab.Queue, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                         }
                     }
                 }
@@ -256,19 +262,21 @@ private fun App(controller: PlayerController) {
 }
 
 @Composable
-private fun Rail(dest: Dest, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
+private fun Sidebar(dest: Dest, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
     Column(
-        Modifier.width(104.dp).fillMaxHeight().padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.width(236.dp).fillMaxHeight().padding(horizontal = 16.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        androidx.compose.material3.Text("Nacitone", style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-        Box(Modifier.padding(6.dp))
-        RailItem(Glyph.Home, "Beranda", dest == Dest.Home) { onDest(Dest.Home) }
-        RailItem(Glyph.Search, "Cari", dest == Dest.Search) { onDest(Dest.Search) }
-        RailItem(Glyph.Explore, "Jelajah", dest == Dest.Explore) { onDest(Dest.Explore) }
-        RailItem(Glyph.Library, "Pustaka", dest == Dest.Library) { onDest(Dest.Library) }
-        Box(Modifier.weight(1f))
-        RoundIconButton(Glyph.Github, onGithub, size = 40.dp)
+        Text("Nacitone", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp))
+        Text("Musik tanpa iklan", style = MaterialTheme.typography.bodySmall, color = MutedText, modifier = Modifier.padding(start = 16.dp, bottom = 18.dp))
+        NavItem(Glyph.Home, "Beranda", dest == Dest.Home) { onDest(Dest.Home) }
+        NavItem(Glyph.Search, "Cari", dest == Dest.Search) { onDest(Dest.Search) }
+        NavItem(Glyph.Explore, "Jelajah", dest == Dest.Explore) { onDest(Dest.Explore) }
+        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).height(1.dp).background(GlassStroke))
+        Text("Pustaka", style = MaterialTheme.typography.labelLarge, color = MutedText, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
+        NavItem(Glyph.History, "Riwayat", dest == Dest.History) { onDest(Dest.History) }
+        NavItem(Glyph.Queue, "Antrean", dest == Dest.Queue) { onDest(Dest.Queue) }
+        Spacer(Modifier.weight(1f))
+        NavItem(Glyph.Github, "Sumber terbuka", false, onGithub)
     }
 }

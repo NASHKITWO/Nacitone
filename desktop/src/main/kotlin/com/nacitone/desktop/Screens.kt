@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -112,15 +115,17 @@ fun rememberCover(url: String?): ImageBitmap? {
 
 /** Kartu persegi seperti di Beranda Android: sampul besar, judul, keterangan. */
 @Composable
-private fun ItemCard(item: YTItem, onClick: () -> Unit) {
+private fun ItemCard(item: YTItem, centered: Boolean = false, onClick: () -> Unit) {
     val cover = rememberCover(item.thumbnail)
     Column(
-        Modifier.width(172.dp).clip(RoundedCornerShape(22.dp)).hoverGlow(RoundedCornerShape(22.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(6.dp),
+        (if (centered) Modifier.fillMaxWidth() else Modifier.width(172.dp)).clip(RoundedCornerShape(22.dp)).hoverGlow(RoundedCornerShape(22.dp)).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(6.dp),
+        horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CoverImage(cover, 160.dp, if (item is ArtistItem) CircleShape else RoundedCornerShape(20.dp))
-        Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(subtitleOf(item), style = MaterialTheme.typography.bodySmall, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val align = if (centered) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start
+        Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = align)
+        Text(subtitleOf(item), style = MaterialTheme.typography.bodySmall, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = align)
     }
 }
 
@@ -264,6 +269,15 @@ fun ColumnScope.SearchScreen(
             Text("Coba cari", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Suggestions.forEach { s -> GlassChip(s) { onSearch(s) } } }
         }
+        kind != SearchKind.Song ->
+            LazyVerticalGrid(
+                GridCells.Adaptive(180.dp),
+                Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                itemsIndexed(results, key = { i, item -> "$i-${item.id}" }) { _, item -> ItemCard(item, centered = true) { onItem(item, results) } }
+            }
         else ->
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(results, key = { i, item -> "$i-${item.id}" }) { _, item ->
@@ -312,15 +326,11 @@ fun ColumnScope.ExploreScreen(
     }
 }
 
-private enum class LibraryTab(val label: String) { History("Riwayat"), Queue("Antrean") }
+enum class LibraryTab(val label: String) { History("Riwayat"), Queue("Antrean") }
 
 @Composable
-fun ColumnScope.LibraryScreen(controller: PlayerController, onGoSearch: () -> Unit, onItem: (YTItem, List<YTItem>) -> Unit) {
-    var tab by remember { mutableStateOf(LibraryTab.History) }
-    Heading("Pustaka")
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        LibraryTab.entries.forEach { t -> GlassChip(t.label, selected = t == tab) { tab = t } }
-    }
+fun ColumnScope.LibraryScreen(controller: PlayerController, tab: LibraryTab, onGoSearch: () -> Unit, onItem: (YTItem, List<YTItem>) -> Unit) {
+    Heading(tab.label)
     val songs = if (tab == LibraryTab.History) controller.recent else controller.queue.items
     if (songs.isEmpty()) {
         Text(if (tab == LibraryTab.History) "Lagu yang kamu putar akan muncul di sini." else "Belum ada lagu di antrean. Putar satu lagu untuk memulai.", color = MutedText)

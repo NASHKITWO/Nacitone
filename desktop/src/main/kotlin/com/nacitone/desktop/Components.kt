@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
@@ -32,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Library, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne }
+enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Library, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne, History }
 
 /** Ikon digambar dengan Canvas supaya tidak perlu pustaka ikon tambahan. */
 @Composable
@@ -124,6 +125,11 @@ fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp, modifier: Modifier = 
                 drawLine(tint, Offset(w * 0.2f, h * 0.52f), Offset(w * 0.7f, h * 0.52f), stroke.width, StrokeCap.Round)
                 drawLine(tint, Offset(w * 0.2f, h * 0.74f), Offset(w * 0.58f, h * 0.74f), stroke.width, StrokeCap.Round)
             }
+            Glyph.History -> {
+                drawCircle(tint, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                drawLine(tint, Offset(w * 0.5f, h * 0.5f), Offset(w * 0.5f, h * 0.3f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.5f, h * 0.5f), Offset(w * 0.64f, h * 0.58f), stroke.width, StrokeCap.Round)
+            }
             Glyph.Shuffle -> {
                 drawLine(tint, Offset(w * 0.18f, h * 0.3f), Offset(w * 0.78f, h * 0.7f), stroke.width, StrokeCap.Round)
                 drawLine(tint, Offset(w * 0.18f, h * 0.7f), Offset(w * 0.78f, h * 0.3f), stroke.width, StrokeCap.Round)
@@ -212,8 +218,11 @@ fun NavItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit)
     val shape = RoundedCornerShape(18.dp)
     Row(
         Modifier
+            .fillMaxWidth()
             .clip(shape)
             .then(if (selected) Modifier.glass(shape, selected = true) else Modifier)
+            .hoverGlow(shape)
+            .pointerHoverIcon(PointerIcon.Hand)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
