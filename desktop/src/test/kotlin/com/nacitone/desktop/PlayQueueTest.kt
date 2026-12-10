@@ -189,3 +189,11 @@ class QueueEditAndLibraryTest {
         f.delete()
     }
 }
+
+class AccountCookieTest {
+    @Test
+    fun normalizeStripsPrefixAndNeedsSapisid() {
+        assertEquals("a=1; SAPISID=x", AccountSession.normalize("Cookie: a=1;\n SAPISID=x"))
+        assertNull(AccountSession.normalize("a=1; b=2"))
+    }
+}

@@ -578,3 +578,29 @@ private fun ColumnScope.ArtistDetail(item: ArtistItem, controller: PlayerControl
             }
     }
 }
+
+/** Koleksi akun YouTube Music (playlist, album, artis yang disimpan). Hanya terbuka setelah masuk. */
+@Composable
+fun ColumnScope.YtLibraryScreen(account: AccountSession, onItem: (YTItem, List<YTItem>) -> Unit) {
+    Heading("YouTube Music")
+    var items by remember(account.version) { mutableStateOf<List<YTItem>?>(null) }
+    var error by remember(account.version) { mutableStateOf<String?>(null) }
+    var reload by remember { mutableStateOf(0) }
+    LaunchedEffect(account.version, reload) {
+        items = null
+        error = null
+        withContext(Dispatchers.IO) { YouTube.library("FEmusic_liked_playlists") }
+            .onSuccess { items = it.items }
+            .onFailure { error = it.message ?: "periksa koneksi internet" }
+    }
+    val list = items
+    when {
+        error != null -> ErrorCard(error!!) { reload++ }
+        list == null -> SkeletonRows()
+        list.isEmpty() -> Text("Koleksi akunmu masih kosong.", color = MutedText)
+        else ->
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(list, key = { i, it -> "$i-${it.id}" }) { _, item -> ItemRow(item) { onItem(item, list) } }
+            }
+    }
+}
