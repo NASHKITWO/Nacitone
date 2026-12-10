@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -109,7 +110,7 @@ fun TransportControls(controller: PlayerController) {
 fun PlayerBar(controller: PlayerController, onOpen: () -> Unit) {
     val song = controller.queue.current
     val cover = rememberCover(song?.thumbnail)
-    Column(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.45f))) {
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.55f))))) {
         val progress = if (controller.lengthMs > 0) (controller.positionMs.toFloat() / controller.lengthMs).coerceIn(0f, 1f) else 0f
         Box(Modifier.fillMaxWidth().height(2.dp).background(GlassStroke)) {
             Box(Modifier.fillMaxWidth(progress).height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)))

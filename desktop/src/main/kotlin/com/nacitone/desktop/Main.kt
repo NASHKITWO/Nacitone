@@ -197,6 +197,8 @@ private fun App(controller: PlayerController) {
             Image(nowCover, contentDescription = null, contentScale = ContentScale.Crop, alpha = 0.22f, modifier = Modifier.fillMaxSize().blur(90.dp))
         }
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(ambient.copy(alpha = 0.30f), Color.Transparent), center = Offset(260f, 0f), radius = 1300f)))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF3B5BFF).copy(alpha = 0.16f), Color.Transparent), center = Offset(1500f, 200f), radius = 700f)))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF9B5CFF).copy(alpha = 0.14f), Color.Transparent), center = Offset(300f, 900f), radius = 650f)))
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Sidebar(dest, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
