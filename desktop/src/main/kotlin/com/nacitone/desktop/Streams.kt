@@ -107,7 +107,7 @@ object Streams {
         }
     }
 
-    suspend fun resolve(videoId: String): Result<ResolvedStream> =
+    suspend fun resolve(videoId: String, quality: QualityPref = QualityPref.AUTO): Result<ResolvedStream> =
         runCatching {
             val hints = ContentHints().withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
             val stream =
@@ -116,7 +116,7 @@ object Streams {
                         videoId = videoId,
                         hints = hints,
                         excludedClients = emptySet(),
-                        audioQuality = AudioQuality.AUTO,
+                        audioQuality = AudioQuality.entries.firstOrNull { it.name == quality.name } ?: AudioQuality.AUTO,
                         clientPlaybackNonce = generateClientPlaybackNonce(),
                     ),
                 ) { "Tidak ada stream yang bisa diputar" }

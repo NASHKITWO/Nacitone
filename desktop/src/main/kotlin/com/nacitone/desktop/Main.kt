@@ -61,7 +61,7 @@ import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.net.URI
 
-enum class Dest { Home, Search, Explore, History, Queue, Liked, Playlists }
+enum class Dest { Home, Search, Explore, History, Queue, Liked, Playlists, Settings }
 
 fun openUrl(url: String) {
     runCatching { Desktop.getDesktop().browse(URI(url)) }
@@ -260,6 +260,7 @@ private fun App(controller: PlayerController) {
                             Dest.Queue -> LibraryScreen(controller, LibraryTab.Queue, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                             Dest.Liked -> LibraryScreen(controller, LibraryTab.Liked, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                             Dest.Playlists -> PlaylistsScreen(controller)
+                            Dest.Settings -> SettingsScreen(controller)
                         }
                     }
                 }
@@ -289,6 +290,7 @@ private fun Sidebar(dest: Dest, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
         NavItem(Glyph.Plus, "Playlist", dest == Dest.Playlists) { onDest(Dest.Playlists) }
         NavItem(Glyph.Queue, "Antrean", dest == Dest.Queue) { onDest(Dest.Queue) }
         Spacer(Modifier.weight(1f))
+        NavItem(Glyph.Settings, "Pengaturan", dest == Dest.Settings) { onDest(Dest.Settings) }
         NavItem(Glyph.Github, "Sumber terbuka", false, onGithub)
     }
 }

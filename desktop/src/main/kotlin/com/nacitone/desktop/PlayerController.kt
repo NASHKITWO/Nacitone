@@ -24,6 +24,7 @@ class PlayerController(
     private val audio: AudioPlayer,
     private val history: HistoryStore = HistoryStore(),
     val library: LibraryStore = LibraryStore(),
+    val settings: SettingsStore = SettingsStore(),
 ) {
     var queue by mutableStateOf(PlayQueue())
         private set
@@ -37,7 +38,7 @@ class PlayerController(
         private set
     var lengthMs by mutableStateOf(0L)
         private set
-    var volume by mutableFloatStateOf(80f)
+    var volume by mutableFloatStateOf(if (settings.rememberVolume) settings.savedVolume else 80f)
         private set
     var vlcMissing by mutableStateOf(false)
         private set
@@ -66,6 +67,7 @@ class PlayerController(
                 val ok = withContext(Dispatchers.IO) { audio.init() }
                 if (ok) {
                     audio.setVolume(volume.toInt())
+                    audio.setEqualizer(settings.equalizer)
                 } else {
                     vlcMissing = true
                     status = VLC_MESSAGE
@@ -199,6 +201,37 @@ class PlayerController(
         if (!value.isFinite()) return
         volume = value.coerceIn(0f, 100f)
         audio.setVolume(volume.toInt())
+        settings.updateVolume(volume)
+    }
+
+    fun equalizerPresets(): List<String> = audio.equalizerPresets()
+
+    fun chooseEqualizer(name: String?) {
+        settings.updateEqualizer(name)
+        audio.setEqualizer(name)
+    }
+
+    /** Waktu (ms epoch) saat timer tidur menghentikan lagu; null = timer mati. */
+    var sleepEndsAtMs by mutableStateOf<Long?>(null)
+        private set
+    private var sleepJob: Job? = null
+
+    /** Hentikan putar setelah [minutes] menit; 0 mematikan timer. */
+    fun setSleepTimer(minutes: Int) {
+        sleepJob?.cancel()
+        if (minutes <= 0) {
+            sleepEndsAtMs = null
+            return
+        }
+        val ms = minutes * 60_000L
+        sleepEndsAtMs = System.currentTimeMillis() + ms
+        sleepJob =
+            scope.launch {
+                kotlinx.coroutines.delay(ms)
+                sleepEndsAtMs = null
+                if (isPlaying) togglePause()
+                status = "Timer tidur selesai: pemutaran dijeda"
+            }
     }
 
     /** Dipanggil berkala oleh UI untuk menyegarkan posisi dan status putar. */
@@ -274,7 +307,7 @@ class PlayerController(
                         status = VLC_MESSAGE
                         return@launch
                     }
-                    val stream = withContext(Dispatchers.IO) { Streams.resolve(song.id) }
+                    val stream = withContext(Dispatchers.IO) { Streams.resolve(song.id, settings.quality) }
                     ensureActive()
                     val resolved = stream.getOrElse { return@launch onPlaybackError(it.message ?: "stream tidak tersedia") }
                     withContext(Dispatchers.IO) { audio.play(resolved) }
