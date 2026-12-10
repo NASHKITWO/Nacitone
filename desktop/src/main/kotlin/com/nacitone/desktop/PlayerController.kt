@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.nacitone.innertube.YouTube
 import com.nacitone.innertube.models.SongItem
+import com.nacitone.innertube.models.WatchEndpoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +25,8 @@ class PlayerController(
     private val scope: CoroutineScope,
     private val audio: AudioPlayer,
     private val history: HistoryStore = HistoryStore(),
+    val library: LibraryStore = LibraryStore(),
+    val settings: SettingsStore = SettingsStore(),
 ) {
     var queue by mutableStateOf(PlayQueue())
         private set
@@ -36,7 +40,7 @@ class PlayerController(
         private set
     var lengthMs by mutableStateOf(0L)
         private set
-    var volume by mutableFloatStateOf(80f)
+    var volume by mutableFloatStateOf(if (settings.rememberVolume) settings.savedVolume else 80f)
         private set
     var vlcMissing by mutableStateOf(false)
         private set
@@ -65,6 +69,7 @@ class PlayerController(
                 val ok = withContext(Dispatchers.IO) { audio.init() }
                 if (ok) {
                     audio.setVolume(volume.toInt())
+                    audio.setEqualizer(settings.equalizer)
                 } else {
                     vlcMissing = true
                     status = VLC_MESSAGE
@@ -76,9 +81,93 @@ class PlayerController(
         status = text
     }
 
+    /** Pengubahan antrean harus ikut ke daftar asli supaya mematikan acak tidak membuang perubahan. */
+    private fun syncOriginal(edit: (List<SongItem>) -> List<SongItem>) {
+        originalItems = edit(originalItems.ifEmpty { queue.items })
+    }
+
+    fun playNext(song: SongItem) {
+        if (queue.current == null) return playFrom(listOf(song), 0)
+        queue = queue.insertNext(song)
+        syncOriginal { it + song }
+        status = "Diputar berikutnya: ${song.title}"
+    }
+
+    fun addToQueue(song: SongItem) {
+        if (queue.current == null) return playFrom(listOf(song), 0)
+        queue = queue.append(song)
+        syncOriginal { it + song }
+        status = "Ditambahkan ke antrean: ${song.title}"
+    }
+
+    fun removeFromQueue(at: Int) {
+        val gone = queue.items.getOrNull(at) ?: return
+        val next = queue.removeAt(at)
+        if (next === queue) return
+        queue = next
+        syncOriginal { list -> list.indexOfFirst { it.id == gone.id }.let { i -> if (i < 0) list else list.filterIndexed { j, _ -> j != i } } }
+    }
+
+    fun moveInQueue(from: Int, to: Int) {
+        val next = queue.move(from, to)
+        if (next !== queue) {
+            queue = next
+            if (!shuffle) originalItems = next.items
+        }
+    }
+
+    private var radioEndpoint: WatchEndpoint? = null
+    private var radioContinuation: String? = null
+    private var radioJob: Job? = null
+
+    /** Putar [song] lalu lagu-lagu mirip dari radio YouTube Music; antrean diperpanjang otomatis di dekat akhir. */
+    fun startRadio(song: SongItem) {
+        radioJob?.cancel()
+        status = "Memuat radio dari ${song.title}…"
+        radioJob =
+            scope.launch {
+                val endpoint = WatchEndpoint(videoId = song.id, playlistId = "RDAMVM" + song.id)
+                withContext(Dispatchers.IO) { YouTube.next(endpoint) }
+                    .onSuccess { page ->
+                        val songs = listOf(song) + page.items.filter { it.id != song.id }
+                        radioEndpoint = page.endpoint
+                        radioContinuation = page.continuation
+                        playFrom(songs, 0)
+                        radioActive = true
+                    }.onFailure { status = "Radio gagal dimuat: ${it.message ?: "periksa koneksi internet"}" }
+            }
+    }
+
+    private var radioActive = false
+
+    private fun extendRadioIfNeeded() {
+        val cont = radioContinuation ?: return
+        val endpoint = radioEndpoint ?: return
+        if (!radioActive || radioJob?.isActive == true || queue.items.size - queue.index > 3) return
+        radioJob =
+            scope.launch {
+                withContext(Dispatchers.IO) { YouTube.next(endpoint, cont) }
+                    .onSuccess { page ->
+                        val known = queue.items.mapTo(HashSet()) { it.id }
+                        val fresh = page.items.filter { known.add(it.id) }
+                        radioContinuation = page.continuation
+                        radioEndpoint = page.endpoint
+                        if (fresh.isNotEmpty()) {
+                            queue = queue.copy(items = queue.items + fresh)
+                            syncOriginal { it + fresh }
+                        }
+                    }
+            }
+    }
+
+    fun toggleLike(song: SongItem) {
+        status = if (library.toggleLike(song)) "Disukai: ${song.title}" else "Batal suka: ${song.title}"
+    }
+
     /** Putar [index] dari [songs]; antrean diganti dengan daftar ini. */
     fun playFrom(songs: List<SongItem>, index: Int) {
         val q = PlayQueue(songs, repeat = repeat).jump(index) ?: return
+        radioActive = false
         originalItems = songs
         queue = if (shuffle) shuffled(q) else q
         errors.reset()
@@ -159,6 +248,37 @@ class PlayerController(
         if (!value.isFinite()) return
         volume = value.coerceIn(0f, 100f)
         audio.setVolume(volume.toInt())
+        settings.updateVolume(volume)
+    }
+
+    fun equalizerPresets(): List<String> = audio.equalizerPresets()
+
+    fun chooseEqualizer(name: String?) {
+        settings.updateEqualizer(name)
+        audio.setEqualizer(name)
+    }
+
+    /** Waktu (ms epoch) saat timer tidur menghentikan lagu; null = timer mati. */
+    var sleepEndsAtMs by mutableStateOf<Long?>(null)
+        private set
+    private var sleepJob: Job? = null
+
+    /** Hentikan putar setelah [minutes] menit; 0 mematikan timer. */
+    fun setSleepTimer(minutes: Int) {
+        sleepJob?.cancel()
+        if (minutes <= 0) {
+            sleepEndsAtMs = null
+            return
+        }
+        val ms = minutes * 60_000L
+        sleepEndsAtMs = System.currentTimeMillis() + ms
+        sleepJob =
+            scope.launch {
+                kotlinx.coroutines.delay(ms)
+                sleepEndsAtMs = null
+                if (isPlaying) togglePause()
+                status = "Timer tidur selesai: pemutaran dijeda"
+            }
     }
 
     /** Dipanggil berkala oleh UI untuk menyegarkan posisi dan status putar. */
@@ -215,6 +335,7 @@ class PlayerController(
 
     private fun load() {
         val song = queue.current ?: return
+        extendRadioIfNeeded()
         loadJob?.cancel()
         generation++
         ended = false
@@ -234,7 +355,7 @@ class PlayerController(
                         status = VLC_MESSAGE
                         return@launch
                     }
-                    val stream = withContext(Dispatchers.IO) { Streams.resolve(song.id) }
+                    val stream = withContext(Dispatchers.IO) { Streams.resolve(song.id, settings.quality) }
                     ensureActive()
                     val resolved = stream.getOrElse { return@launch onPlaybackError(it.message ?: "stream tidak tersedia") }
                     withContext(Dispatchers.IO) { audio.play(resolved) }

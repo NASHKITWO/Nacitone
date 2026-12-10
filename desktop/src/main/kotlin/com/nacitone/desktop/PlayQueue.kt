@@ -28,6 +28,38 @@ data class PlayQueue(
             else -> null
         }
 
+    /** Sisipkan [song] tepat setelah lagu yang sedang diputar. */
+    fun insertNext(song: SongItem): PlayQueue {
+        if (items.isEmpty()) return copy(items = listOf(song), index = 0)
+        val at = (index + 1).coerceIn(0, items.size)
+        return copy(items = items.toMutableList().apply { add(at, song) })
+    }
+
+    /** Taruh [song] di akhir antrean. */
+    fun append(song: SongItem): PlayQueue =
+        if (items.isEmpty()) copy(items = listOf(song), index = 0) else copy(items = items + song)
+
+    /** Buang lagu di [at]; lagu yang sedang diputar tidak bisa dibuang. */
+    fun removeAt(at: Int): PlayQueue {
+        if (at !in items.indices || at == index) return this
+        return copy(items = items.filterIndexed { i, _ -> i != at }, index = if (at < index) index - 1 else index)
+    }
+
+    /** Pindahkan lagu dari [from] ke [to]; penunjuk lagu yang diputar ikut bergeser. */
+    fun move(from: Int, to: Int): PlayQueue {
+        if (from !in items.indices || to !in items.indices || from == to) return this
+        val list = items.toMutableList()
+        list.add(to, list.removeAt(from))
+        val newIndex =
+            when {
+                from == index -> to
+                from < index && to >= index -> index - 1
+                from > index && to <= index -> index + 1
+                else -> index
+            }
+        return copy(items = list, index = newIndex)
+    }
+
     /** Lagu sebelumnya; tetap di lagu pertama bila sudah di awal. */
     fun previous(): PlayQueue = if (hasPrevious) copy(index = index - 1) else this
 }

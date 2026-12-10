@@ -131,7 +131,15 @@ private fun ItemCard(item: YTItem, centered: Boolean = false, onClick: () -> Uni
 
 /** Baris kaca: dipakai untuk hasil pencarian, antrean, riwayat, dan isi album. */
 @Composable
-fun ItemRow(item: YTItem, selected: Boolean = false, index: Int? = null, playing: Boolean = false, onClick: () -> Unit) {
+fun ItemRow(
+    item: YTItem,
+    selected: Boolean = false,
+    index: Int? = null,
+    playing: Boolean = false,
+    queueIndex: Int? = null,
+    playlistName: String? = null,
+    onClick: () -> Unit,
+) {
     val cover = rememberCover(item.thumbnail)
     val shape = RoundedCornerShape(22.dp)
     Row(
@@ -153,6 +161,7 @@ fun ItemRow(item: YTItem, selected: Boolean = false, index: Int? = null, playing
             Text(subtitleOf(item), style = MaterialTheme.typography.bodyMedium, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         (item as? SongItem)?.duration?.let { Text(formatTime(it * 1000L), color = MutedText, style = MaterialTheme.typography.labelLarge) }
+        if (item is SongItem) SongActions(item, queueIndex, playlistName)
     }
 }
 
@@ -343,25 +352,115 @@ fun ColumnScope.ExploreScreen(
     }
 }
 
-enum class LibraryTab(val label: String) { History("Riwayat"), Queue("Antrean") }
+enum class LibraryTab(val label: String) { History("Riwayat"), Queue("Antrean"), Liked("Disukai") }
 
 @Composable
 fun ColumnScope.LibraryScreen(controller: PlayerController, tab: LibraryTab, onGoSearch: () -> Unit, onItem: (YTItem, List<YTItem>) -> Unit) {
     Heading(tab.label)
-    val songs = if (tab == LibraryTab.History) controller.recent else controller.queue.items
+    val songs =
+        when (tab) {
+            LibraryTab.History -> controller.recent
+            LibraryTab.Queue -> controller.queue.items
+            LibraryTab.Liked -> controller.library.liked
+        }
     if (songs.isEmpty()) {
-        Text(if (tab == LibraryTab.History) "Lagu yang kamu putar akan muncul di sini." else "Belum ada lagu di antrean. Putar satu lagu untuk memulai.", color = MutedText)
+        Text(
+            when (tab) {
+                LibraryTab.History -> "Lagu yang kamu putar akan muncul di sini."
+                LibraryTab.Queue -> "Belum ada lagu di antrean. Putar satu lagu untuk memulai."
+                LibraryTab.Liked -> "Tekan ikon hati pada lagu untuk menyimpannya di sini."
+            },
+            color = MutedText,
+        )
         PillButton("Cari lagu", onClick = onGoSearch)
         return
+    }
+    if (tab == LibraryTab.Liked) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PillButton("Putar semua", onClick = { controller.playFrom(songs, 0) })
+            PillButton("Acak", onClick = { controller.playFrom(songs.shuffled(), 0) }, primary = false)
+        }
     }
     LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(songs, key = { i, s -> "$i-${s.id}" }) { index, song ->
             val selected = tab == LibraryTab.Queue && index == controller.queue.index
-            ItemRow(song, selected = selected, playing = controller.isPlaying) {
+            ItemRow(song, selected = selected, playing = controller.isPlaying, queueIndex = if (tab == LibraryTab.Queue) index else null) {
                 if (tab == LibraryTab.Queue) {
                     if (!selected) controller.playFrom(songs, index)
                 } else {
                     onItem(song, songs)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ColumnScope.PlaylistsScreen(controller: PlayerController) {
+    val lib = controller.library
+    var openName by remember { mutableStateOf<String?>(null) }
+    var newName by remember { mutableStateOf("") }
+    val open = lib.playlists.firstOrNull { it.name == openName }
+    if (open != null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            RoundIconButton(Glyph.Back, { openName = null })
+            Text(open.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            PillButton("Putar", onClick = { controller.playFrom(open.songs, 0) }, enabled = open.songs.isNotEmpty())
+            PillButton("Hapus playlist", onClick = { lib.deletePlaylist(open.name); openName = null }, primary = false)
+        }
+        if (open.songs.isEmpty()) Text("Playlist kosong. Tambahkan lagu lewat menu titik tiga pada lagu.", color = MutedText)
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            itemsIndexed(open.songs, key = { i, s -> "$i-${s.id}" }) { index, song ->
+                ItemRow(song, selected = controller.queue.current?.id == song.id, playing = controller.isPlaying, playlistName = open.name) {
+                    controller.playFrom(open.songs, index)
+                }
+            }
+        }
+        return
+    }
+    Heading("Playlist")
+    fun create() {
+        if (lib.createPlaylist(newName)) newName = "" else controller.showStatus("Nama playlist kosong atau sudah dipakai")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = newName,
+            onValueChange = { newName = it },
+            singleLine = true,
+            placeholder = { Text("Nama playlist baru", color = MutedText) },
+            shape = RoundedCornerShape(50),
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = GlassFill,
+                    unfocusedContainerColor = GlassFill,
+                    focusedBorderColor = GlassStrokeStrong,
+                    unfocusedBorderColor = GlassStroke,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                ),
+            modifier =
+                Modifier.weight(1f).onKeyEvent {
+                    if (it.key == Key.Enter && it.type == KeyEventType.KeyUp) {
+                        create()
+                        true
+                    } else {
+                        false
+                    }
+                },
+        )
+        PillButton("Buat", onClick = ::create)
+    }
+    if (lib.playlists.isEmpty()) Text("Belum ada playlist. Buat satu di atas, lalu isi lewat menu titik tiga pada lagu.", color = MutedText)
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(lib.playlists, key = { it.name }) { pl ->
+            val shape = RoundedCornerShape(22.dp)
+            Row(
+                Modifier.fillMaxWidth().clip(shape).glass(shape).hoverGlow(shape).pointerHoverIcon(PointerIcon.Hand).clickable { openName = pl.name }.padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(pl.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${pl.songs.size} lagu", style = MaterialTheme.typography.bodyMedium, color = MutedText)
                 }
             }
         }
@@ -476,6 +575,32 @@ private fun ColumnScope.ArtistDetail(item: ArtistItem, controller: PlayerControl
                         }
                     }
                 }
+            }
+    }
+}
+
+/** Koleksi akun YouTube Music (playlist, album, artis yang disimpan). Hanya terbuka setelah masuk. */
+@Composable
+fun ColumnScope.YtLibraryScreen(account: AccountSession, onItem: (YTItem, List<YTItem>) -> Unit) {
+    Heading("YouTube Music")
+    var items by remember(account.version) { mutableStateOf<List<YTItem>?>(null) }
+    var error by remember(account.version) { mutableStateOf<String?>(null) }
+    var reload by remember { mutableStateOf(0) }
+    LaunchedEffect(account.version, reload) {
+        items = null
+        error = null
+        withContext(Dispatchers.IO) { YouTube.library("FEmusic_liked_playlists") }
+            .onSuccess { items = it.items }
+            .onFailure { error = it.message ?: "periksa koneksi internet" }
+    }
+    val list = items
+    when {
+        error != null -> ErrorCard(error!!) { reload++ }
+        list == null -> SkeletonRows()
+        list.isEmpty() -> Text("Koleksi akunmu masih kosong.", color = MutedText)
+        else ->
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(list, key = { i, it -> "$i-${it.id}" }) { _, item -> ItemRow(item) { onItem(item, list) } }
             }
     }
 }

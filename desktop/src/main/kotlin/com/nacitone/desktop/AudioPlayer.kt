@@ -88,6 +88,18 @@ class AudioPlayer {
         player?.audio()?.setVolume(percent.coerceIn(0, 100))
     }
 
+    /** Nama preset equalizer bawaan VLC; kosong bila VLC belum siap. */
+    fun equalizerPresets(): List<String> = runCatching { factory?.equalizer()?.presets().orEmpty().toList() }.getOrDefault(emptyList())
+
+    /** Pasang preset [name], atau matikan equalizer bila null. */
+    fun setEqualizer(name: String?) {
+        runCatching {
+            val p = player ?: return
+            val f = factory ?: return
+            p.audio().setEqualizer(if (name == null) null else f.equalizer().newEqualizer(name))
+        }
+    }
+
     fun release() {
         synchronized(lock) {
             released = true
