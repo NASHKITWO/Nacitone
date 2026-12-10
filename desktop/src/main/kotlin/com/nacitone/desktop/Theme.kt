@@ -1,12 +1,15 @@
 package com.nacitone.desktop
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
@@ -33,11 +36,34 @@ val GlassStroke = Color.White.copy(alpha = 0.18f)
 val GlassStrokeStrong = Color.White.copy(alpha = 0.45f)
 val MutedText = Color(0xFFB4B7BC)
 
-/** Permukaan kaca: isi putih transparan + garis tepi tipis, sama dengan kartu di Android. */
+/**
+ * Liquid glass: isi bergradien (terang di atas, redup di bawah), kilau spekular di sudut kiri atas,
+ * dan garis tepi bergradien yang terang di sisi datangnya cahaya lalu memudar.
+ */
 fun Modifier.glass(
     shape: Shape = RoundedCornerShape(24.dp),
     selected: Boolean = false,
-): Modifier =
-    this
-        .background(if (selected) GlassFillStrong else GlassFill, shape)
-        .border(1.dp, if (selected) GlassStrokeStrong else GlassStroke, shape)
+): Modifier {
+    val top = if (selected) 0.26f else 0.14f
+    val bottom = if (selected) 0.12f else 0.04f
+    val rim = if (selected) 0.85f else 0.55f
+    return this
+        .drawBehind {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            drawOutline(outline, Brush.verticalGradient(listOf(Color.White.copy(alpha = top), Color.White.copy(alpha = bottom))))
+            drawOutline(
+                outline,
+                Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = if (selected) 0.30f else 0.18f), Color.Transparent),
+                    center = Offset(size.width * 0.12f, 0f),
+                    radius = size.width.coerceAtLeast(1f) * 0.7f,
+                ),
+            )
+        }.border(
+            1.dp,
+            Brush.linearGradient(
+                listOf(Color.White.copy(alpha = rim), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = rim * 0.4f)),
+            ),
+            shape,
+        )
+}

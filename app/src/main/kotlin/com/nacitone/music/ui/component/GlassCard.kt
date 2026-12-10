@@ -57,8 +57,21 @@ fun glassSelectableColors(selected: Boolean): CardColors =
     )
 
 @Composable
-fun glassSelectableBorder(selected: Boolean): BorderStroke =
-    BorderStroke(1.dp, GlassTint.copy(alpha = if (selected) 0.45f else GLASS_STROKE_ALPHA))
+fun glassSelectableBorder(selected: Boolean): BorderStroke = liquidRim(GlassTint, if (selected) 0.85f else 0.5f)
+
+/** Tepi liquid glass: terang di sisi datangnya cahaya (kiri atas), memudar di tengah, memantul tipis di kanan bawah. */
+private fun liquidRim(tint: Color, strength: Float): BorderStroke =
+    BorderStroke(
+        1.dp,
+        Brush.linearGradient(
+            listOf(
+                tint.copy(alpha = strength),
+                tint.copy(alpha = 0.07f),
+                tint.copy(alpha = 0.05f),
+                tint.copy(alpha = strength * 0.4f),
+            ),
+        ),
+    )
 
 /** Opaque variant for cards inside dialogs, where a see-through fill would show the screen behind. */
 @Composable
@@ -72,8 +85,7 @@ fun glassPanelColors(): CardColors =
     )
 
 @Composable
-fun glassCardBorder(tint: Color = GlassTint): BorderStroke =
-    BorderStroke(1.dp, tint.copy(alpha = GLASS_STROKE_ALPHA))
+fun glassCardBorder(tint: Color = GlassTint): BorderStroke = liquidRim(tint, 0.5f)
 
 /** Fades and slides the element up a few dp once, when it first enters composition. */
 fun Modifier.softEnter(delayMillis: Int = 0): Modifier =

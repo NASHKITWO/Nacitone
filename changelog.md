@@ -1,3 +1,10 @@
+# Nacitone 1.4.16
+
+## Perubahan
+- Tema liquid glass: tepi kartu kaca bergradien, terang di sisi cahaya lalu memudar (Android dan desktop)
+- Desktop: isi kaca bergradien dengan kilau di sudut, latar berpendar, bar pemutar kaca dengan garis progres
+- Desktop: lirik lebih besar di baris aktif, memudar menurut jarak, dan bergerak halus; sampul pemutar penuh diberi bayangan
+
 # Nacitone 1.4.15
 
 ## Perbaikan

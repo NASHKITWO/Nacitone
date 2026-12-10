@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -21,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -105,8 +110,11 @@ fun TransportControls(controller: PlayerController) {
 fun PlayerBar(controller: PlayerController, onOpen: () -> Unit) {
     val song = controller.queue.current
     val cover = rememberCover(song?.thumbnail)
-    Column(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.45f))) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(GlassStroke))
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.55f))))) {
+        val progress = if (controller.lengthMs > 0) (controller.positionMs.toFloat() / controller.lengthMs).coerceIn(0f, 1f) else 0f
+        Box(Modifier.fillMaxWidth().height(2.dp).background(GlassStroke)) {
+            Box(Modifier.fillMaxWidth(progress).height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)))
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -182,7 +190,7 @@ fun NowPlaying(controller: PlayerController, onClose: () -> Unit) {
             Column(Modifier.width(380.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 RoundIconButton(Glyph.Close, onClose)
                 Box(Modifier.weight(1f))
-                CoverImage(cover, 380.dp, RoundedCornerShape(32.dp))
+                Box(Modifier.shadow(32.dp, RoundedCornerShape(32.dp), ambientColor = Color.Black, spotColor = Color.Black)) { CoverImage(cover, 380.dp, RoundedCornerShape(32.dp)) }
                 Text(song?.title ?: "", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(song?.artists?.joinToString { it.name }.orEmpty(), style = MaterialTheme.typography.titleMedium, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 SeekRow(controller)
@@ -207,20 +215,30 @@ private fun LyricsList(lyrics: Lyrics, controller: PlayerController) {
     LaunchedEffect(active) {
         if (active >= 0) listState.animateScrollToItem((active - 2).coerceAtLeast(0))
     }
-    LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(vertical = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
         itemsIndexed(lyrics.lines) { index, line ->
             val isActive = index == active
+            val distance = if (active >= 0) kotlin.math.abs(index - active) else 0
+            val targetAlpha = if (!lyrics.synced || isActive) 1f else (0.5f - 0.1f * (distance - 1)).coerceAtLeast(0.22f)
+            val alpha by animateFloatAsState(targetAlpha, tween(350))
+            val size by animateFloatAsState(if (isActive) 34f else 26f, tween(350))
             Text(
                 line.text,
-                fontSize = if (isActive) 32.sp else 26.sp,
-                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
-                color = Color.White.copy(alpha = if (!lyrics.synced || isActive) 1f else 0.38f),
+                fontSize = size.sp,
+                lineHeight = (size * 1.25f).sp,
+                fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
+                color = Color.White.copy(alpha = alpha),
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .then(if (lyrics.synced) Modifier.clickable { controller.seekToMs(line.timeMs) } else Modifier)
-                        .padding(vertical = 4.dp),
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
             )
         }
     }
