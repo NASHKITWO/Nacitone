@@ -1,3 +1,10 @@
+# Nacitone 1.4.17
+
+## Perubahan
+- Desktop: pustaka lokal (lagu disukai dan playlist buatan sendiri), menu lagu (putar berikutnya, tambah ke antrean atau playlist, buka artis), antrean bisa diurutkan dan dihapus
+- Desktop: layar Pengaturan (kualitas audio, ingat volume, equalizer, timer tidur) dan masuk akun YouTube Music lewat cookie
+- Desktop: radio lagu mirip dengan antrean otomatis, tombol suka dan menu di bar pemutar
+
 # Nacitone 1.4.16
 
 ## Perubahan
