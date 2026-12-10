@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.nacitone.innertube.YouTube
 import com.nacitone.innertube.models.SongItem
+import com.nacitone.innertube.models.WatchEndpoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +116,50 @@ class PlayerController(
         }
     }
 
+    private var radioEndpoint: WatchEndpoint? = null
+    private var radioContinuation: String? = null
+    private var radioJob: Job? = null
+
+    /** Putar [song] lalu lagu-lagu mirip dari radio YouTube Music; antrean diperpanjang otomatis di dekat akhir. */
+    fun startRadio(song: SongItem) {
+        radioJob?.cancel()
+        status = "Memuat radio dari ${song.title}…"
+        radioJob =
+            scope.launch {
+                val endpoint = WatchEndpoint(videoId = song.id, playlistId = "RDAMVM" + song.id)
+                withContext(Dispatchers.IO) { YouTube.next(endpoint) }
+                    .onSuccess { page ->
+                        val songs = listOf(song) + page.items.filter { it.id != song.id }
+                        radioEndpoint = page.endpoint
+                        radioContinuation = page.continuation
+                        playFrom(songs, 0)
+                        radioActive = true
+                    }.onFailure { status = "Radio gagal dimuat: ${it.message ?: "periksa koneksi internet"}" }
+            }
+    }
+
+    private var radioActive = false
+
+    private fun extendRadioIfNeeded() {
+        val cont = radioContinuation ?: return
+        val endpoint = radioEndpoint ?: return
+        if (!radioActive || radioJob?.isActive == true || queue.items.size - queue.index > 3) return
+        radioJob =
+            scope.launch {
+                withContext(Dispatchers.IO) { YouTube.next(endpoint, cont) }
+                    .onSuccess { page ->
+                        val known = queue.items.mapTo(HashSet()) { it.id }
+                        val fresh = page.items.filter { known.add(it.id) }
+                        radioContinuation = page.continuation
+                        radioEndpoint = page.endpoint
+                        if (fresh.isNotEmpty()) {
+                            queue = queue.copy(items = queue.items + fresh)
+                            syncOriginal { it + fresh }
+                        }
+                    }
+            }
+    }
+
     fun toggleLike(song: SongItem) {
         status = if (library.toggleLike(song)) "Disukai: ${song.title}" else "Batal suka: ${song.title}"
     }
@@ -121,6 +167,7 @@ class PlayerController(
     /** Putar [index] dari [songs]; antrean diganti dengan daftar ini. */
     fun playFrom(songs: List<SongItem>, index: Int) {
         val q = PlayQueue(songs, repeat = repeat).jump(index) ?: return
+        radioActive = false
         originalItems = songs
         queue = if (shuffle) shuffled(q) else q
         errors.reset()
@@ -288,6 +335,7 @@ class PlayerController(
 
     private fun load() {
         val song = queue.current ?: return
+        extendRadioIfNeeded()
         loadJob?.cancel()
         generation++
         ended = false

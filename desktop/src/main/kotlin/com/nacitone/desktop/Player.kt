@@ -140,6 +140,7 @@ fun PlayerBar(controller: PlayerController, onOpen: () -> Unit) {
                     }
                 }
             }
+            if (song != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { SongActions(song) }
             SeekRow(controller, Modifier.weight(1f))
             TransportControls(controller)
             RoundIconButton(Glyph.Lyrics, onOpen, enabled = song != null, size = 40.dp)

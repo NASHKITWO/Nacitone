@@ -53,6 +53,7 @@ fun SongActions(song: SongItem, queueIndex: Int? = null, playlistName: String? =
                 }
             } else {
                 item("Putar berikutnya") { controller.playNext(song) }
+                item("Mulai radio") { controller.startRadio(song) }
                 item("Tambah ke antrean") { controller.addToQueue(song) }
                 DropdownMenuItem(text = { Text("Tambah ke playlist") }, onClick = { picking = true })
                 song.artists.firstOrNull { it.id != null }?.let { a ->
