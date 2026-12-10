@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,7 +61,7 @@ import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.net.URI
 
-enum class Dest { Home, Search, Explore, History, Queue }
+enum class Dest { Home, Search, Explore, History, Queue, Liked, Playlists }
 
 fun openUrl(url: String) {
     runCatching { Desktop.getDesktop().browse(URI(url)) }
@@ -191,6 +192,7 @@ private fun App(controller: PlayerController) {
         }
     }
 
+    CompositionLocalProvider(LocalPlayer provides controller, LocalOpenItem provides { stack = stack + it }) {
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0A0A0B), Color(0xFF111113)))))
         if (nowCover != null) {
@@ -256,6 +258,8 @@ private fun App(controller: PlayerController) {
                                 )
                             Dest.History -> LibraryScreen(controller, LibraryTab.History, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                             Dest.Queue -> LibraryScreen(controller, LibraryTab.Queue, onGoSearch = { dest = Dest.Search }, onItem = ::open)
+                            Dest.Liked -> LibraryScreen(controller, LibraryTab.Liked, onGoSearch = { dest = Dest.Search }, onItem = ::open)
+                            Dest.Playlists -> PlaylistsScreen(controller)
                         }
                     }
                 }
@@ -263,6 +267,7 @@ private fun App(controller: PlayerController) {
             PlayerBar(controller, onOpen = { showPlayer = true })
         }
         if (showPlayer) NowPlaying(controller, onClose = { showPlayer = false })
+    }
     }
 }
 
@@ -280,6 +285,8 @@ private fun Sidebar(dest: Dest, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).height(1.dp).background(GlassStroke))
         Text("Pustaka", style = MaterialTheme.typography.labelLarge, color = MutedText, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
         NavItem(Glyph.History, "Riwayat", dest == Dest.History) { onDest(Dest.History) }
+        NavItem(Glyph.Heart, "Disukai", dest == Dest.Liked) { onDest(Dest.Liked) }
+        NavItem(Glyph.Plus, "Playlist", dest == Dest.Playlists) { onDest(Dest.Playlists) }
         NavItem(Glyph.Queue, "Antrean", dest == Dest.Queue) { onDest(Dest.Queue) }
         Spacer(Modifier.weight(1f))
         NavItem(Glyph.Github, "Sumber terbuka", false, onGithub)

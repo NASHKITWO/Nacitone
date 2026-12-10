@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne, History }
+enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne, History, More, Heart, HeartFilled, Plus, Settings }
 
 /** Ikon digambar dengan Canvas supaya tidak perlu pustaka ikon tambahan. */
 @Composable
@@ -119,6 +119,30 @@ fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp, modifier: Modifier = 
                 drawLine(tint, Offset(w * 0.36f, h * 0.3f), Offset(w * 0.84f, h * 0.3f), stroke.width, StrokeCap.Round)
                 drawLine(tint, Offset(w * 0.2f, h * 0.52f), Offset(w * 0.7f, h * 0.52f), stroke.width, StrokeCap.Round)
                 drawLine(tint, Offset(w * 0.2f, h * 0.74f), Offset(w * 0.58f, h * 0.74f), stroke.width, StrokeCap.Round)
+            }
+            Glyph.More -> for (i in 0..2) drawCircle(tint, radius = w * 0.07f, center = Offset(w * 0.5f, h * (0.24f + 0.26f * i)))
+            Glyph.Plus -> {
+                drawLine(tint, Offset(w * 0.5f, h * 0.22f), Offset(w * 0.5f, h * 0.78f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.22f, h * 0.5f), Offset(w * 0.78f, h * 0.5f), stroke.width, StrokeCap.Round)
+            }
+            Glyph.Settings -> {
+                for (i in 0..2) {
+                    val y = h * (0.26f + 0.24f * i)
+                    drawLine(tint, Offset(w * 0.18f, y), Offset(w * 0.82f, y), stroke.width, StrokeCap.Round)
+                    drawCircle(tint, radius = w * 0.09f, center = Offset(w * listOf(0.36f, 0.64f, 0.46f)[i], y))
+                }
+            }
+            Glyph.Heart, Glyph.HeartFilled -> {
+                val heart =
+                    Path().apply {
+                        moveTo(w * 0.5f, h * 0.82f)
+                        cubicTo(w * 0.1f, h * 0.55f, w * 0.14f, h * 0.2f, w * 0.34f, h * 0.2f)
+                        cubicTo(w * 0.44f, h * 0.2f, w * 0.5f, h * 0.28f, w * 0.5f, h * 0.34f)
+                        cubicTo(w * 0.5f, h * 0.28f, w * 0.56f, h * 0.2f, w * 0.66f, h * 0.2f)
+                        cubicTo(w * 0.86f, h * 0.2f, w * 0.9f, h * 0.55f, w * 0.5f, h * 0.82f)
+                        close()
+                    }
+                if (glyph == Glyph.HeartFilled) drawPath(heart, tint) else drawPath(heart, tint, style = stroke)
             }
             Glyph.History -> {
                 drawCircle(tint, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)

@@ -23,6 +23,7 @@ class PlayerController(
     private val scope: CoroutineScope,
     private val audio: AudioPlayer,
     private val history: HistoryStore = HistoryStore(),
+    val library: LibraryStore = LibraryStore(),
 ) {
     var queue by mutableStateOf(PlayQueue())
         private set
@@ -74,6 +75,45 @@ class PlayerController(
 
     fun showStatus(text: String) {
         status = text
+    }
+
+    /** Pengubahan antrean harus ikut ke daftar asli supaya mematikan acak tidak membuang perubahan. */
+    private fun syncOriginal(edit: (List<SongItem>) -> List<SongItem>) {
+        originalItems = edit(originalItems.ifEmpty { queue.items })
+    }
+
+    fun playNext(song: SongItem) {
+        if (queue.current == null) return playFrom(listOf(song), 0)
+        queue = queue.insertNext(song)
+        syncOriginal { it + song }
+        status = "Diputar berikutnya: ${song.title}"
+    }
+
+    fun addToQueue(song: SongItem) {
+        if (queue.current == null) return playFrom(listOf(song), 0)
+        queue = queue.append(song)
+        syncOriginal { it + song }
+        status = "Ditambahkan ke antrean: ${song.title}"
+    }
+
+    fun removeFromQueue(at: Int) {
+        val gone = queue.items.getOrNull(at) ?: return
+        val next = queue.removeAt(at)
+        if (next === queue) return
+        queue = next
+        syncOriginal { list -> list.indexOfFirst { it.id == gone.id }.let { i -> if (i < 0) list else list.filterIndexed { j, _ -> j != i } } }
+    }
+
+    fun moveInQueue(from: Int, to: Int) {
+        val next = queue.move(from, to)
+        if (next !== queue) {
+            queue = next
+            if (!shuffle) originalItems = next.items
+        }
+    }
+
+    fun toggleLike(song: SongItem) {
+        status = if (library.toggleLike(song)) "Disukai: ${song.title}" else "Batal suka: ${song.title}"
     }
 
     /** Putar [index] dari [songs]; antrean diganti dengan daftar ini. */
