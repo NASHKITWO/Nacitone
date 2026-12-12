@@ -36,9 +36,16 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Dmg)
             packageName = "Nacitone"
-            packageVersion = "1.0.0"
+            packageVersion = "1.4.17"
             description = "Klien YouTube Music"
             vendor = "Nacitone"
+            windows {
+                menu = true
+                shortcut = true
+                dirChooser = true
+                menuGroup = "Nacitone"
+                upgradeUuid = "6f1c3a52-8d47-4b9e-a3c1-2e5b7d90f4a8"
+            }
         }
     }
 }
