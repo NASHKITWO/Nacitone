@@ -73,23 +73,25 @@ fun main() =
         val scope = rememberCoroutineScope()
         val account = remember { AccountSession(scope) }
         val controller = remember { PlayerController(scope, player) }
+        var palette by remember { mutableStateOf(false) }
         Window(
             onCloseRequest = ::exitApplication,
             title = "Nacitone",
             state = rememberWindowState(size = DpSize(1240.dp, 820.dp)),
-            onPreviewKeyEvent = { handleShortcut(it, controller) },
+            onPreviewKeyEvent = { handleShortcut(it, controller) { palette = true } },
         ) {
             MaterialTheme(colorScheme = NacitoneColors, typography = NacitoneTypography) {
                 LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(1000, 640) }
-                App(controller, account)
+                App(controller, account, palette, onPalette = { palette = it })
             }
         }
     }
 
-/** Pintasan: Ctrl+Spasi putar/jeda, Ctrl+Kiri/Kanan lagu sebelumnya/berikutnya, Ctrl+Atas/Bawah volume. */
-private fun handleShortcut(e: KeyEvent, c: PlayerController): Boolean {
+/** Pintasan: Ctrl+K palet perintah, Ctrl+Spasi putar/jeda, Ctrl+Kiri/Kanan lagu sebelumnya/berikutnya, Ctrl+Atas/Bawah volume. */
+private fun handleShortcut(e: KeyEvent, c: PlayerController, openPalette: () -> Unit): Boolean {
     if (e.type != KeyEventType.KeyDown || !e.isCtrlPressed) return false
     when (e.key) {
+        Key.K -> openPalette()
         Key.Spacebar -> c.togglePause()
         Key.DirectionRight -> c.next()
         Key.DirectionLeft -> c.previous()
@@ -101,7 +103,7 @@ private fun handleShortcut(e: KeyEvent, c: PlayerController): Boolean {
 }
 
 @Composable
-private fun App(controller: PlayerController, account: AccountSession) {
+private fun App(controller: PlayerController, account: AccountSession, paletteOpen: Boolean, onPalette: (Boolean) -> Unit) {
     val scope = rememberCoroutineScope()
     DisposableEffect(Unit) { onDispose { controller.shutdown() } }
     LaunchedEffect(Unit) {
@@ -270,6 +272,36 @@ private fun App(controller: PlayerController, account: AccountSession) {
             PlayerBar(controller, onOpen = { showPlayer = true })
         }
         if (showPlayer) NowPlaying(controller, onClose = { showPlayer = false })
+        if (paletteOpen) {
+            CommandPalette(
+                entries = { text ->
+                    val q = text.trim()
+                    val go = { d: Dest -> dest = d; stack = emptyList() }
+                    val all =
+                        buildList {
+                            add(PaletteEntry("Putar atau jeda", "Ctrl+Spasi") { controller.togglePause() })
+                            add(PaletteEntry("Lagu berikutnya", "Ctrl+Kanan") { controller.next() })
+                            add(PaletteEntry("Lagu sebelumnya", "Ctrl+Kiri") { controller.previous() })
+                            add(PaletteEntry("Beranda", "Halaman") { go(Dest.Home) })
+                            add(PaletteEntry("Jelajah", "Halaman") { go(Dest.Explore) })
+                            add(PaletteEntry("Riwayat", "Halaman") { go(Dest.History) })
+                            add(PaletteEntry("Disukai", "Halaman") { go(Dest.Liked) })
+                            add(PaletteEntry("Playlist", "Halaman") { go(Dest.Playlists) })
+                            add(PaletteEntry("Antrean", "Halaman") { go(Dest.Queue) })
+                            add(PaletteEntry("Pengaturan", "Halaman") { go(Dest.Settings) })
+                            if (controller.queue.items.isNotEmpty()) {
+                                add(PaletteEntry("Simpan antrean jadi playlist", "Perintah") { controller.saveQueueAsPlaylist() })
+                            }
+                            controller.library.playlists.forEach { pl ->
+                                if (pl.songs.isNotEmpty()) add(PaletteEntry("Putar playlist ${pl.name}", "${pl.songs.size} lagu") { controller.playFrom(pl.songs, 0) })
+                            }
+                        }
+                    val hits = if (q.isEmpty()) all else all.filter { it.label.contains(q, ignoreCase = true) }
+                    if (q.isEmpty()) hits else hits + PaletteEntry("Cari \"$q\"", "YouTube Music") { search(q) }
+                },
+                onClose = { onPalette(false) },
+            )
+        }
     }
     }
 }

@@ -165,6 +165,13 @@ class PlayerController(
     }
 
     /** Putar [index] dari [songs]; antrean diganti dengan daftar ini. */
+    /** Simpan seluruh antrean sebagai playlist lokal baru bernama "Antrean tanggal jam". */
+    fun saveQueueAsPlaylist() {
+        val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM HH.mm"))
+        val name = library.createPlaylistFrom("Antrean $stamp", queue.items)
+        status = if (name != null) "Antrean disimpan: $name" else "Antrean kosong"
+    }
+
     fun playFrom(songs: List<SongItem>, index: Int) {
         val q = PlayQueue(songs, repeat = repeat).jump(index) ?: return
         radioActive = false
