@@ -36,6 +36,10 @@ enum class DensityScale(
 }
 
 val DefaultOpenTabKey = stringPreferencesKey("defaultOpenTab")
+val ThemeModeKey = stringPreferencesKey("themeMode")
+
+/** Tema tampilan: ikut sistem, putih (liquid glass terang), atau gelap (hitam pekat). */
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 val ForceBottomNavBarKey = booleanPreferencesKey("forceBottomNavBar")
 val SlimNavBarKey = booleanPreferencesKey("slimNavBar")
 val GridItemsSizeKey = stringPreferencesKey("gridItemSize")

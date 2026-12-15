@@ -415,7 +415,7 @@ fun CommunityPlaylistCard(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_widget_play),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.play),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp),
                     )

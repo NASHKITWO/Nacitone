@@ -185,6 +185,7 @@ fun NowPlaying(controller: PlayerController, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (cover != null) {
             Image(cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(60.dp))
+            AuroraLoop(dominantColor(cover) ?: Color(0xFF5B8CFF), Modifier.fillMaxSize())
         }
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.72f)))
         Row(Modifier.fillMaxSize().padding(36.dp), horizontalArrangement = Arrangement.spacedBy(48.dp)) {

@@ -3,6 +3,8 @@ package com.nacitone.music.ui.component
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -10,7 +12,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,14 +44,19 @@ import kotlinx.coroutines.delay
 private const val GLASS_FILL_ALPHA = 0.08f
 private const val GLASS_STROKE_ALPHA = 0.18f
 
-/** Warna kaca bening: putih transparan, tanpa warna. */
-val GlassTint: Color = Color.White
+/** Penanda tema aktif; diisi oleh NacitoneTheme. Dibaca sebagai state supaya gambar kaca ikut berganti. */
+object GlassPalette {
+    var light by mutableStateOf(false)
+}
+
+/** Warna kaca bening: putih transparan di tema gelap, biru tinta tipis di tema putih. */
+val GlassTint: Color get() = if (GlassPalette.light) Color(0xFF0E1420) else Color.White
 
 /** Isi transparan bening: semua kartu memakai satu nada yang sama. */
 @Composable
 fun glassCardColors(tint: Color = GlassTint): CardColors =
     CardDefaults.cardColors(
-        containerColor = tint.copy(alpha = GLASS_FILL_ALPHA),
+        containerColor = if (GlassPalette.light) Color.White.copy(alpha = 0.62f) else tint.copy(alpha = GLASS_FILL_ALPHA),
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -52,7 +64,12 @@ fun glassCardColors(tint: Color = GlassTint): CardColors =
 @Composable
 fun glassSelectableColors(selected: Boolean): CardColors =
     CardDefaults.cardColors(
-        containerColor = GlassTint.copy(alpha = if (selected) 0.20f else GLASS_FILL_ALPHA),
+        containerColor =
+            if (GlassPalette.light) {
+                Color.White.copy(alpha = if (selected) 0.92f else 0.62f)
+            } else {
+                GlassTint.copy(alpha = if (selected) 0.20f else GLASS_FILL_ALPHA)
+            },
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -60,9 +77,21 @@ fun glassSelectableColors(selected: Boolean): CardColors =
 fun glassSelectableBorder(selected: Boolean): BorderStroke = liquidRim(GlassTint, if (selected) 0.85f else 0.5f)
 
 /** Tepi liquid glass: terang di sisi datangnya cahaya (kiri atas), memudar di tengah, memantul tipis di kanan bawah. */
-private fun liquidRim(tint: Color, strength: Float): BorderStroke =
-    BorderStroke(
-        1.dp,
+private fun liquidRim(tint: Color, strength: Float): BorderStroke = BorderStroke(1.dp, liquidRimBrush(tint, strength))
+
+/** Gradasi tepi liquid glass; dipakai langsung oleh Modifier.border pada permukaan selain kartu. */
+fun liquidRimBrush(tint: Color = GlassTint, strength: Float = 0.5f): Brush =
+    if (GlassPalette.light) {
+        // Tema putih: sisi cahaya putih terang, sisi bayangan tinta tipis.
+        Brush.linearGradient(
+            listOf(
+                Color.White.copy(alpha = (strength * 1.8f).coerceAtMost(1f)),
+                Color(0xFF0E1420).copy(alpha = 0.06f),
+                Color(0xFF0E1420).copy(alpha = 0.05f),
+                Color(0xFF0E1420).copy(alpha = 0.16f * (strength * 2f).coerceAtMost(1.2f)),
+            ),
+        )
+    } else {
         Brush.linearGradient(
             listOf(
                 tint.copy(alpha = strength),
@@ -70,8 +99,33 @@ private fun liquidRim(tint: Color, strength: Float): BorderStroke =
                 tint.copy(alpha = 0.05f),
                 tint.copy(alpha = strength * 0.4f),
             ),
-        ),
-    )
+        )
+    }
+
+/**
+ * Kilau spekular liquid glass: sorot cahaya di sudut kiri atas dan lapisan terang tipis di separuh atas,
+ * digambar di atas isi permukaan yang sudah berlatar.
+ */
+fun Modifier.liquidSheen(
+    shape: Shape,
+    strength: Float = 1f,
+): Modifier =
+    drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val boost = if (GlassPalette.light) 3.2f else 1f
+        val spot =
+            Brush.radialGradient(
+                listOf(Color.White.copy(alpha = (0.16f * strength * boost).coerceAtMost(0.9f)), Color.Transparent),
+                center = Offset(size.width * 0.12f, 0f),
+                radius = size.width.coerceAtLeast(1f) * 0.75f,
+            )
+        val top = Brush.verticalGradient(listOf(Color.White.copy(alpha = (0.08f * strength * boost).coerceAtMost(0.7f)), Color.Transparent), endY = size.height * 0.55f)
+        onDrawWithContent {
+            drawContent()
+            drawOutline(outline, spot)
+            drawOutline(outline, top)
+        }
+    }
 
 /** Opaque variant for cards inside dialogs, where a see-through fill would show the screen behind. */
 @Composable
@@ -182,13 +236,13 @@ fun Modifier.ambientGlow(): Modifier =
         val r = size.maxDimension
         val top =
             Brush.radialGradient(
-                listOf(Color(0xFFDDE6F5).copy(alpha = 0.11f), Color.Transparent),
+                listOf(if (GlassPalette.light) Color(0xFF9DB7E8).copy(alpha = 0.30f) else Color(0xFFDDE6F5).copy(alpha = 0.11f), Color.Transparent),
                 center = Offset(size.width * 0.10f, size.height * 0.03f),
                 radius = r * 0.70f,
             )
         val bottom =
             Brush.radialGradient(
-                listOf(Color(0xFFFFFFFF).copy(alpha = 0.06f), Color.Transparent),
+                listOf(if (GlassPalette.light) Color(0xFFC8B6F2).copy(alpha = 0.22f) else Color(0xFFFFFFFF).copy(alpha = 0.06f), Color.Transparent),
                 center = Offset(size.width * 0.95f, size.height * 0.97f),
                 radius = r * 0.65f,
             )
@@ -223,3 +277,34 @@ fun Modifier.accentGlow(color: Color): Modifier =
             drawRect(b)
         }
     }
+
+
+/**
+ * Video loop dari warna sampul: tiga cahaya melingkar pelan mengitari layar dalam satu putaran 24 detik,
+ * lalu mulai lagi tanpa sambungan terlihat. Digambar langsung di kanvas, tanpa blur, jadi ringan.
+ */
+@Composable
+fun Modifier.auroraLoop(colors: List<Color>): Modifier {
+    val transition = rememberInfiniteTransition(label = "auroraLoop")
+    val phase =
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(24_000, easing = LinearEasing)),
+            label = "auroraPhase",
+        )
+    return drawBehind {
+        if (colors.isEmpty()) return@drawBehind
+        val a = phase.value * 2f * Math.PI.toFloat()
+        val reach = maxOf(size.width, size.height) * 0.75f
+        colors.take(3).forEachIndexed { i, c ->
+            val angle = a + i * 2.0944f
+            val center =
+                Offset(
+                    size.width * (0.5f + 0.42f * kotlin.math.cos(angle)),
+                    size.height * (0.5f + 0.36f * kotlin.math.sin(angle + i)),
+                )
+            drawRect(Brush.radialGradient(listOf(c.copy(alpha = 0.55f), Color.Transparent), center = center, radius = reach))
+        }
+    }
+}

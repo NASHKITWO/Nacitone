@@ -43,6 +43,19 @@ class LibraryStore(
         return true
     }
 
+    /** Buat playlist dari [songs] (tanpa duplikat); nama yang bentrok diberi akhiran angka. Mengembalikan nama akhir, atau null bila kosong. */
+    fun createPlaylistFrom(raw: String, songs: List<SongItem>): String? {
+        val base = cleanName(raw)
+        val unique = songs.distinctBy { it.id }
+        if (base.isEmpty() || unique.isEmpty()) return null
+        var name = base
+        var n = 2
+        while (playlists.any { it.name.equals(name, ignoreCase = true) }) name = "$base ${n++}"
+        playlists = playlists + LocalPlaylist(name, unique)
+        save()
+        return name
+    }
+
     fun deletePlaylist(name: String) {
         playlists = playlists.filter { it.name != name }
         save()

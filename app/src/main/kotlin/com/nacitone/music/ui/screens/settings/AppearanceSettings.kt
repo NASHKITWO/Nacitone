@@ -54,6 +54,8 @@ import com.nacitone.music.LocalPlayerAwareWindowInsets
 import com.nacitone.music.R
 import com.nacitone.music.constants.ChipSortTypeKey
 import com.nacitone.music.constants.DefaultOpenTabKey
+import com.nacitone.music.constants.ThemeMode
+import com.nacitone.music.constants.ThemeModeKey
 import com.nacitone.music.constants.DensityScale
 import com.nacitone.music.constants.DensityScaleKey
 import com.nacitone.music.constants.EnableDynamicIconKey
@@ -151,6 +153,32 @@ fun AppearanceSettings(
             HidePlayerThumbnailKey,
             defaultValue = false,
         )
+
+    val (themeMode, onThemeModeChange) =
+        rememberEnumPreference(
+            ThemeModeKey,
+            defaultValue = ThemeMode.DARK,
+        )
+    var showThemeModeDialog by rememberSaveable { mutableStateOf(false) }
+    if (showThemeModeDialog) {
+        EnumDialog(
+            onDismiss = { showThemeModeDialog = false },
+            onSelect = {
+                onThemeModeChange(it)
+                showThemeModeDialog = false
+            },
+            title = stringResource(R.string.theme_mode),
+            current = themeMode,
+            values = ThemeMode.values().toList(),
+            valueText = {
+                when (it) {
+                    ThemeMode.SYSTEM -> stringResource(R.string.theme_mode_system)
+                    ThemeMode.LIGHT -> stringResource(R.string.theme_mode_light)
+                    ThemeMode.DARK -> stringResource(R.string.theme_mode_dark)
+                }
+            },
+        )
+    }
 
     val (defaultOpenTab, onDefaultOpenTabChange) =
         rememberEnumPreference(
@@ -1346,6 +1374,20 @@ fun AppearanceSettings(
             items =
                 listOf(
                     Material3SettingsItem(
+                        icon = painterResource(R.drawable.contrast),
+                        title = { Text(stringResource(R.string.theme_mode)) },
+                        description = {
+                            Text(
+                                when (themeMode) {
+                                    ThemeMode.SYSTEM -> stringResource(R.string.theme_mode_system)
+                                    ThemeMode.LIGHT -> stringResource(R.string.theme_mode_light)
+                                    ThemeMode.DARK -> stringResource(R.string.theme_mode_dark)
+                                },
+                            )
+                        },
+                        onClick = { showThemeModeDialog = true },
+                    ),
+                    Material3SettingsItem(
                         icon = painterResource(R.drawable.nav_bar),
                         title = { Text(stringResource(R.string.default_open_tab)) },
                         description = {
@@ -1651,7 +1693,7 @@ fun AppearanceSettings(
             ) {
                 Icon(
                     painterResource(R.drawable.arrow_back),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.cd_back),
                 )
             }
         },

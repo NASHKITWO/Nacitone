@@ -375,6 +375,9 @@ fun ColumnScope.LibraryScreen(controller: PlayerController, tab: LibraryTab, onG
         PillButton("Cari lagu", onClick = onGoSearch)
         return
     }
+    if (tab == LibraryTab.Queue) {
+        PillButton("Simpan jadi playlist", onClick = { controller.saveQueueAsPlaylist() }, primary = false)
+    }
     if (tab == LibraryTab.Liked) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PillButton("Putar semua", onClick = { controller.playFrom(songs, 0) })

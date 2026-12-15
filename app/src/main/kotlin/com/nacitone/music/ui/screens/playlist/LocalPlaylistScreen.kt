@@ -531,7 +531,7 @@ fun LocalPlaylistScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(if (locked) R.drawable.lock else R.drawable.lock_open),
-                                        contentDescription = null,
+                                        contentDescription = stringResource(R.string.cd_lock),
                                     )
                                 }
                             }
@@ -632,7 +632,7 @@ fun LocalPlaylistScreen(
                                         ) {
                                             Icon(
                                                 painter = painterResource(R.drawable.drag_handle),
-                                                contentDescription = null,
+                                                contentDescription = stringResource(R.string.cd_reorder),
                                             )
                                         }
                                     }

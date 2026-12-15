@@ -676,7 +676,7 @@ fun SuggestionItem(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.close),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.close),
                 )
             }
         }
@@ -687,7 +687,7 @@ fun SuggestionItem(
         ) {
             Icon(
                 painter = painterResource(R.drawable.arrow_top_left),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.cd_use_as_query),
             )
         }
     }

@@ -977,4 +977,17 @@
     <string name="support_chip_free">Free</string>
     <string name="support_chip_noads">No ads</string>
     <string name="support_chip_open">Open source</string>
+    <string name="theme_mode">Theme</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_light">White</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="toggle_theme">Change theme</string>
+    <string name="cd_reorder">Drag to reorder</string>
+    <string name="cd_increase">Increase</string>
+    <string name="cd_decrease">Decrease</string>
+    <string name="cd_lock">Lock</string>
+    <string name="cd_collapse">Collapse</string>
+    <string name="cd_more_info">More information</string>
+    <string name="cd_open_link">Open link</string>
+    <string name="cd_use_as_query">Use as search text</string>
 </resources>

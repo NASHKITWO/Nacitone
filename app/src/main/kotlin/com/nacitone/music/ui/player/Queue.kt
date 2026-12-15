@@ -285,7 +285,7 @@ fun Queue(
                         Modifier
                             .fillMaxWidth()
                             .clip(footerShape)
-                            .background(Color(0xFF101114).copy(alpha = 0.92f), footerShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f), footerShape)
                             .background(
                                 Brush.verticalGradient(listOf(GlassTint.copy(alpha = 0.10f), GlassTint.copy(alpha = 0.02f))),
                                 footerShape,
@@ -433,7 +433,7 @@ fun Queue(
                             painter = painterResource(id = R.drawable.more_vert),
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
-                            tint = Color.White.copy(alpha = 0.75f),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
                         )
                     }
                 }
@@ -911,7 +911,7 @@ fun Queue(
                                                 ) {
                                                     Icon(
                                                         painter = painterResource(R.drawable.drag_handle),
-                                                        contentDescription = null,
+                                                        contentDescription = stringResource(R.string.cd_reorder),
                                                     )
                                                 }
                                             }
@@ -1105,7 +1105,7 @@ fun Queue(
                         ) {
                             Icon(
                                 painter = painterResource(if (locked) R.drawable.lock else R.drawable.lock_open),
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.cd_lock),
                             )
                         }
                     }
@@ -1324,7 +1324,7 @@ private fun PlayerQueueButton(
         if (text != null) {
             Text(
                 text = text,
-                color = Color.White.copy(alpha = if (enabled) 1f else 0.6f),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.6f),
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1335,7 +1335,7 @@ private fun PlayerQueueButton(
                         .basicMarquee(),
             )
         } else {
-            val baseTint = if (isActive) Color.White else Color.White.copy(alpha = 0.75f)
+            val baseTint = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
             val finalTint = if (enabled) baseTint else baseTint.copy(alpha = 0.5f)
             Icon(
                 painter = painterResource(id = icon),

@@ -157,8 +157,8 @@ fun UpdateCard(
                             Modifier
                                 .size(56.dp)
                                 .clip(RoundedCornerShape(18.dp))
-                                .background(Color.White.copy(alpha = 0.10f))
-                                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
+                                .background(GlassTint.copy(alpha = 0.10f))
+                                .border(1.dp, GlassTint.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
                     ) {
                         Image(
                             painter = painterResource(R.drawable.app_logo),
@@ -209,8 +209,8 @@ fun UpdateCard(
                             .fillMaxWidth()
                             .heightIn(max = 240.dp)
                             .clip(RoundedCornerShape(18.dp))
-                            .background(Color.White.copy(alpha = 0.06f))
-                            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(18.dp))
+                            .background(GlassTint.copy(alpha = 0.06f))
+                            .border(1.dp, GlassTint.copy(alpha = 0.12f), RoundedCornerShape(18.dp))
                             .verticalScroll(rememberScrollState())
                             .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
