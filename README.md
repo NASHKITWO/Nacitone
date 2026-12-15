@@ -43,6 +43,10 @@
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/beranda.jpg" width="200"> | <img src="docs/screenshots/pemutar.jpg" width="200"> | <img src="docs/screenshots/lirik.jpg" width="200"> | <img src="docs/screenshots/rekap.jpg" width="200"> |
 
+| Cari | Antrean | Mini player |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/cari.jpg" width="200"> | <img src="docs/screenshots/antrean.jpg" width="200"> | <img src="docs/screenshots/beranda-mini.jpg" width="200"> |
+
 </div>
 
 ## Pasang
