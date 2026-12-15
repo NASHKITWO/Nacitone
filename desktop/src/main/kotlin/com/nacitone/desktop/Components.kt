@@ -2,6 +2,12 @@ package com.nacitone.desktop
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.TooltipArea
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +39,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Play, Pause, Next, Previous, Search, Queue, Volume, Github, Home, Explore, Back, Close, Lyrics, Shuffle, Repeat, RepeatOne, History, More, Heart, HeartFilled, Plus, Settings }
+enum class Glyph(val label: String) {
+    Play("Putar"),
+    Pause("Jeda"),
+    Next("Lagu berikutnya"),
+    Previous("Lagu sebelumnya"),
+    Search("Cari"),
+    Queue("Antrean"),
+    Volume("Volume"),
+    Github("Sumber terbuka"),
+    Home("Beranda"),
+    Explore("Jelajah"),
+    Back("Kembali"),
+    Close("Tutup"),
+    Lyrics("Lirik"),
+    Shuffle("Acak"),
+    Repeat("Ulangi"),
+    RepeatOne("Ulangi satu lagu"),
+    History("Riwayat"),
+    More("Menu lagu"),
+    Heart("Suka"),
+    HeartFilled("Batal suka"),
+    Plus("Tambah"),
+    Settings("Pengaturan"),
+}
 
 /** Ikon digambar dengan Canvas supaya tidak perlu pustaka ikon tambahan. */
 @Composable
@@ -169,6 +198,7 @@ fun GlyphIcon(glyph: Glyph, tint: Color, size: Dp = 22.dp, modifier: Modifier = 
 }
 
 /** Tombol bulat. [filled] = putih penuh (aksi utama), selain itu kaca. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun RoundIconButton(
     glyph: Glyph,
@@ -181,17 +211,31 @@ fun RoundIconButton(
 ) {
     val container = if (filled) MaterialTheme.colorScheme.primary else GlassFill
     val content = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-    Box(
-        modifier
-            .size(size)
-            .alpha(if (enabled) 1f else 0.35f)
-            .clip(CircleShape)
-            .background(container)
-            .then(if (filled) Modifier else Modifier.glass(CircleShape, selected = active))
-            .pointerHoverIcon(PointerIcon.Hand)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { GlyphIcon(glyph, content, size * 0.5f) }
+    TooltipArea(
+        tooltip = {
+            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF1C1C20)).padding(horizontal = 10.dp, vertical = 6.dp)) {
+                Text(glyph.label, style = MaterialTheme.typography.labelMedium)
+            }
+        },
+        delayMillis = 500,
+    ) {
+        Box(
+            modifier
+                .size(size)
+                .alpha(if (enabled) 1f else 0.35f)
+                .clip(CircleShape)
+                .background(container)
+                .then(if (filled) Modifier else Modifier.glass(CircleShape, selected = active))
+                .pointerHoverIcon(PointerIcon.Hand)
+                .semantics {
+                    contentDescription = glyph.label
+                    role = Role.Button
+                    if (active) selected = true
+                }.focusRing(CircleShape)
+                .clickable(enabled = enabled, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(glyph, content, size * 0.5f) }
+    }
 }
 
 /** Tombol pil teks: putih penuh untuk CTA utama, kaca untuk sekunder. */
@@ -210,6 +254,8 @@ fun PillButton(
             .clip(shape)
             .then(if (primary) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier.glass(shape))
             .pointerHoverIcon(PointerIcon.Hand)
+            .semantics { role = Role.Button }
+            .focusRing(shape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
@@ -227,7 +273,17 @@ fun PillButton(
 fun GlassChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.clip(shape).glass(shape, selected).hoverGlow(shape).pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier
+            .clip(shape)
+            .glass(shape, selected)
+            .hoverGlow(shape)
+            .pointerHoverIcon(PointerIcon.Hand)
+            .semantics {
+                role = Role.Button
+                this.selected = selected
+            }.focusRing(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -242,6 +298,10 @@ fun NavItem(glyph: Glyph, label: String, selected: Boolean, onClick: () -> Unit)
             .then(if (selected) Modifier.glass(shape, selected = true) else Modifier)
             .hoverGlow(shape)
             .pointerHoverIcon(PointerIcon.Hand)
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+            }.focusRing(shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
