@@ -3,6 +3,8 @@ package com.nacitone.music.ui.component
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.drawOutline
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -60,18 +62,42 @@ fun glassSelectableColors(selected: Boolean): CardColors =
 fun glassSelectableBorder(selected: Boolean): BorderStroke = liquidRim(GlassTint, if (selected) 0.85f else 0.5f)
 
 /** Tepi liquid glass: terang di sisi datangnya cahaya (kiri atas), memudar di tengah, memantul tipis di kanan bawah. */
-private fun liquidRim(tint: Color, strength: Float): BorderStroke =
-    BorderStroke(
-        1.dp,
-        Brush.linearGradient(
-            listOf(
-                tint.copy(alpha = strength),
-                tint.copy(alpha = 0.07f),
-                tint.copy(alpha = 0.05f),
-                tint.copy(alpha = strength * 0.4f),
-            ),
+private fun liquidRim(tint: Color, strength: Float): BorderStroke = BorderStroke(1.dp, liquidRimBrush(tint, strength))
+
+/** Gradasi tepi liquid glass; dipakai langsung oleh Modifier.border pada permukaan selain kartu. */
+fun liquidRimBrush(tint: Color = GlassTint, strength: Float = 0.5f): Brush =
+    Brush.linearGradient(
+        listOf(
+            tint.copy(alpha = strength),
+            tint.copy(alpha = 0.07f),
+            tint.copy(alpha = 0.05f),
+            tint.copy(alpha = strength * 0.4f),
         ),
     )
+
+/**
+ * Kilau spekular liquid glass: sorot cahaya di sudut kiri atas dan lapisan terang tipis di separuh atas,
+ * digambar di atas isi permukaan yang sudah berlatar.
+ */
+fun Modifier.liquidSheen(
+    shape: Shape,
+    strength: Float = 1f,
+): Modifier =
+    drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val spot =
+            Brush.radialGradient(
+                listOf(GlassTint.copy(alpha = 0.16f * strength), Color.Transparent),
+                center = Offset(size.width * 0.12f, 0f),
+                radius = size.width.coerceAtLeast(1f) * 0.75f,
+            )
+        val top = Brush.verticalGradient(listOf(GlassTint.copy(alpha = 0.08f * strength), Color.Transparent), endY = size.height * 0.55f)
+        onDrawWithContent {
+            drawContent()
+            drawOutline(outline, spot)
+            drawOutline(outline, top)
+        }
+    }
 
 /** Opaque variant for cards inside dialogs, where a see-through fill would show the screen behind. */
 @Composable

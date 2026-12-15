@@ -7,6 +7,8 @@
 
 package com.nacitone.music.ui.player
 
+import com.nacitone.music.ui.component.liquidRimBrush
+import com.nacitone.music.ui.component.liquidSheen
 import com.nacitone.music.ui.component.GlassTint
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
@@ -321,7 +323,8 @@ private fun NewMiniPlayer(
                     .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
                     .clip(RoundedCornerShape(32.dp))
                     .background(color = backgroundColor)
-                    .border(1.dp, primaryColor.copy(alpha = 0.28f), RoundedCornerShape(32.dp))
+                    .liquidSheen(RoundedCornerShape(32.dp), 0.9f)
+                    .border(1.dp, liquidRimBrush(primaryColor, 0.55f), RoundedCornerShape(32.dp))
                     .clickable(
                         interactionSource = interactionSource,
                         indication = LocalIndication.current,

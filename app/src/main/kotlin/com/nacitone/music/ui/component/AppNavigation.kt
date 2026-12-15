@@ -168,7 +168,8 @@ fun AppNavigationBar(
                 .background(
                     Brush.verticalGradient(listOf(GlassTint.copy(alpha = 0.10f), GlassTint.copy(alpha = 0.02f))),
                     barShape,
-                ).border(1.dp, GlassTint.copy(alpha = 0.22f), barShape),
+                ).liquidSheen(barShape, 0.8f)
+                .border(1.dp, liquidRimBrush(strength = 0.6f), barShape),
         containerColor = Color.Transparent,
         contentColor = contentColor,
         tonalElevation = 0.dp,
