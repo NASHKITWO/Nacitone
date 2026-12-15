@@ -209,3 +209,38 @@ fun Modifier.focusRing(shape: androidx.compose.ui.graphics.Shape): Modifier =
             .onFocusChanged { focused = it.isFocused }
             .then(if (focused) Modifier.border(2.dp, Color.White.copy(alpha = 0.9f), shape) else Modifier)
     }
+
+/**
+ * Video loop dari sampul: tiga cahaya berwarna sampul mengorbit pelan dalam satu putaran 24 detik
+ * lalu mengulang mulus. Tanpa blur per bingkai, jadi ringan.
+ */
+@Composable
+fun AuroraLoop(base: Color, modifier: Modifier = Modifier) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "auroraLoop")
+    val phase =
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec =
+                androidx.compose.animation.core.infiniteRepeatable(
+                    androidx.compose.animation.core.tween(24_000, easing = androidx.compose.animation.core.LinearEasing),
+                ),
+            label = "auroraPhase",
+        )
+    val colors = listOf(base, androidx.compose.ui.graphics.lerp(base, Color.White, 0.35f), androidx.compose.ui.graphics.lerp(base, Color(0xFF5B8CFF), 0.5f))
+    androidx.compose.foundation.Canvas(modifier) {
+        val a = phase.value * 2f * Math.PI.toFloat()
+        val reach = maxOf(size.width, size.height) * 0.75f
+        colors.forEachIndexed { i, c ->
+            val angle = a + i * 2.0944f
+            val center =
+                androidx.compose.ui.geometry.Offset(
+                    size.width * (0.5f + 0.42f * kotlin.math.cos(angle)),
+                    size.height * (0.5f + 0.36f * kotlin.math.sin(angle + i)),
+                )
+            drawRect(
+                androidx.compose.ui.graphics.Brush.radialGradient(listOf(c.copy(alpha = 0.5f), Color.Transparent), center = center, radius = reach),
+            )
+        }
+    }
+}

@@ -12,7 +12,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -272,3 +276,34 @@ fun Modifier.accentGlow(color: Color): Modifier =
             drawRect(b)
         }
     }
+
+
+/**
+ * Video loop dari warna sampul: tiga cahaya melingkar pelan mengitari layar dalam satu putaran 24 detik,
+ * lalu mulai lagi tanpa sambungan terlihat. Digambar langsung di kanvas, tanpa blur, jadi ringan.
+ */
+@Composable
+fun Modifier.auroraLoop(colors: List<Color>): Modifier {
+    val transition = rememberInfiniteTransition(label = "auroraLoop")
+    val phase =
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(24_000, easing = LinearEasing)),
+            label = "auroraPhase",
+        )
+    return drawBehind {
+        if (colors.isEmpty()) return@drawBehind
+        val a = phase.value * 2f * Math.PI.toFloat()
+        val reach = maxOf(size.width, size.height) * 0.75f
+        colors.take(3).forEachIndexed { i, c ->
+            val angle = a + i * 2.0944f
+            val center =
+                Offset(
+                    size.width * (0.5f + 0.42f * kotlin.math.cos(angle)),
+                    size.height * (0.5f + 0.36f * kotlin.math.sin(angle + i)),
+                )
+            drawRect(Brush.radialGradient(listOf(c.copy(alpha = 0.55f), Color.Transparent), center = center, radius = reach))
+        }
+    }
+}

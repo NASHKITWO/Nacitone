@@ -5,6 +5,7 @@
 
 package com.nacitone.music.ui.player
 
+import com.nacitone.music.ui.component.auroraLoop
 import com.nacitone.music.ui.component.GlassAlertDialog
 import androidx.activity.compose.BackHandler
 import android.content.ClipData
@@ -744,6 +745,7 @@ fun BottomSheetPlayer(
                                     .fillMaxSize()
                                     .alpha(backgroundAlpha)
                                     .background(Brush.verticalGradient(colorStops = gradientColorStops))
+                                    .auroraLoop(colors)
                                     .background(Color.Black.copy(alpha = 0.2f)),
                             )
                         }
