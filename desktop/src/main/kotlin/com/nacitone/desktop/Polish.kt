@@ -1,5 +1,10 @@
 package com.nacitone.desktop
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.border
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.composed
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -195,3 +200,12 @@ fun HeroCard(song: SongItem, onPlay: () -> Unit) {
         }
     }
 }
+
+/** Cincin fokus papan ketik: garis 2dp terang hanya saat elemen sedang difokus (Tab). Letakkan sebelum clickable. */
+fun Modifier.focusRing(shape: androidx.compose.ui.graphics.Shape): Modifier =
+    composed {
+        var focused by remember { mutableStateOf(false) }
+        this
+            .onFocusChanged { focused = it.isFocused }
+            .then(if (focused) Modifier.border(2.dp, Color.White.copy(alpha = 0.9f), shape) else Modifier)
+    }
