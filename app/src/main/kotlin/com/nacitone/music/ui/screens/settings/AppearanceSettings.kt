@@ -1374,6 +1374,20 @@ fun AppearanceSettings(
             items =
                 listOf(
                     Material3SettingsItem(
+                        icon = painterResource(R.drawable.contrast),
+                        title = { Text(stringResource(R.string.theme_mode)) },
+                        description = {
+                            Text(
+                                when (themeMode) {
+                                    ThemeMode.SYSTEM -> stringResource(R.string.theme_mode_system)
+                                    ThemeMode.LIGHT -> stringResource(R.string.theme_mode_light)
+                                    ThemeMode.DARK -> stringResource(R.string.theme_mode_dark)
+                                },
+                            )
+                        },
+                        onClick = { showThemeModeDialog = true },
+                    ),
+                    Material3SettingsItem(
                         icon = painterResource(R.drawable.nav_bar),
                         title = { Text(stringResource(R.string.default_open_tab)) },
                         description = {
