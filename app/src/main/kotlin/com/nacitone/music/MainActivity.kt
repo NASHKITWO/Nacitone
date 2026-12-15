@@ -7,7 +7,10 @@ package com.nacitone.music
 
 import com.nacitone.music.ui.component.GlassAlertDialog
 import androidx.compose.foundation.Image
+import com.nacitone.music.ui.component.GlassPalette
 import com.nacitone.music.ui.component.ambientGlow
+import com.nacitone.music.constants.ThemeMode
+import com.nacitone.music.constants.ThemeModeKey
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.PendingIntent
@@ -604,7 +607,12 @@ class MainActivity : FragmentActivity() {
         val userDensityScale by rememberPreference(DensityScaleKey, defaultValue = 1f)
         val showChangelog = rememberSaveable { mutableStateOf(false) }
 
-        NacitoneTheme {
+        val (themeMode, onThemeModeChange) = rememberEnumPreference(ThemeModeKey, defaultValue = ThemeMode.DARK)
+
+        NacitoneTheme(themeMode) {
+            LaunchedEffect(GlassPalette.light) {
+                setSystemBarAppearance(GlassPalette.light)
+            }
             val currentDensity = LocalDensity.current
             val windowInfo = LocalWindowInfo.current
             val containerSize = windowInfo.containerDpSize
@@ -999,6 +1007,14 @@ class MainActivity : FragmentActivity() {
                                             )
                                         },
                                         actions = {
+                                            IconButton(
+                                                onClick = { onThemeModeChange(if (GlassPalette.light) ThemeMode.DARK else ThemeMode.LIGHT) },
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.contrast),
+                                                    contentDescription = stringResource(R.string.toggle_theme),
+                                                )
+                                            }
                                             if (showHistoryButton) {
                                                 IconButton(onClick = { navController.navigate("history") }) {
                                                     Icon(
@@ -1615,10 +1631,10 @@ class MainActivity : FragmentActivity() {
     }
 
     @SuppressLint("ObsoleteSdkInt")
-    private fun setSystemBarAppearance() {
+    private fun setSystemBarAppearance(light: Boolean = false) {
         WindowCompat.getInsetsController(window, window.decorView.rootView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
         }
     }
 }

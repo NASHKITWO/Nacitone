@@ -977,4 +977,9 @@
     <string name="support_chip_free">Free</string>
     <string name="support_chip_noads">No ads</string>
     <string name="support_chip_open">Open source</string>
+    <string name="theme_mode">Theme</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_light">White</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="toggle_theme">Change theme</string>
 </resources>

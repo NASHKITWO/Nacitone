@@ -164,7 +164,7 @@ fun AppNavigationBar(
             modifier
                 .clip(barShape)
                 // Kaca yang cukup pekat: dasar gelap 92% + kilau tipis dari atas + garis tepi terang.
-                .background(Color(0xFF101114).copy(alpha = 0.92f), barShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f), barShape)
                 .background(
                     Brush.verticalGradient(listOf(GlassTint.copy(alpha = 0.10f), GlassTint.copy(alpha = 0.02f))),
                     barShape,

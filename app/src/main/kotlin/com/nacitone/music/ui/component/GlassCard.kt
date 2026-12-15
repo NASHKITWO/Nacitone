@@ -39,14 +39,19 @@ import kotlinx.coroutines.delay
 private const val GLASS_FILL_ALPHA = 0.08f
 private const val GLASS_STROKE_ALPHA = 0.18f
 
-/** Warna kaca bening: putih transparan, tanpa warna. */
-val GlassTint: Color = Color.White
+/** Penanda tema aktif; diisi oleh NacitoneTheme. Dibaca sebagai state supaya gambar kaca ikut berganti. */
+object GlassPalette {
+    var light by mutableStateOf(false)
+}
+
+/** Warna kaca bening: putih transparan di tema gelap, biru tinta tipis di tema putih. */
+val GlassTint: Color get() = if (GlassPalette.light) Color(0xFF0E1420) else Color.White
 
 /** Isi transparan bening: semua kartu memakai satu nada yang sama. */
 @Composable
 fun glassCardColors(tint: Color = GlassTint): CardColors =
     CardDefaults.cardColors(
-        containerColor = tint.copy(alpha = GLASS_FILL_ALPHA),
+        containerColor = if (GlassPalette.light) Color.White.copy(alpha = 0.62f) else tint.copy(alpha = GLASS_FILL_ALPHA),
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -54,7 +59,12 @@ fun glassCardColors(tint: Color = GlassTint): CardColors =
 @Composable
 fun glassSelectableColors(selected: Boolean): CardColors =
     CardDefaults.cardColors(
-        containerColor = GlassTint.copy(alpha = if (selected) 0.20f else GLASS_FILL_ALPHA),
+        containerColor =
+            if (GlassPalette.light) {
+                Color.White.copy(alpha = if (selected) 0.92f else 0.62f)
+            } else {
+                GlassTint.copy(alpha = if (selected) 0.20f else GLASS_FILL_ALPHA)
+            },
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -66,14 +76,26 @@ private fun liquidRim(tint: Color, strength: Float): BorderStroke = BorderStroke
 
 /** Gradasi tepi liquid glass; dipakai langsung oleh Modifier.border pada permukaan selain kartu. */
 fun liquidRimBrush(tint: Color = GlassTint, strength: Float = 0.5f): Brush =
-    Brush.linearGradient(
-        listOf(
-            tint.copy(alpha = strength),
-            tint.copy(alpha = 0.07f),
-            tint.copy(alpha = 0.05f),
-            tint.copy(alpha = strength * 0.4f),
-        ),
-    )
+    if (GlassPalette.light) {
+        // Tema putih: sisi cahaya putih terang, sisi bayangan tinta tipis.
+        Brush.linearGradient(
+            listOf(
+                Color.White.copy(alpha = (strength * 1.8f).coerceAtMost(1f)),
+                Color(0xFF0E1420).copy(alpha = 0.06f),
+                Color(0xFF0E1420).copy(alpha = 0.05f),
+                Color(0xFF0E1420).copy(alpha = 0.16f * (strength * 2f).coerceAtMost(1.2f)),
+            ),
+        )
+    } else {
+        Brush.linearGradient(
+            listOf(
+                tint.copy(alpha = strength),
+                tint.copy(alpha = 0.07f),
+                tint.copy(alpha = 0.05f),
+                tint.copy(alpha = strength * 0.4f),
+            ),
+        )
+    }
 
 /**
  * Kilau spekular liquid glass: sorot cahaya di sudut kiri atas dan lapisan terang tipis di separuh atas,
@@ -85,13 +107,14 @@ fun Modifier.liquidSheen(
 ): Modifier =
     drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
+        val boost = if (GlassPalette.light) 3.2f else 1f
         val spot =
             Brush.radialGradient(
-                listOf(GlassTint.copy(alpha = 0.16f * strength), Color.Transparent),
+                listOf(Color.White.copy(alpha = (0.16f * strength * boost).coerceAtMost(0.9f)), Color.Transparent),
                 center = Offset(size.width * 0.12f, 0f),
                 radius = size.width.coerceAtLeast(1f) * 0.75f,
             )
-        val top = Brush.verticalGradient(listOf(GlassTint.copy(alpha = 0.08f * strength), Color.Transparent), endY = size.height * 0.55f)
+        val top = Brush.verticalGradient(listOf(Color.White.copy(alpha = (0.08f * strength * boost).coerceAtMost(0.7f)), Color.Transparent), endY = size.height * 0.55f)
         onDrawWithContent {
             drawContent()
             drawOutline(outline, spot)
@@ -208,13 +231,13 @@ fun Modifier.ambientGlow(): Modifier =
         val r = size.maxDimension
         val top =
             Brush.radialGradient(
-                listOf(Color(0xFFDDE6F5).copy(alpha = 0.11f), Color.Transparent),
+                listOf(if (GlassPalette.light) Color(0xFF9DB7E8).copy(alpha = 0.30f) else Color(0xFFDDE6F5).copy(alpha = 0.11f), Color.Transparent),
                 center = Offset(size.width * 0.10f, size.height * 0.03f),
                 radius = r * 0.70f,
             )
         val bottom =
             Brush.radialGradient(
-                listOf(Color(0xFFFFFFFF).copy(alpha = 0.06f), Color.Transparent),
+                listOf(if (GlassPalette.light) Color(0xFFC8B6F2).copy(alpha = 0.22f) else Color(0xFFFFFFFF).copy(alpha = 0.06f), Color.Transparent),
                 center = Offset(size.width * 0.95f, size.height * 0.97f),
                 radius = r * 0.65f,
             )
