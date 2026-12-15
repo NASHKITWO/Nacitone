@@ -36,7 +36,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Dmg)
             packageName = "Nacitone"
-            packageVersion = "1.4.17"
+            packageVersion = "1.4.18"
             description = "Klien YouTube Music"
             vendor = "Nacitone"
             windows {

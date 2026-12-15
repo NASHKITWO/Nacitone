@@ -1,3 +1,12 @@
+# Nacitone 1.4.18
+
+## Perubahan
+- Tema putih dan tombol ganti tema di bilah atas; pengaturan Tema di Tampilan (Android)
+- Liquid glass di bilah navigasi dan mini player; label aksesibilitas pada puluhan tombol ikon (Android)
+- Video loop di pemutar penuh: cahaya berwarna sampul bergerak pelan dan mengulang mulus (Android dan desktop)
+- Desktop: palet perintah dengan Ctrl+K, simpan antrean jadi playlist, tooltip dan cincin fokus pada tombol
+- Desktop: installer Windows membuat pintasan Start Menu dan desktop, dan bisa memperbarui versi lama
+
 # Nacitone 1.4.17
 
 ## Perubahan
