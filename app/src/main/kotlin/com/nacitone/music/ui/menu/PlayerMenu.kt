@@ -896,7 +896,7 @@ fun <T> ValueAdjuster(
         ) {
             Icon(
                 painter = painterResource(R.drawable.remove),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.cd_decrease),
             )
         }
 
@@ -915,7 +915,7 @@ fun <T> ValueAdjuster(
         ) {
             Icon(
                 painter = painterResource(R.drawable.add),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.cd_increase),
             )
         }
     }
