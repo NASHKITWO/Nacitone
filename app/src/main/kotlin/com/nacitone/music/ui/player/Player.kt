@@ -32,6 +32,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -1048,13 +1049,16 @@ fun BottomSheetPlayer(
                             if (showLyrics) {
                                 FilledIconButton(
                                     onClick = { isFullScreen = !isFullScreen },
-                                    shape = shareShape,
+                                    shape = androidx.compose.foundation.shape.CircleShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = Color.White.copy(alpha = 0.18f),
+                                            contentColor = Color.White,
                                         ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(44.dp)
+                                            .border(1.dp, com.nacitone.music.ui.component.liquidRimBrush(Color.White, 0.6f), androidx.compose.foundation.shape.CircleShape),
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.fullscreen),
@@ -1074,13 +1078,16 @@ fun BottomSheetPlayer(
                                             footer = shareFooter,
                                         )
                                     },
-                                    shape = shareShape,
+                                    shape = androidx.compose.foundation.shape.CircleShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = Color.White.copy(alpha = 0.18f),
+                                            contentColor = Color.White,
                                         ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(44.dp)
+                                            .border(1.dp, com.nacitone.music.ui.component.liquidRimBrush(Color.White, 0.6f), androidx.compose.foundation.shape.CircleShape),
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.share),
@@ -1112,13 +1119,16 @@ fun BottomSheetPlayer(
                                             )
                                         }
                                     },
-                                    shape = favShape,
+                                    shape = androidx.compose.foundation.shape.CircleShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = Color.White.copy(alpha = 0.18f),
+                                            contentColor = Color.White,
                                         ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(44.dp)
+                                            .border(1.dp, com.nacitone.music.ui.component.liquidRimBrush(Color.White, 0.6f), androidx.compose.foundation.shape.CircleShape),
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.more_horiz),
@@ -1132,13 +1142,16 @@ fun BottomSheetPlayer(
                                 val isFavorite = if (isEpisode) currentSong?.song?.inLibrary != null else currentSong?.song?.liked == true
                                 FilledIconButton(
                                     onClick = playerConnection::toggleLike,
-                                    shape = favShape,
+                                    shape = androidx.compose.foundation.shape.CircleShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = Color.White.copy(alpha = 0.18f),
+                                            contentColor = Color.White,
                                         ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(44.dp)
+                                            .border(1.dp, com.nacitone.music.ui.component.liquidRimBrush(Color.White, 0.6f), androidx.compose.foundation.shape.CircleShape),
                                 ) {
                                     Icon(
                                         painter =

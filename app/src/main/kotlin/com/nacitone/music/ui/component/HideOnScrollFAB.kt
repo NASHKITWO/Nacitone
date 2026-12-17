@@ -58,12 +58,7 @@ fun BoxScope.HideOnScrollFAB(
             modifier = Modifier.padding(16.dp)
         ) {
             if (onRecognitionClick != null) {
-                SmallFloatingActionButton(
-                    onClick = onRecognitionClick,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(40.dp)
-                ) {
+                GlassIconButton(onClick = onRecognitionClick) {
                     Icon(
                         painter = painterResource(R.drawable.mic),
                         contentDescription = stringResource(R.string.recognize_music),
@@ -72,9 +67,7 @@ fun BoxScope.HideOnScrollFAB(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
             }
-            FloatingActionButton(
-                onClick = onClick,
-            ) {
+            GlassIconButton(onClick = onClick, modifier = Modifier.size(56.dp)) {
                 Icon(
                     painter = painterResource(icon),
                     contentDescription = null,

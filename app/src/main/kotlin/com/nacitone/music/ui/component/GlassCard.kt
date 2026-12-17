@@ -56,7 +56,7 @@ val GlassTint: Color get() = if (GlassPalette.light) Color(0xFF0E1420) else Colo
 @Composable
 fun glassCardColors(tint: Color = GlassTint): CardColors =
     CardDefaults.cardColors(
-        containerColor = if (GlassPalette.light) Color.White.copy(alpha = 0.62f) else tint.copy(alpha = GLASS_FILL_ALPHA),
+        containerColor = if (GlassPalette.light) Color.White.copy(alpha = 0.86f) else tint.copy(alpha = GLASS_FILL_ALPHA),
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -66,7 +66,7 @@ fun glassSelectableColors(selected: Boolean): CardColors =
     CardDefaults.cardColors(
         containerColor =
             if (GlassPalette.light) {
-                Color.White.copy(alpha = if (selected) 0.92f else 0.62f)
+                Color.White.copy(alpha = if (selected) 1f else 0.86f)
             } else {
                 GlassTint.copy(alpha = if (selected) 0.20f else GLASS_FILL_ALPHA)
             },
@@ -236,13 +236,13 @@ fun Modifier.ambientGlow(): Modifier =
         val r = size.maxDimension
         val top =
             Brush.radialGradient(
-                listOf(if (GlassPalette.light) Color(0xFF9DB7E8).copy(alpha = 0.30f) else Color(0xFFDDE6F5).copy(alpha = 0.11f), Color.Transparent),
+                listOf(if (GlassPalette.light) Color(0xFF8FA2FF).copy(alpha = 0.40f) else Color(0xFFDDE6F5).copy(alpha = 0.11f), Color.Transparent),
                 center = Offset(size.width * 0.10f, size.height * 0.03f),
                 radius = r * 0.70f,
             )
         val bottom =
             Brush.radialGradient(
-                listOf(if (GlassPalette.light) Color(0xFFC8B6F2).copy(alpha = 0.22f) else Color(0xFFFFFFFF).copy(alpha = 0.06f), Color.Transparent),
+                listOf(if (GlassPalette.light) Color(0xFFC9A8FF).copy(alpha = 0.34f) else Color(0xFFFFFFFF).copy(alpha = 0.06f), Color.Transparent),
                 center = Offset(size.width * 0.95f, size.height * 0.97f),
                 radius = r * 0.65f,
             )

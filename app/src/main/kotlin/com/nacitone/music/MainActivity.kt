@@ -8,6 +8,7 @@ package com.nacitone.music
 import com.nacitone.music.ui.component.GlassAlertDialog
 import androidx.compose.foundation.Image
 import com.nacitone.music.ui.component.GlassPalette
+import com.nacitone.music.ui.component.GlassIconButton
 import com.nacitone.music.ui.component.ambientGlow
 import com.nacitone.music.constants.ThemeMode
 import com.nacitone.music.constants.ThemeModeKey
@@ -944,7 +945,6 @@ class MainActivity : FragmentActivity() {
                 val currentTitleRes =
                     remember(navBackStackEntry) {
                         when (navBackStackEntry?.destination?.route) {
-                            Screens.Home.route -> R.string.home
                             Screens.Search.route -> R.string.search
                             Screens.Library.route -> R.string.filter_library
                             Screens.ListenTogether.route -> R.string.together
@@ -1007,7 +1007,7 @@ class MainActivity : FragmentActivity() {
                                             )
                                         },
                                         actions = {
-                                            IconButton(
+                                            GlassIconButton(
                                                 onClick = { onThemeModeChange(if (GlassPalette.light) ThemeMode.DARK else ThemeMode.LIGHT) },
                                             ) {
                                                 Icon(
@@ -1016,28 +1016,28 @@ class MainActivity : FragmentActivity() {
                                                 )
                                             }
                                             if (showHistoryButton) {
-                                                IconButton(onClick = { navController.navigate("history") }) {
+                                                GlassIconButton(onClick = { navController.navigate("history") }) {
                                                     Icon(
                                                         painter = painterResource(R.drawable.history),
                                                         contentDescription = stringResource(R.string.history),
                                                     )
                                                 }
                                             }
-                                            IconButton(onClick = { navController.navigate("stats") }) {
+                                            GlassIconButton(onClick = { navController.navigate("stats") }) {
                                                 Icon(
                                                     painter = painterResource(R.drawable.stats),
                                                     contentDescription = stringResource(R.string.stats),
                                                 )
                                             }
                                             if (listenTogetherInTopBar) {
-                                                IconButton(onClick = { navController.navigate("listen_together_from_topbar") }) {
+                                                GlassIconButton(onClick = { navController.navigate("listen_together_from_topbar") }) {
                                                     Icon(
                                                         painter = painterResource(R.drawable.group_outlined),
                                                         contentDescription = stringResource(R.string.together),
                                                     )
                                                 }
                                             }
-                                            IconButton(onClick = { showAccountDialog = true }) {
+                                            GlassIconButton(onClick = { showAccountDialog = true }) {
                                                 BadgedBox(badge = {
                                                     if (latestVersionName != BuildConfig.BASE_VERSION_NAME) {
                                                         Badge()

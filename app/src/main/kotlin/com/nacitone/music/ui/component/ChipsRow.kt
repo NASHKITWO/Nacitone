@@ -73,22 +73,7 @@ fun <E> ChipsRow(
         Spacer(Modifier.width(12.dp))
 
         chips.forEach { (value, label) ->
-            FilterChip(
-                label = { Text(label) },
-                selected = currentValue == value,
-                colors = FilterChipDefaults.filterChipColors(
-                    containerColor = GlassTint.copy(alpha = 0.08f),
-                    selectedContainerColor = GlassTint.copy(alpha = 0.24f),
-                ),
-                onClick = { onValueUpdate(value) },
-                shape = RoundedCornerShape(50),
-                border = FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = currentValue == value,
-                    borderColor = GlassTint.copy(alpha = 0.22f),
-                    selectedBorderColor = GlassTint.copy(alpha = 0.5f),
-                ),
-            )
+            GlassChip(label = label, selected = currentValue == value, onClick = { onValueUpdate(value) })
 
             Spacer(Modifier.width(8.dp))
         }
