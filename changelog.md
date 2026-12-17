@@ -1,3 +1,10 @@
+# Nacitone 1.4.20
+
+## Perubahan
+- Desktop: logo Nacitone di jendela, bilah tugas, sidebar, installer, dan pintasan
+- Desktop: chip kategori yang dipilih berisi penuh, seperti di Android
+- Desktop: Pengaturan dikelompokkan seperti Android, lengkap dengan kartu pendiri, kontak, dukungan, dan lisensi
+
 # Nacitone 1.4.19
 
 ## Perubahan

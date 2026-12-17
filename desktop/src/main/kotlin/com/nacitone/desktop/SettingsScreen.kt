@@ -33,7 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import java.io.File
 
-private const val VERSION = "1.4.19"
+private const val VERSION = "1.4.20"
 
 @Composable
 private fun Section(title: String, hint: String? = null, content: @Composable () -> Unit) {
