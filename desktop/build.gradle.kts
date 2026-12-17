@@ -36,13 +36,16 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Dmg)
             packageName = "Nacitone"
+            // jlink minimal runtime omits java.net.http (HttpClient) and TLS providers; ship every JDK module.
+            includeAllModules = true
             packageVersion = "1.4.18"
             description = "Klien YouTube Music"
             vendor = "Nacitone"
             windows {
                 menu = true
                 shortcut = true
-                dirChooser = true
+                dirChooser = false
+                perUserInstall = true
                 menuGroup = "Nacitone"
                 upgradeUuid = "6f1c3a52-8d47-4b9e-a3c1-2e5b7d90f4a8"
             }

@@ -92,3 +92,33 @@ jobs:
             --title "$VER" \
             --notes-file changelog.md \
             --verify-tag
+
+  desktop:
+    name: Pasang installer Windows ke rilis
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ github.event.inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.version && format('v{0}', github.event.inputs.version) || github.ref_name }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build installer MSI
+        shell: bash
+        run: ./gradlew -Pdesktop :desktop:packageMsi --stacktrace
+      - name: Unggah ke rilis
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="${VERSION#v}"
+          MSI=$(find desktop/build/compose/binaries/main/msi -name "*.msi" | head -n 1)
+          test -n "$MSI" || { echo "MSI tidak ditemukan" >&2; exit 1; }
+          cp "$MSI" "Nacitone-Desktop-${VER}.msi"
+          gh release upload "v${VER}" "Nacitone-Desktop-${VER}.msi" --clobber
