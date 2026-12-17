@@ -38,7 +38,7 @@ compose.desktop {
             packageName = "Nacitone"
             // jlink minimal runtime omits java.net.http (HttpClient) and TLS providers; ship every JDK module.
             includeAllModules = true
-            packageVersion = "1.4.18"
+            packageVersion = "1.4.19"
             description = "Klien YouTube Music"
             vendor = "Nacitone"
             windows {

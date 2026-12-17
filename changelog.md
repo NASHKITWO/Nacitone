@@ -1,3 +1,13 @@
+# Nacitone 1.4.19
+
+## Perubahan
+- Tombol bilah atas, mikrofon, acak, bagikan, suka, dan kontrol putar kini berupa kaca bulat bertepi gradien; tombol putar hanya ikon dengan cahaya lembut (Android)
+- Chip kategori baru: yang dipilih berisi penuh tanpa centang, yang lain kaca bening (Android)
+- Tulisan "Beranda" di bilah atas Beranda dihapus (Android)
+- Tema putih lebih kaya: latar putih keunguan, kartu putih, aksen indigo (Android)
+- Desktop: perbaikan error `java/net/http/HttpClient` saat aplikasi terpasang dibuka
+- Desktop: installer tanpa pertanyaan lokasi dan tanpa hak admin, pintasan otomatis di Desktop dan menu Start; file MSI kini terlampir di rilis
+
 # Nacitone 1.4.18
 
 ## Perubahan
