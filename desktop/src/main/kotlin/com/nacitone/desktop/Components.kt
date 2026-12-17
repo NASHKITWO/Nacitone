@@ -275,7 +275,7 @@ fun GlassChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(shape)
-            .glass(shape, selected)
+            .then(if (selected) Modifier.background(Color(0xFFF2F3FA)) else Modifier.glass(shape, false))
             .hoverGlow(shape)
             .pointerHoverIcon(PointerIcon.Hand)
             .semantics {
@@ -283,8 +283,15 @@ fun GlassChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
                 this.selected = selected
             }.focusRing(shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+            .padding(horizontal = 18.dp, vertical = 9.dp),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) Color(0xFF0E1220) else Color.Unspecified,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
 }
 
 /** Item menu samping. */

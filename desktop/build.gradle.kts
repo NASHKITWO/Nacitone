@@ -42,6 +42,7 @@ compose.desktop {
             description = "Klien YouTube Music"
             vendor = "Nacitone"
             windows {
+                iconFile.set(project.file("icons/nacitone.ico"))
                 menu = true
                 shortcut = true
                 dirChooser = false

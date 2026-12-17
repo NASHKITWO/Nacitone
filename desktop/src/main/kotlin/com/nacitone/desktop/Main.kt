@@ -4,6 +4,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.useResource
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,6 +81,7 @@ fun main() =
         Window(
             onCloseRequest = ::exitApplication,
             title = "Nacitone",
+            icon = remember { androidx.compose.ui.graphics.painter.BitmapPainter(logoBitmap()) },
             state = rememberWindowState(size = DpSize(1240.dp, 820.dp)),
             onPreviewKeyEvent = { handleShortcut(it, controller) { palette = true } },
         ) {
@@ -312,8 +317,17 @@ private fun Sidebar(dest: Dest, loggedIn: Boolean, onGithub: () -> Unit, onDest:
         Modifier.width(236.dp).fillMaxHeight().padding(horizontal = 16.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text("Nacitone", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp))
-        Text("Musik tanpa iklan", style = MaterialTheme.typography.bodySmall, color = MutedText, modifier = Modifier.padding(start = 16.dp, bottom = 18.dp))
+        Row(Modifier.padding(start = 12.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Image(
+                remember { androidx.compose.ui.graphics.painter.BitmapPainter(logoBitmap()) },
+                contentDescription = null,
+                modifier = Modifier.size(44.dp).shadow(14.dp, RoundedCornerShape(12.dp), ambientColor = Color(0xFF7A4FE0), spotColor = Color(0xFF7A4FE0)),
+            )
+            Column {
+                Text("Nacitone", style = MaterialTheme.typography.headlineSmall)
+                Text("Musik tanpa iklan", style = MaterialTheme.typography.bodySmall, color = MutedText)
+            }
+        }
         NavItem(Glyph.Home, "Beranda", dest == Dest.Home) { onDest(Dest.Home) }
         NavItem(Glyph.Search, "Cari", dest == Dest.Search) { onDest(Dest.Search) }
         NavItem(Glyph.Explore, "Jelajah", dest == Dest.Explore) { onDest(Dest.Explore) }
@@ -329,3 +343,7 @@ private fun Sidebar(dest: Dest, loggedIn: Boolean, onGithub: () -> Unit, onDest:
         NavItem(Glyph.Github, "Sumber terbuka", false, onGithub)
     }
 }
+
+/** Logo Nacitone dari resource (128 px) untuk ikon jendela dan sidebar. */
+fun logoBitmap(): androidx.compose.ui.graphics.ImageBitmap =
+    useResource("logo.png") { androidx.compose.ui.res.loadImageBitmap(it) }
