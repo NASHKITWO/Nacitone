@@ -1,6 +1,13 @@
 package com.nacitone.desktop
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -47,6 +54,7 @@ fun ColumnScope.SettingsScreen(controller: PlayerController, account: AccountSes
     val s = controller.settings
     Text("Pengaturan", style = MaterialTheme.typography.headlineSmall)
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        GroupTitle("Akun")
         Section("Akun YouTube Music", if (account.loggedIn) null else "Masuk supaya Beranda dan Pustaka memakai rekomendasi dan koleksi akunmu.") {
             if (account.loggedIn) {
                 Text(account.info?.name ?: "Sudah masuk", style = MaterialTheme.typography.bodyLarge)
@@ -82,6 +90,7 @@ fun ColumnScope.SettingsScreen(controller: PlayerController, account: AccountSes
                 account.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
             }
         }
+        GroupTitle("Pemutar dan audio")
         Section("Kualitas audio", s.quality.hint) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 QualityPref.entries.forEach { GlassChip(it.label, selected = s.quality == it) { s.updateQuality(it) } }
@@ -122,13 +131,69 @@ fun ColumnScope.SettingsScreen(controller: PlayerController, account: AccountSes
                 Text("Sisa ${formatTime(left * 1000)}", color = MutedText)
             }
         }
-        Section("Tentang") {
-            Text("Nacitone Desktop $VERSION", style = MaterialTheme.typography.bodyLarge)
-            Text("Data tersimpan di ${File(System.getProperty("user.home"), ".nacitone").path}", style = MaterialTheme.typography.bodySmall, color = MutedText)
+        GroupTitle("Privasi dan keamanan")
+        Section("Kebijakan privasi", "Cookie akun hanya disimpan di komputer ini dan dipakai untuk berbicara dengan YouTube Music.") {
+            PillButton("Baca kebijakan privasi", onClick = { openUrl(PRIVACY_URL) }, primary = false)
+        }
+        GroupTitle("Penyimpanan dan data")
+        Section("Folder data", "Riwayat, playlist, dan pengaturan tersimpan di sini.") {
+            Text(File(System.getProperty("user.home"), ".nacitone").path, style = MaterialTheme.typography.bodyMedium, color = MutedText)
+        }
+        GroupTitle("Sistem dan tentang")
+        Section("Versi", "Nacitone Desktop $VERSION") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("Sumber terbuka", onClick = { openUrl("https://github.com/NASHKITWO/Nacitone") }, primary = false)
-                PillButton("Laporkan masalah", onClick = { openUrl("https://github.com/NASHKITWO/Nacitone/issues") }, primary = false)
+                PillButton("Cek pembaruan", onClick = { openUrl("https://github.com/NASHKITWO/Nacitone/releases/latest") }, primary = false)
+                PillButton("Daftar perubahan", onClick = { openUrl("https://github.com/NASHKITWO/Nacitone/blob/main/changelog.md") }, primary = false)
             }
+        }
+        AboutCard()
+        Section("Kontak") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                PillButton("Instagram @ikhsan2.1", onClick = { openUrl("https://instagram.com/ikhsan2.1") }, primary = false)
+                PillButton("Email ican3192@gmail.com", onClick = { openUrl("mailto:ican3192@gmail.com") }, primary = false)
+                PillButton("GitHub NASHKITWO", onClick = { openUrl("https://github.com/NASHKITWO") }, primary = false)
+            }
+        }
+        Section("Komunitas dan info") {
+            Text("Perangkat lunak bebas dan terbuka. Boleh dipakai, dipelajari, dibagikan, dan diperbaiki.", style = MaterialTheme.typography.bodyMedium, color = MutedText)
+            PillButton("Lisensi GNU GPL v3.0", onClick = { openUrl("https://www.gnu.org/licenses/gpl-3.0.html") }, primary = false)
+        }
+        Text("Proyek ini mendukung Palestina.", style = MaterialTheme.typography.labelLarge, color = MutedText, modifier = Modifier.padding(vertical = 18.dp))
+    }
+}
+
+private const val PRIVACY_URL = "https://github.com/NASHKITWO/Nacitone/blob/main/PRIVACY.md"
+private const val SUPPORT_URL = "https://sociabuzz.com/nacitwo/tribe"
+
+@Composable
+private fun GroupTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MutedText, modifier = Modifier.padding(start = 6.dp, top = 12.dp))
+}
+
+/** Kartu pendiri dan pengembang, sama isinya dengan layar Tentang di Android. */
+@Composable
+private fun AboutCard() {
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).glass(shape).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Image(
+                remember { BitmapPainter(logoBitmap()) },
+                contentDescription = null,
+                modifier = Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Muhammad Ikhsan", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                Text("Founder dan Developer", style = MaterialTheme.typography.titleMedium, color = Color(0xFFB9C2FF), fontWeight = FontWeight.SemiBold)
+                Text("Teknik Informatika, Universitas Pamulang", style = MaterialTheme.typography.bodyMedium, color = MutedText)
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PillButton("Dukung Muhammad Ikhsan", onClick = { openUrl(SUPPORT_URL) })
+            PillButton("Website", onClick = { openUrl("https://nacitone.xo.je") }, primary = false)
+            PillButton("Laporkan masalah", onClick = { openUrl("https://github.com/NASHKITWO/Nacitone/issues") }, primary = false)
         }
     }
 }
