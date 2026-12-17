@@ -94,6 +94,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -1505,11 +1506,14 @@ fun BottomSheetPlayer(
                                 interactionSource = backInteractionSource,
                                 colors =
                                     IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = sideButtonContainerColor,
-                                        contentColor = sideButtonContentColor,
+                                        containerColor = Color.White.copy(alpha = 0.16f),
+                                        contentColor = Color.White,
+                                        disabledContainerColor = Color.White.copy(alpha = 0.06f),
+                                        disabledContentColor = Color.White.copy(alpha = 0.35f),
                                     ),
                                 modifier =
                                     Modifier
+                                        .border(1.dp, com.nacitone.music.ui.component.liquidRimBrush(Color.White, 0.6f), RoundedCornerShape(50))
                                         .height(68.dp)
                                         .weight(backButtonWeight),
                             ) {
@@ -1550,6 +1554,7 @@ fun BottomSheetPlayer(
                                     ),
                                 modifier =
                                     Modifier
+                                        .shadow(24.dp, RoundedCornerShape(50), ambientColor = Color.White.copy(alpha = 0.55f), spotColor = Color.White.copy(alpha = 0.55f))
                                         .height(68.dp)
                                         .weight(playPauseWeight)
                                         .focusRequester(focusRequester),
@@ -1575,18 +1580,6 @@ fun BottomSheetPlayer(
                                             },
                                         modifier = Modifier.size(32.dp),
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text =
-                                            if (isListenTogetherGuest) {
-                                                if (isMuted) stringResource(R.string.unmute) else stringResource(R.string.mute)
-                                            } else {
-                                                if (effectiveIsPlaying) stringResource(R.string.player_pause) else stringResource(R.string.play)
-                                            },
-                                        style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                    )
                                 }
                             }
 
@@ -1599,11 +1592,14 @@ fun BottomSheetPlayer(
                                 interactionSource = nextInteractionSource,
                                 colors =
                                     IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = sideButtonContainerColor,
-                                        contentColor = sideButtonContentColor,
+                                        containerColor = Color.White.copy(alpha = 0.16f),
+                                        contentColor = Color.White,
+                                        disabledContainerColor = Color.White.copy(alpha = 0.06f),
+                                        disabledContentColor = Color.White.copy(alpha = 0.35f),
                                     ),
                                 modifier =
                                     Modifier
+                                        .border(1.dp, com.nacitone.music.ui.component.liquidRimBrush(Color.White, 0.6f), RoundedCornerShape(50))
                                         .height(68.dp)
                                         .weight(nextButtonWeight),
                             ) {
