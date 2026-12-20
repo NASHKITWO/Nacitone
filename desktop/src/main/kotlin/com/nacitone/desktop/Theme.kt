@@ -19,22 +19,22 @@ val NacitoneColors =
         primary = Color(0xFFE8EEF7),
         onPrimary = Color(0xFF0A0A0B),
         secondary = Color(0xFFC9CDD3),
-        tertiary = Color(0xFFA9C7D8),
+        tertiary = Color(0xFF9DB8FF),
         background = Color(0xFF000000),
         onBackground = Color(0xFFF2F2F2),
         surface = Color(0xFF000000),
         onSurface = Color(0xFFF2F2F2),
-        surfaceVariant = Color(0xFF1E1F22),
-        onSurfaceVariant = Color(0xFFB4B7BC),
-        outline = Color(0xFF8B8E93),
-        outlineVariant = Color(0x2EFFFFFF),
+        surfaceVariant = Color(0xFF1B1D24),
+        onSurfaceVariant = Color(0xFFB9BDC9),
+        outline = Color(0xFF8E93A3),
+        outlineVariant = Color(0x33FFFFFF),
     )
 
 val GlassFill = Color.White.copy(alpha = 0.08f)
 val GlassFillStrong = Color.White.copy(alpha = 0.18f)
 val GlassStroke = Color.White.copy(alpha = 0.18f)
 val GlassStrokeStrong = Color.White.copy(alpha = 0.45f)
-val MutedText = Color(0xFFB4B7BC)
+val MutedText = Color(0xFFB9BDC9)
 
 /**
  * Liquid glass: isi bergradien (terang di atas, redup di bawah), kilau spekular di sudut kiri atas,
