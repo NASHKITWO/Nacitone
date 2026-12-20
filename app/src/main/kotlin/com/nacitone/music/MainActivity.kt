@@ -952,7 +952,6 @@ class MainActivity : FragmentActivity() {
                         }
                     }
 
-                var showAccountDialog by remember { mutableStateOf(false) }
 
                 val pauseListenHistory by rememberPreference(PauseListenHistoryKey, defaultValue = false)
                 val eventCount by database.eventCount().collectAsStateWithLifecycle(initialValue = 0)
@@ -1035,30 +1034,6 @@ class MainActivity : FragmentActivity() {
                                                         painter = painterResource(R.drawable.group_outlined),
                                                         contentDescription = stringResource(R.string.together),
                                                     )
-                                                }
-                                            }
-                                            GlassIconButton(onClick = { showAccountDialog = true }) {
-                                                BadgedBox(badge = {
-                                                    if (latestVersionName != BuildConfig.BASE_VERSION_NAME) {
-                                                        Badge()
-                                                    }
-                                                }) {
-                                                    if (accountImageUrl != null) {
-                                                        AsyncImage(
-                                                            model = accountImageUrl,
-                                                            contentDescription = stringResource(R.string.account),
-                                                            modifier =
-                                                                Modifier
-                                                                    .size(24.dp)
-                                                                    .clip(CircleShape),
-                                                        )
-                                                    } else {
-                                                        Icon(
-                                                            painter = painterResource(R.drawable.account),
-                                                            contentDescription = stringResource(R.string.account),
-                                                            modifier = Modifier.size(24.dp),
-                                                        )
-                                                    }
                                                 }
                                             }
                                         },
@@ -1164,7 +1139,7 @@ class MainActivity : FragmentActivity() {
                                         onItemClick = onNavItemClick,
                                         slimNav = slimNav,
                                         onSearchLongClick = onSearchLongClick,
-                                        onHomeLongHold = { showAccountDialog = true },
+                                        onHomeLongHold = {},
                                         modifier =
                                             Modifier
                                                 .align(Alignment.BottomCenter)
@@ -1279,7 +1254,7 @@ class MainActivity : FragmentActivity() {
                                     currentRoute = currentRoute,
                                     onItemClick = onRailItemClick,
                                     onSearchLongClick = onRailSearchLongClick,
-                                    onHomeLongHold = { showAccountDialog = true },
+                                    onHomeLongHold = {},
                                 )
                             }
                             Box(Modifier.weight(1f)) {
@@ -1355,16 +1330,6 @@ class MainActivity : FragmentActivity() {
                         state = LocalBottomSheetPageState.current,
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
-
-                    if (showAccountDialog) {
-                        AccountSettingsDialog(
-                            onDismiss = {
-                                showAccountDialog = false
-                                homeViewModel.refresh()
-                            },
-                            latestVersionName = latestVersionName,
-                        )
-                    }
 
                     sharedSong?.let { song ->
                         playerConnection?.let {

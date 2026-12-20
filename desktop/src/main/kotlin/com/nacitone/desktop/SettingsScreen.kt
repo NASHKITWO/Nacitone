@@ -54,42 +54,6 @@ fun ColumnScope.SettingsScreen(controller: PlayerController, account: AccountSes
     val s = controller.settings
     Text("Pengaturan", style = MaterialTheme.typography.headlineSmall)
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        GroupTitle("Akun")
-        Section("Akun YouTube Music", if (account.loggedIn) null else "Masuk supaya Beranda dan Pustaka memakai rekomendasi dan koleksi akunmu.") {
-            if (account.loggedIn) {
-                Text(account.info?.name ?: "Sudah masuk", style = MaterialTheme.typography.bodyLarge)
-                account.info?.email?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MutedText) }
-                PillButton("Keluar", onClick = account::logout, primary = false)
-            } else {
-                var cookie by remember { mutableStateOf("") }
-                Text(
-                    "Cara: buka music.youtube.com di browser dan masuk, tekan F12, tab Network, muat ulang halaman, klik permintaan apa saja ke music.youtube.com, " +
-                        "lalu salin nilai header Cookie ke kolom ini. Cookie hanya disimpan di komputer ini.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MutedText,
-                )
-                OutlinedTextField(
-                    value = cookie,
-                    onValueChange = { cookie = it },
-                    minLines = 2,
-                    maxLines = 3,
-                    visualTransformation = PasswordVisualTransformation(),
-                    placeholder = { Text("Tempel cookie di sini", color = MutedText) },
-                    shape = RoundedCornerShape(20.dp),
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = GlassFill,
-                            unfocusedContainerColor = GlassFill,
-                            focusedBorderColor = GlassStrokeStrong,
-                            unfocusedBorderColor = GlassStroke,
-                            cursorColor = MaterialTheme.colorScheme.primary,
-                        ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                PillButton(if (account.busy) "Memeriksa…" else "Masuk", onClick = { account.login(cookie) }, enabled = !account.busy && cookie.isNotBlank())
-                account.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-            }
-        }
         GroupTitle("Pemutar dan audio")
         Section("Kualitas audio", s.quality.hint) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
