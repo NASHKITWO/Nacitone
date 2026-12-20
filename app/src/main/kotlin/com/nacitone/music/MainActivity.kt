@@ -181,7 +181,6 @@ import com.nacitone.music.playback.MusicService
 import com.nacitone.music.playback.MusicService.MusicBinder
 import com.nacitone.music.playback.PlayerConnection
 import com.nacitone.music.playback.queues.YouTubeQueue
-import com.nacitone.music.ui.component.AccountSettingsDialog
 import com.nacitone.music.ui.component.AppNavigationBar
 import com.nacitone.music.ui.component.AppNavigationRail
 import com.nacitone.music.ui.component.BottomSheetMenu

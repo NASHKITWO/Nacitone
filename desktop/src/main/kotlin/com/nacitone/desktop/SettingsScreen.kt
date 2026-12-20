@@ -50,7 +50,7 @@ private fun Section(title: String, hint: String? = null, content: @Composable ()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ColumnScope.SettingsScreen(controller: PlayerController, account: AccountSession) {
+fun ColumnScope.SettingsScreen(controller: PlayerController) {
     val s = controller.settings
     Text("Pengaturan", style = MaterialTheme.typography.headlineSmall)
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {

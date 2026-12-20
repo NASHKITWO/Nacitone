@@ -65,7 +65,7 @@ import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.net.URI
 
-enum class Dest { Home, Search, Explore, History, Queue, Liked, Playlists, YtLibrary, Settings }
+enum class Dest { Home, Search, Explore, History, Queue, Liked, Playlists, Settings }
 
 fun openUrl(url: String) {
     runCatching { Desktop.getDesktop().browse(URI(url)) }
@@ -75,7 +75,6 @@ fun main() =
     application {
         val player = remember { AudioPlayer() }
         val scope = rememberCoroutineScope()
-        val account = remember { AccountSession(scope) }
         val controller = remember { PlayerController(scope, player) }
         var palette by remember { mutableStateOf(false) }
         Window(
@@ -87,7 +86,7 @@ fun main() =
         ) {
             MaterialTheme(colorScheme = NacitoneColors, typography = NacitoneTypography) {
                 LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(1000, 640) }
-                App(controller, account, palette, onPalette = { palette = it })
+                App(controller, palette, onPalette = { palette = it })
             }
         }
     }
@@ -108,7 +107,7 @@ private fun handleShortcut(e: KeyEvent, c: PlayerController, openPalette: () -> 
 }
 
 @Composable
-private fun App(controller: PlayerController, account: AccountSession, paletteOpen: Boolean, onPalette: (Boolean) -> Unit) {
+private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (Boolean) -> Unit) {
     val scope = rememberCoroutineScope()
     DisposableEffect(Unit) { onDispose { controller.shutdown() } }
     LaunchedEffect(Unit) {
@@ -135,7 +134,7 @@ private fun App(controller: PlayerController, account: AccountSession, paletteOp
     var homeError by remember { mutableStateOf<String?>(null) }
     var homeChip by remember { mutableStateOf<String?>(null) }
     var homeReload by remember { mutableStateOf(0) }
-    LaunchedEffect(homeChip, homeReload, account.version) {
+    LaunchedEffect(homeChip, homeReload) {
         home = null
         homeError = null
         withContext(Dispatchers.IO) { YouTube.home(params = homeChip) }
@@ -147,7 +146,7 @@ private fun App(controller: PlayerController, account: AccountSession, paletteOp
     var explore by remember { mutableStateOf<ExplorePage?>(null) }
     var exploreError by remember { mutableStateOf<String?>(null) }
     var exploreReload by remember { mutableStateOf(0) }
-    LaunchedEffect(exploreReload, account.version) {
+    LaunchedEffect(exploreReload) {
         explore = null
         exploreError = null
         withContext(Dispatchers.IO) { YouTube.explore() }
@@ -211,7 +210,7 @@ private fun App(controller: PlayerController, account: AccountSession, paletteOp
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF9B5CFF).copy(alpha = 0.14f), Color.Transparent), center = Offset(300f, 900f), radius = 650f)))
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                Sidebar(dest, account.loggedIn, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
+                Sidebar(dest, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
                     dest = it
                     stack = emptyList()
                 }
@@ -268,8 +267,7 @@ private fun App(controller: PlayerController, account: AccountSession, paletteOp
                             Dest.Queue -> LibraryScreen(controller, LibraryTab.Queue, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                             Dest.Liked -> LibraryScreen(controller, LibraryTab.Liked, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                             Dest.Playlists -> PlaylistsScreen(controller)
-                            Dest.YtLibrary -> YtLibraryScreen(account, onItem = ::open)
-                            Dest.Settings -> SettingsScreen(controller, account)
+                            Dest.Settings -> SettingsScreen(controller)
                         }
                     }
                 }
@@ -312,7 +310,7 @@ private fun App(controller: PlayerController, account: AccountSession, paletteOp
 }
 
 @Composable
-private fun Sidebar(dest: Dest, loggedIn: Boolean, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
+private fun Sidebar(dest: Dest, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
     Column(
         Modifier.width(236.dp).fillMaxHeight().padding(horizontal = 16.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -334,7 +332,6 @@ private fun Sidebar(dest: Dest, loggedIn: Boolean, onGithub: () -> Unit, onDest:
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).height(1.dp).background(GlassStroke))
         Text("Pustaka", style = MaterialTheme.typography.labelLarge, color = MutedText, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
         NavItem(Glyph.History, "Riwayat", dest == Dest.History) { onDest(Dest.History) }
-        if (loggedIn) NavItem(Glyph.Explore, "YouTube Music", dest == Dest.YtLibrary) { onDest(Dest.YtLibrary) }
         NavItem(Glyph.Heart, "Disukai", dest == Dest.Liked) { onDest(Dest.Liked) }
         NavItem(Glyph.Plus, "Playlist", dest == Dest.Playlists) { onDest(Dest.Playlists) }
         NavItem(Glyph.Queue, "Antrean", dest == Dest.Queue) { onDest(Dest.Queue) }

@@ -5,35 +5,23 @@
   <img src="assets/logo/nacitone-horizontal.svg" alt="Nacitone" height="96">
 </picture>
 
-**Pemutar musik bergaya Nusantara: cepat, hemat kuota, dan terbuka. Android, dan pratinjau desktop Windows.**
+### Musik YouTube dengan tampilan kaca. Tanpa akun, tanpa iklan, terbuka untuk semua.
 
-[![Release](https://img.shields.io/github/v/release/NASHKITWO/Nacitone?style=flat-square&logo=github)](https://github.com/NASHKITWO/Nacitone/releases/latest)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Dukung](https://img.shields.io/badge/Dukung-Sociabuzz-orange?style=flat-square&logo=ko-fi&logoColor=white)](https://sociabuzz.com/nacitwo/tribe)
+Pemutar musik untuk **Android** dan **Windows**: cepat, hemat kuota, dan enak dilihat.
 
-[![Unduh](https://img.shields.io/badge/Unduh_APK-6750A4?style=for-the-badge&logo=android&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
-[![Situs web](https://img.shields.io/badge/Situs_web-181717?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nacitone.xo.je)
-[![Privasi](https://img.shields.io/badge/Kebijakan_privasi-2E7D32?style=for-the-badge&logo=privateinternetaccess&logoColor=white)](PRIVACY.md)
-[![Masalah](https://img.shields.io/badge/Laporkan_masalah-C62828?style=for-the-badge&logo=github&logoColor=white)](https://github.com/NASHKITWO/Nacitone/issues)
+[![Rilis](https://img.shields.io/github/v/release/NASHKITWO/Nacitone?style=flat-square&logo=github&label=rilis)](https://github.com/NASHKITWO/Nacitone/releases/latest)
+[![Unduhan](https://img.shields.io/github/downloads/NASHKITWO/Nacitone/total?style=flat-square&label=unduhan&color=6750A4)](https://github.com/NASHKITWO/Nacitone/releases)
+[![Lisensi](https://img.shields.io/badge/lisensi-GPL--3.0-blue?style=flat-square)](LICENSE)
+[![Dukung](https://img.shields.io/badge/dukung-Sociabuzz-orange?style=flat-square)](https://sociabuzz.com/nacitwo/tribe)
+
+[![Unduh untuk Android](https://img.shields.io/badge/Android-unduh_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
+[![Unduh untuk Windows](https://img.shields.io/badge/Windows-unduh_MSI-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
+
+[Situs web](https://nacitone.xo.je) · [Privasi](PRIVACY.md) · [Keamanan](SECURITY.md) · [Laporkan masalah](https://github.com/NASHKITWO/Nacitone/issues)
 
 </div>
 
 ---
-
-## Fitur
-
-- **Tanpa akun.** Tidak perlu login. Pustaka, playlist, dan riwayat tersimpan di perangkat Anda.
-- **Hemat kuota.** Kualitas otomatis lebih rendah di jaringan seluler, plus penunjuk pemakaian data per sesi.
-- **Lirik tersinkron**, termasuk di notifikasi dan layar kunci, serta lirik mengambang yang bisa digeser dan diubah ukurannya sesuka Anda.
-- **Video lirik** hanya teks, bersih tanpa grafik hias, dalam tiga gaya (Kaca, Sampul, Warna). Tersedia juga versi cepat satu ketukan.
-- **Kartu cuplikan lagu** untuk dibagikan sebagai gambar 1080x1920 atau video 15 detik, cocok untuk Story Instagram.
-- **Riwayat per hari** dengan pemilih tanggal.
-- **Rekap Mingguan** bergaya "Wrapped" yang bisa dibagikan sebagai gambar.
-- **Tema Nusantara** dan warna dinamis dari sampul lagu.
-- **Berbagi playlist lewat QR**, widget layar utama, pengatur waktu tidur, dan alarm musik.
-- **Listen Together** untuk mendengarkan bersama teman.
-- **Pembaruan otomatis** dari GitHub Releases.
-- **Laporkan masalah** langsung dari Tentang: info perangkat dan crash terakhir dilampirkan (tidak ada yang terkirim otomatis).
 
 ## Tampilan
 
@@ -49,55 +37,91 @@
 
 </div>
 
-## Pasang
+## Kenapa Nacitone
 
-1. Buka halaman [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
+- **Tanpa akun.** Tidak ada login. Pustaka, playlist, dan riwayat tersimpan di perangkatmu, dan tidak ada server Nacitone yang mengumpulkan data.
+- **Liquid glass.** Kaca bening bertepi gradien di bilah navigasi, mini player, tombol, dan chip. Tersedia tema hitam dan tema putih.
+- **Pemutar yang hidup.** Di pemutar penuh, cahaya berwarna sampul bergerak pelan dan mengulang mulus, jadi setiap lagu punya suasananya sendiri.
+- **Hemat kuota.** Kualitas otomatis turun di jaringan seluler, ada penunjuk pemakaian data per sesi, dan unduhan untuk didengar tanpa internet.
+- **Terbuka.** Seluruh kode ada di sini, berlisensi GPL-3.0.
+
+## Fitur
+
+### Memutar
+- Antrean yang bisa diubah, radio dari lagu apa pun, dan pemutaran lanjut otomatis.
+- Crossfade, normalisasi volume, lewati hening, dan kecepatan putar.
+- Equalizer, timer tidur, dan alarm musik.
+- Pemutaran di Android Auto serta widget layar utama.
+
+### Lirik
+- Lirik tersinkron yang menyorot baris aktif, termasuk di notifikasi dan layar kunci.
+- Lirik mengambang yang bisa digeser dan diubah ukurannya.
+- **Video lirik** dalam tiga gaya (Kaca, Sampul, Warna) dan **kartu cuplikan** untuk dibagikan sebagai gambar 1080x1920 atau video 15 detik, pas untuk Story Instagram.
+
+### Menemukan dan mengingat
+- Pencarian lagu, video, album, dan artis dalam satu layar.
+- Riwayat per hari dengan pemilih tanggal.
+- **Rekap mingguan** bergaya Wrapped yang bisa dibagikan sebagai gambar.
+- Berbagi playlist lewat QR.
+
+### Bersama
+- **Dengar bersama** teman dengan dashboard sendiri.
+- Pencatatan lagu ke Last.fm dan ListenBrainz (opsional).
+
+### Menjaga tetap segar
+- Pembaruan otomatis dari GitHub Releases.
+- Laporkan masalah langsung dari layar Tentang. Info perangkat dan crash terakhir dilampirkan, dan tidak ada yang terkirim otomatis.
+
+## Versi desktop (Windows)
+
+Aplikasi native Compose Multiplatform dengan tema kaca yang sama.
+
+- Beranda, Cari, Jelajah, halaman album dan playlist, serta pemutar penuh dengan lirik tersinkron dan latar bergerak.
+- **Pustaka lokal:** lagu disukai dan playlist buatan sendiri, antrean yang bisa diatur, dan tombol **Simpan jadi playlist**.
+- **Palet perintah:** tekan `Ctrl+K` untuk pindah halaman, mengontrol pemutaran, memutar playlist, atau mencari lagu.
+- Kualitas audio, equalizer, timer tidur, dan ingat volume terakhir.
+
+**Memasang:**
+
+1. Pasang [VLC 64-bit](https://www.videolan.org/vlc/). Suara diputar lewat VLC.
+2. Unduh `Nacitone-Desktop-<versi>.msi` dari [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest) dan jalankan.
+3. Pintasan muncul di Desktop dan menu Start. Pemasangan per pengguna, tanpa hak admin.
+
+Sebagian lagu bisa gagal diputar karena YouTube meminta PoToken, yang belum didukung di desktop.
+
+## Pasang di Android
+
+1. Buka [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
 2. Unduh `Nacitone-<versi>.apk`.
 3. Izinkan pemasangan dari sumber ini, lalu buka berkas APK.
-
-## Versi desktop (pratinjau)
-
-Aplikasi desktop native (Compose Multiplatform) dengan tema kaca yang sama: Beranda, Cari, Jelajah, Pustaka (riwayat dan antrean), halaman album dan playlist, serta pemutar penuh dengan lirik tersinkron.
-
-- **Wajib pasang [VLC](https://www.videolan.org/vlc/) 64-bit.** Suara diputar lewat VLC.
-- Belum ada login, pustaka akun, halaman artis, dan pengaturan. Sebagian lagu bisa gagal diputar karena YouTube meminta PoToken, yang belum didukung di desktop.
-- Pemasang Windows (`.msi`) tidak ada di halaman Releases. Unduh dari tab [Actions](https://github.com/NASHKITWO/Nacitone/actions/workflows/desktop.yml): buka run **Desktop** terbaru yang hijau, lalu unduh artifact `nacitone-desktop-windows`.
-- Jalankan dari sumber: `./gradlew -Pdesktop :desktop:run`. Buat pemasang: `./gradlew -Pdesktop :desktop:packageMsi` (Windows).
 
 ## Bangun sendiri
 
 ```bash
+# Android (debug)
 ./gradlew :app:assembleFossDebug
+
+# Desktop: jalankan dari sumber, atau buat pemasang MSI (di Windows)
+./gradlew -Pdesktop :desktop:run
+./gradlew -Pdesktop :desktop:packageMsi
 ```
 
-APK debug: `app/build/outputs/apk/universalFoss/debug/app-universal-foss-debug.apk`
-
-Untuk rilis bertanda tangan, lihat [PANDUAN_RILIS.md](PANDUAN_RILIS.md).
+APK debug ada di `app/build/outputs/apk/universalFoss/debug/app-universal-foss-debug.apk`. Untuk rilis bertanda tangan, lihat [PANDUAN_RILIS.md](PANDUAN_RILIS.md). Catatan perubahan tiap versi ada di [changelog.md](changelog.md).
 
 ## Privasi dan keamanan
 
-Nacitone tidak menjalankan server sendiri dan tidak mengumpulkan data pribadi. Layanan pihak ketiga yang dihubungi (YouTube Music, penyedia lirik, Listen Together, Last.fm) dijelaskan di [PRIVACY.md](PRIVACY.md). Temuan keamanan: lihat [SECURITY.md](SECURITY.md).
-
-## Dukung pengembang
-
-Nacitone gratis. Jika bermanfaat, dukung pengembangnya lewat [Sociabuzz](https://sociabuzz.com/nacitwo/tribe).
+Nacitone tidak menjalankan server sendiri dan tidak mengumpulkan data pribadi. Layanan pihak ketiga yang dihubungi (YouTube Music, penyedia lirik, Dengar bersama, Last.fm) dijelaskan di [PRIVACY.md](PRIVACY.md). Temuan keamanan: lihat [SECURITY.md](SECURITY.md).
 
 ## Pengembang
 
-**Muhammad Ikhsan**, Teknik Informatika, Universitas Pamulang
+**Muhammad Ikhsan**, pendiri dan pengembang. Teknik Informatika, Universitas Pamulang.
 
-<p align="center">
+[Instagram @ikhsan2.1](https://instagram.com/ikhsan2.1) · [Email](mailto:ican3192@gmail.com) · [GitHub @NASHKITWO](https://github.com/NASHKITWO)
 
-[![Situs web](https://img.shields.io/badge/Situs_web-nacitone.xo.je-6750A4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nacitone.xo.je)
-[![GitHub](https://img.shields.io/badge/GitHub-NASHKITWO-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/NASHKITWO)
-[![Instagram](https://img.shields.io/badge/Instagram-@ikhsan2.1-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/ikhsan2.1)
-[![Email](https://img.shields.io/badge/Email-ican3192@gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:ican3192@gmail.com)
-[![Dukung](https://img.shields.io/badge/Dukung-Sociabuzz-F58220?style=for-the-badge&logo=ko-fi&logoColor=white)](https://sociabuzz.com/nacitwo/tribe)
+Suka dengan Nacitone? [Dukung pengembangannya](https://sociabuzz.com/nacitwo/tribe), beri bintang di repositori ini, atau ceritakan ke temanmu.
 
-</p>
+## Lisensi
 
-## Lisensi dan penghargaan
+Nacitone adalah perangkat lunak bebas di bawah [GNU GPL v3.0](LICENSE). Proyek ini diturunkan dari [Metrolist](https://github.com/MetrolistGroup/Metrolist), dan terima kasih kepada para kontributornya.
 
-Nacitone adalah turunan dari [Metrolist](https://github.com/MetrolistGroup/Metrolist) (GPL-3.0) dan dirilis dengan lisensi yang sama. Terima kasih kepada para kontributor Metrolist dan proyek sumber terbuka yang dipakai di dalamnya. Berkas [LICENSE](LICENSE) dan tajuk hak cipta pada kode sumber dipertahankan. Jika Anda mendistribusikan aplikasi ini, sumber kodenya juga wajib dipublikasikan di bawah GPL-3.0.
-
-Aplikasi ini tidak berafiliasi dengan YouTube atau Google.
+Proyek ini mendukung Palestina.
