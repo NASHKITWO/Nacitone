@@ -183,7 +183,12 @@ fun WeeklyRecapScreen(
                             .aspectRatio(1.1f)
                             .softEnter()
                             .clip(RoundedCornerShape(28.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .border(
+                                1.dp,
+                                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.06f), accent.copy(alpha = 0.35f))),
+                                RoundedCornerShape(28.dp),
+                            ),
                 ) {
                     AsyncImage(
                         model = top.song.thumbnailUrl,
@@ -266,15 +271,22 @@ fun WeeklyRecapScreen(
                                         .border(1.dp, GlassTint.copy(alpha = 0.16f), RoundedCornerShape(20.dp))
                                         .padding(horizontal = 14.dp, vertical = 10.dp),
                             ) {
-                                Text(
-                                    text = "${i + 2}",
-                                    fontFamily = FontFamily.Serif,
-                                    fontSize = 30.sp,
-                                    color = accent.copy(alpha = (1f - i * 0.16f).coerceAtLeast(0.5f)),
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.width(28.dp),
-                                )
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier =
+                                        Modifier
+                                            .size(32.dp)
+                                            .clip(CircleShape)
+                                            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.08f))))
+                                            .border(1.dp, accent.copy(alpha = 0.35f), CircleShape),
+                                ) {
+                                    Text(
+                                        text = "${i + 2}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
                                 AsyncImage(
                                     model = song.song.thumbnailUrl,
                                     contentDescription = null,
@@ -366,6 +378,11 @@ fun WeeklyRecapScreen(
                     enabled = !isSharing,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = CircleShape,
+                    colors =
+                        androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface,
+                            contentColor = MaterialTheme.colorScheme.surface,
+                        ),
                     onClick = {
                         isSharing = true
                         scope.launch {
@@ -417,7 +434,7 @@ fun WeeklyRecapScreen(
                         }
                     },
                 ) {
-                    Text(stringResource(R.string.share))
+                    Text(stringResource(R.string.share), fontWeight = FontWeight.Bold)
                 }
             }
         }

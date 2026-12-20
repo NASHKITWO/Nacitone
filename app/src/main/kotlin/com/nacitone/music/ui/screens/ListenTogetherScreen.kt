@@ -953,32 +953,28 @@ private fun UserAvatar(
                             ),
                 )
             }
-            Surface(
-                modifier = Modifier.size(56.dp),
-                shape = CircleShape,
-                color =
-                    when {
-                        user.isHost -> MaterialTheme.colorScheme.primary
-                        isCurrentUser -> GlassTint.copy(alpha = 0.22f)
-                        else -> GlassTint.copy(alpha = 0.10f)
-                    },
-                border = BorderStroke(1.dp, GlassTint.copy(alpha = if (user.isHost) 0f else 0.22f)),
+            val hue = remember(user.username) { (user.username.hashCode().and(0x7fffffff) % 360).toFloat() }
+            val c1 = remember(hue) { Color.hsv(hue, 0.55f, 0.95f) }
+            val c2 = remember(hue) { Color.hsv((hue + 40f) % 360f, 0.70f, 0.62f) }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(c1, c2)))
+                        .border(
+                            if (user.isHost) 2.dp else 1.dp,
+                            if (user.isHost) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.35f),
+                            CircleShape,
+                        ),
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    Text(
-                        text = user.username.take(1).uppercase(),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color =
-                            when {
-                                user.isHost -> MaterialTheme.colorScheme.onPrimary
-                                else -> MaterialTheme.colorScheme.onSurface
-                            },
-                    )
-                }
+                Text(
+                    text = user.username.take(1).uppercase(),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                )
             }
 
             if (user.isHost || isCurrentUser) {
