@@ -67,3 +67,10 @@ fun Modifier.glass(
             shape,
         )
 }
+
+/** Skema bawaan dengan warna utama diganti aksen pilihan (kecuali MONO). */
+fun androidx.compose.material3.ColorScheme.withAccent(accent: AccentPref): androidx.compose.material3.ColorScheme =
+    if (accent == AccentPref.MONO) this else copy(primary = accent.color, onPrimary = Color(0xFF0B0F1E), secondary = accent.color, tertiary = accent.color)
+
+/** Warna cahaya latar: aksen pilihan, atau [fallback] bila MONO. */
+fun accentGlow(accent: AccentPref, fallback: Color): Color = if (accent == AccentPref.MONO) fallback else accent.color

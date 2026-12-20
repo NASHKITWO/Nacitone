@@ -85,7 +85,7 @@ fun main() =
             state = rememberWindowState(size = DpSize(1240.dp, 820.dp)),
             onPreviewKeyEvent = { handleShortcut(it, controller) { palette = true } },
         ) {
-            MaterialTheme(colorScheme = NacitoneColors, typography = NacitoneTypography) {
+            MaterialTheme(colorScheme = NacitoneColors.withAccent(controller.settings.accent), typography = NacitoneTypography) {
                 LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(1000, 640) }
                 App(controller, account, palette, onPalette = { palette = it })
             }
@@ -207,8 +207,8 @@ private fun App(controller: PlayerController, account: AccountSession, paletteOp
             Image(nowCover, contentDescription = null, contentScale = ContentScale.Crop, alpha = 0.22f, modifier = Modifier.fillMaxSize().blur(90.dp))
         }
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(ambient.copy(alpha = 0.30f), Color.Transparent), center = Offset(260f, 0f), radius = 1300f)))
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF3B5BFF).copy(alpha = 0.16f), Color.Transparent), center = Offset(1500f, 200f), radius = 700f)))
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF9B5CFF).copy(alpha = 0.14f), Color.Transparent), center = Offset(300f, 900f), radius = 650f)))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accentGlow(controller.settings.accent, Color(0xFF3B5BFF)).copy(alpha = 0.16f), Color.Transparent), center = Offset(1500f, 200f), radius = 700f)))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accentGlow(controller.settings.accent, Color(0xFF9B5CFF)).copy(alpha = 0.14f), Color.Transparent), center = Offset(300f, 900f), radius = 650f)))
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Sidebar(dest, account.loggedIn, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {

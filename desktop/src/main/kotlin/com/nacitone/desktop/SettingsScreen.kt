@@ -90,6 +90,12 @@ fun ColumnScope.SettingsScreen(controller: PlayerController, account: AccountSes
                 account.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
             }
         }
+        GroupTitle("Tampilan")
+        Section("Warna aksen", "Mewarnai tombol utama, slider, dan cahaya latar.") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                AccentPref.entries.forEach { a -> GlassChip(a.label, selected = s.accent == a, onClick = { s.updateAccent(a) }) }
+            }
+        }
         GroupTitle("Pemutar dan audio")
         Section("Kualitas audio", s.quality.hint) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
