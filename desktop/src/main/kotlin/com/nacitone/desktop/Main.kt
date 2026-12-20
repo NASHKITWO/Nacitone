@@ -65,7 +65,7 @@ import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.net.URI
 
-enum class Dest { Home, Search, Explore, History, Queue, Liked, Playlists, Settings }
+enum class Dest { Home, Search, Explore, History, Recap, Queue, Liked, Playlists, Settings }
 
 fun openUrl(url: String) {
     runCatching { Desktop.getDesktop().browse(URI(url)) }
@@ -264,6 +264,7 @@ private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (
                                     onMood = { search(it, SearchKind.Song) },
                                 )
                             Dest.History -> LibraryScreen(controller, LibraryTab.History, onGoSearch = { dest = Dest.Search }, onItem = ::open)
+                            Dest.Recap -> RecapScreen(controller)
                             Dest.Queue -> LibraryScreen(controller, LibraryTab.Queue, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                             Dest.Liked -> LibraryScreen(controller, LibraryTab.Liked, onGoSearch = { dest = Dest.Search }, onItem = ::open)
                             Dest.Playlists -> PlaylistsScreen(controller)
@@ -288,6 +289,7 @@ private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (
                             add(PaletteEntry("Beranda", "Halaman") { go(Dest.Home) })
                             add(PaletteEntry("Jelajah", "Halaman") { go(Dest.Explore) })
                             add(PaletteEntry("Riwayat", "Halaman") { go(Dest.History) })
+                            add(PaletteEntry("Rekap", "Halaman") { go(Dest.Recap) })
                             add(PaletteEntry("Disukai", "Halaman") { go(Dest.Liked) })
                             add(PaletteEntry("Playlist", "Halaman") { go(Dest.Playlists) })
                             add(PaletteEntry("Antrean", "Halaman") { go(Dest.Queue) })
@@ -332,6 +334,7 @@ private fun Sidebar(dest: Dest, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).height(1.dp).background(GlassStroke))
         Text("Pustaka", style = MaterialTheme.typography.labelLarge, color = MutedText, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
         NavItem(Glyph.History, "Riwayat", dest == Dest.History) { onDest(Dest.History) }
+        NavItem(Glyph.Explore, "Rekap", dest == Dest.Recap) { onDest(Dest.Recap) }
         NavItem(Glyph.Heart, "Disukai", dest == Dest.Liked) { onDest(Dest.Liked) }
         NavItem(Glyph.Plus, "Playlist", dest == Dest.Playlists) { onDest(Dest.Playlists) }
         NavItem(Glyph.Queue, "Antrean", dest == Dest.Queue) { onDest(Dest.Queue) }
