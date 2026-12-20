@@ -40,6 +40,11 @@ val ThemeModeKey = stringPreferencesKey("themeMode")
 
 /** Tema tampilan: ikut sistem, putih (liquid glass terang), atau gelap (hitam pekat). */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+val AccentColorKey = stringPreferencesKey("accentColor")
+
+/** Warna aksen pilihan: MONO memakai skema bawaan hitam-putih. */
+enum class AccentColor { MONO, INDIGO, VIOLET, ROSE, EMERALD, AMBER }
 val ForceBottomNavBarKey = booleanPreferencesKey("forceBottomNavBar")
 val SlimNavBarKey = booleanPreferencesKey("slimNavBar")
 val GridItemsSizeKey = stringPreferencesKey("gridItemSize")

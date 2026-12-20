@@ -610,7 +610,9 @@ class MainActivity : FragmentActivity() {
 
         val (themeMode, onThemeModeChange) = rememberEnumPreference(ThemeModeKey, defaultValue = ThemeMode.DARK)
 
-        NacitoneTheme(themeMode) {
+        val (accentColor, _) = rememberEnumPreference(com.nacitone.music.constants.AccentColorKey, defaultValue = com.nacitone.music.constants.AccentColor.MONO)
+
+        NacitoneTheme(themeMode, accentColor) {
             LaunchedEffect(GlassPalette.light) {
                 setSystemBarAppearance(GlassPalette.light)
             }

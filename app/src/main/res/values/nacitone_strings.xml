@@ -990,4 +990,11 @@
     <string name="cd_more_info">More information</string>
     <string name="cd_open_link">Open link</string>
     <string name="cd_use_as_query">Use as search text</string>
+    <string name="accent_color">Accent color</string>
+    <string name="accent_mono">Monochrome</string>
+    <string name="accent_indigo">Indigo</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_rose">Rose</string>
+    <string name="accent_emerald">Emerald</string>
+    <string name="accent_amber">Amber</string>
 </resources>

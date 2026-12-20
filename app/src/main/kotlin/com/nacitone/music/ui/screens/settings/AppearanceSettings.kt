@@ -180,6 +180,26 @@ fun AppearanceSettings(
         )
     }
 
+    val (accentColor, onAccentColorChange) =
+        rememberEnumPreference(
+            com.nacitone.music.constants.AccentColorKey,
+            defaultValue = com.nacitone.music.constants.AccentColor.MONO,
+        )
+    var showAccentDialog by rememberSaveable { mutableStateOf(false) }
+    if (showAccentDialog) {
+        EnumDialog(
+            onDismiss = { showAccentDialog = false },
+            onSelect = {
+                onAccentColorChange(it)
+                showAccentDialog = false
+            },
+            title = stringResource(R.string.accent_color),
+            current = accentColor,
+            values = com.nacitone.music.constants.AccentColor.values().toList(),
+            valueText = { accentLabel(it) },
+        )
+    }
+
     val (defaultOpenTab, onDefaultOpenTabChange) =
         rememberEnumPreference(
             DefaultOpenTabKey,
@@ -1388,6 +1408,12 @@ fun AppearanceSettings(
                         onClick = { showThemeModeDialog = true },
                     ),
                     Material3SettingsItem(
+                        icon = painterResource(R.drawable.palette),
+                        title = { Text(stringResource(R.string.accent_color)) },
+                        description = { Text(accentLabel(accentColor)) },
+                        onClick = { showAccentDialog = true },
+                    ),
+                    Material3SettingsItem(
                         icon = painterResource(R.drawable.nav_bar),
                         title = { Text(stringResource(R.string.default_open_tab)) },
                         description = {
@@ -1711,3 +1737,15 @@ enum class LyricsPosition {
     CENTER,
     RIGHT,
 }
+
+
+@Composable
+private fun accentLabel(accent: com.nacitone.music.constants.AccentColor): String =
+    when (accent) {
+        com.nacitone.music.constants.AccentColor.MONO -> stringResource(R.string.accent_mono)
+        com.nacitone.music.constants.AccentColor.INDIGO -> stringResource(R.string.accent_indigo)
+        com.nacitone.music.constants.AccentColor.VIOLET -> stringResource(R.string.accent_violet)
+        com.nacitone.music.constants.AccentColor.ROSE -> stringResource(R.string.accent_rose)
+        com.nacitone.music.constants.AccentColor.EMERALD -> stringResource(R.string.accent_emerald)
+        com.nacitone.music.constants.AccentColor.AMBER -> stringResource(R.string.accent_amber)
+    }
