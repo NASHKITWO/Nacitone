@@ -1,13 +1,12 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/nacitone-horizontal-white.svg">
-  <img src="assets/logo/nacitone-horizontal.svg" alt="Nacitone" width="100%" height="120">
-</picture>
+<p align="center">
+  <img src="docs/banner.png" alt="Nacitone: musik YouTube dengan tampilan kaca" width="100%">
+</p>
 
 # Nacitone
 
-**Pemutar musik untuk Android dan Windows dengan tampilan kaca, tanpa akun dan tanpa iklan, yang memutar musik dari YouTube Music.**
+**Klien YouTube Music untuk Android dan Windows. Tanpa akun, tanpa iklan.**
 
-Satu aplikasi untuk mencari, mendengar, membaca lirik tersinkron, dan mengunduh lagu untuk didengar tanpa internet. Semua data tersimpan di perangkatmu.
+Cari lagu, putar, baca lirik yang jalan bersama suara, dan unduh untuk didengar luring. Pustaka dan riwayat disimpan di perangkatmu.
 
 [![Rilis terbaru](https://img.shields.io/github/v/release/NASHKITWO/Nacitone?style=for-the-badge&logo=github&label=rilis)](https://github.com/NASHKITWO/Nacitone/releases/latest)
 [![Lisensi GPL-3.0](https://img.shields.io/badge/lisensi-GPL--3.0-blue?style=for-the-badge)](LICENSE)
@@ -16,20 +15,21 @@ Satu aplikasi untuk mencari, mendengar, membaca lirik tersinkron, dan mengunduh 
 
 **Unduh Nacitone**
 
-[![Android](https://img.shields.io/badge/Android-unduh_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-unduh_MSI-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
+[![Unduh di nacitone.xo.je](https://img.shields.io/badge/Unduh_di-nacitone.xo.je-000000?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nacitone.xo.je)
+[![Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-MSI-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
 
 ---
 
-**Hanya untuk pemakaian yang sah.** Nacitone adalah klien pihak ketiga untuk YouTube Music. Dukung para musisi lewat layanan resmi, dan patuhi syarat layanan YouTube. Lihat juga [PRIVACY.md](PRIVACY.md).
+**Catatan.** Nacitone klien pihak ketiga dan tidak berafiliasi dengan YouTube. Patuhi syarat layanan YouTube. Lihat [PRIVACY.md](PRIVACY.md).
 
-## Kenapa Nacitone
+## Ringkasnya
 
-- **Tanpa akun.** Tidak ada login. Pustaka, playlist, dan riwayat tersimpan di perangkatmu, dan tidak ada server Nacitone yang mengumpulkan data.
-- **Liquid glass.** Kaca bening bertepi gradien di bilah navigasi, mini player, tombol, dan chip, dengan tema hitam dan tema putih.
-- **Pemutar yang hidup.** Cahaya berwarna sampul bergerak pelan dan mengulang mulus di pemutar penuh, jadi tiap lagu punya suasananya sendiri.
-- **Hemat kuota.** Kualitas otomatis turun di jaringan seluler, ada penunjuk pemakaian data, dan unduhan untuk mode luring.
-- **Terbuka.** Seluruh kode ada di repositori ini, berlisensi GPL-3.0.
+- **Tanpa akun.** Tidak ada login dan tidak ada server Nacitone. Pustaka, playlist, dan riwayat ada di perangkatmu.
+- **Tampilan kaca.** Bilah navigasi, mini player, tombol, dan chip berupa kaca bertepi gradien. Ada tema hitam dan putih.
+- **Latar bergerak.** Di pemutar penuh, cahaya dari warna sampul bergerak pelan dan berulang mulus.
+- **Hemat kuota.** Kualitas turun otomatis di jaringan seluler, ada penunjuk pemakaian data, dan unduhan luring.
+- **Terbuka.** Kode lengkap ada di sini, lisensi GPL-3.0.
 
 ## Tampilan
 
@@ -58,7 +58,7 @@ Aplikasi Android:
 ### Lirik
 - Lirik tersinkron yang menyorot baris aktif, termasuk di notifikasi dan layar kunci.
 - Lirik mengambang yang bisa digeser dan diubah ukurannya.
-- **Video lirik** dalam tiga gaya (Kaca, Sampul, Warna) dan **kartu cuplikan** untuk dibagikan sebagai gambar 1080x1920 atau video 15 detik, pas untuk Story.
+- **Video lirik** dalam tiga gaya (Kaca, Sampul, Warna) dan **kartu cuplikan** untuk dibagikan sebagai gambar 1080x1920 atau video 15 detik, untuk Story.
 
 ### Pustaka dan penemuan
 - Pencarian lagu, video, album, dan artis dalam satu layar.
@@ -78,7 +78,7 @@ Aplikasi Android:
 
 ## Versi desktop (Windows)
 
-Aplikasi native Compose Multiplatform dengan tema kaca yang sama.
+Aplikasi Compose Multiplatform dengan tema yang sama.
 
 - Beranda, Cari, Jelajah, halaman album dan playlist, serta pemutar penuh dengan lirik tersinkron dan latar bergerak.
 - Panel **Sedang diputar** di sisi kanan dengan baris lirik yang sedang dinyanyikan.
@@ -90,14 +90,14 @@ Aplikasi native Compose Multiplatform dengan tema kaca yang sama.
 **Memasang:**
 
 1. Pasang [VLC 64-bit](https://www.videolan.org/vlc/). Suara diputar lewat VLC.
-2. Unduh `Nacitone-Desktop-<versi>.msi` dari [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest) lalu jalankan.
+2. Unduh `Nacitone-Desktop-<versi>.msi` dari [nacitone.xo.je](https://nacitone.xo.je) atau [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest) lalu jalankan.
 3. Pintasan muncul di Desktop dan menu Start. Pemasangan per pengguna, tanpa hak admin.
 
 Sebagian lagu bisa gagal diputar karena YouTube meminta PoToken, yang belum didukung di desktop.
 
 ## Pasang di Android
 
-1. Buka [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
+1. Buka [nacitone.xo.je](https://nacitone.xo.je) atau [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
 2. Unduh `Nacitone-<versi>.apk`.
 3. Izinkan pemasangan dari sumber ini, lalu buka berkas APK.
 
