@@ -1,7 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/nacitone-horizontal-white.svg">
-  <img src="assets/logo/nacitone-horizontal.svg" alt="Nacitone" width="100%" height="120">
-</picture>
+<p align="center">
+  <img src="docs/banner.png" alt="Nacitone: musik YouTube dengan tampilan kaca" width="100%">
+</p>
 
 # Nacitone
 
