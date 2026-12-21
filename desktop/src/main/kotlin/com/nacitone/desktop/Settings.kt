@@ -13,6 +13,16 @@ enum class QualityPref(val label: String, val hint: String) {
     LOW("Hemat data", "Bitrate kecil untuk koneksi lambat"),
 }
 
+/** Warna aksen pilihan; MONO memakai palet bawaan. */
+enum class AccentPref(val label: String, val color: androidx.compose.ui.graphics.Color) {
+    MONO("Monokrom", androidx.compose.ui.graphics.Color(0xFFE8EEF7)),
+    INDIGO("Indigo", androidx.compose.ui.graphics.Color(0xFFA3AEFF)),
+    VIOLET("Violet", androidx.compose.ui.graphics.Color(0xFFCBA6FF)),
+    ROSE("Rose", androidx.compose.ui.graphics.Color(0xFFFF9DBD)),
+    EMERALD("Emerald", androidx.compose.ui.graphics.Color(0xFF7DE8BC)),
+    AMBER("Amber", androidx.compose.ui.graphics.Color(0xFFFFCB6B)),
+}
+
 /** Pengaturan pengguna di ~/.nacitone/settings.properties. Gagal baca/tulis diabaikan. */
 class SettingsStore(
     private val file: File = File(System.getProperty("user.home"), ".nacitone/settings.properties"),
@@ -29,6 +39,14 @@ class SettingsStore(
     /** Nama preset equalizer VLC; null = mati. */
     var equalizer by mutableStateOf(props.getProperty("equalizer")?.takeIf { it.isNotBlank() })
         private set
+
+    var accent by mutableStateOf(AccentPref.entries.firstOrNull { it.name == props.getProperty("accent") } ?: AccentPref.MONO)
+        private set
+
+    fun updateAccent(value: AccentPref) {
+        accent = value
+        save()
+    }
 
     fun updateQuality(value: QualityPref) {
         quality = value
@@ -54,6 +72,7 @@ class SettingsStore(
     private fun save() {
         runCatching {
             props.setProperty("quality", quality.name)
+            props.setProperty("accent", accent.name)
             props.setProperty("remember_volume", rememberVolume.toString())
             props.setProperty("volume", savedVolume.toInt().toString())
             props.setProperty("equalizer", equalizer.orEmpty())

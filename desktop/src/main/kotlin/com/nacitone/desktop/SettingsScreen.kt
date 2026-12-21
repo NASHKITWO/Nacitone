@@ -54,6 +54,12 @@ fun ColumnScope.SettingsScreen(controller: PlayerController) {
     val s = controller.settings
     Text("Pengaturan", style = MaterialTheme.typography.headlineSmall)
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        GroupTitle("Tampilan")
+        Section("Warna aksen", "Mewarnai tombol utama, slider, dan cahaya latar.") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                AccentPref.entries.forEach { a -> GlassChip(a.label, selected = s.accent == a, onClick = { s.updateAccent(a) }) }
+            }
+        }
         GroupTitle("Pemutar dan audio")
         Section("Kualitas audio", s.quality.hint) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

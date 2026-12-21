@@ -33,6 +33,8 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "com.nacitone.desktop.MainKt"
+        // Heap dibatasi dan GC G1 dengan jeda pendek agar animasi dan pemutaran tidak tersendat.
+        jvmArgs += listOf("-Xms96m", "-Xmx768m", "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=40")
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Dmg)
             packageName = "Nacitone"
