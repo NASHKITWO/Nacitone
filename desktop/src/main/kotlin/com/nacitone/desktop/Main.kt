@@ -207,8 +207,8 @@ private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (
             Image(nowCover, contentDescription = null, contentScale = ContentScale.Crop, alpha = 0.22f, modifier = Modifier.fillMaxSize().blur(90.dp))
         }
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(ambient.copy(alpha = 0.30f), Color.Transparent), center = Offset(260f, 0f), radius = 1300f)))
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accentGlow(controller.settings.accent, Color(0xFF3B5BFF)).copy(alpha = 0.16f), Color.Transparent), center = Offset(1500f, 200f), radius = 700f)))
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accentGlow(controller.settings.accent, Color(0xFF9B5CFF)).copy(alpha = 0.14f), Color.Transparent), center = Offset(300f, 900f), radius = 650f)))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accentGlow(controller.settings.accent, Color(0xFFFFFFFF)).copy(alpha = 0.07f), Color.Transparent), center = Offset(1500f, 200f), radius = 700f)))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accentGlow(controller.settings.accent, Color(0xFFB8BCC8)).copy(alpha = 0.06f), Color.Transparent), center = Offset(300f, 900f), radius = 650f)))
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Sidebar(dest, onGithub = { openUrl("https://github.com/NASHKITWO/Nacitone") }) {
@@ -273,7 +273,7 @@ private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (
                         }
                     }
                 }
-                if (showPanel && controller.queue.current != null) NowPlayingPanel(controller, onOpen = { showPlayer = true })
+                if (showPanel && controller.queue.current != null && with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp() } >= 1180.dp) NowPlayingPanel(controller, onOpen = { showPlayer = true })
             }
             PlayerBar(controller, onOpen = { showPlayer = true })
         }
@@ -324,7 +324,7 @@ private fun Sidebar(dest: Dest, onGithub: () -> Unit, onDest: (Dest) -> Unit) {
             Image(
                 remember { androidx.compose.ui.graphics.painter.BitmapPainter(logoBitmap()) },
                 contentDescription = null,
-                modifier = Modifier.size(44.dp).shadow(14.dp, RoundedCornerShape(12.dp), ambientColor = Color(0xFF7A4FE0), spotColor = Color(0xFF7A4FE0)),
+                modifier = Modifier.size(44.dp).shadow(14.dp, RoundedCornerShape(12.dp), ambientColor = Color.White, spotColor = Color.White),
             )
             Column {
                 Text("Nacitone", style = MaterialTheme.typography.headlineSmall)

@@ -57,7 +57,7 @@ fun RecapScreen(controller: PlayerController) {
                 .take(6)
         }
     val cover = rememberCover(top.thumbnail)
-    val base = remember(cover) { cover?.let { dominantColor(it) } ?: Color(0xFF5B8CFF) }
+    val base = remember(cover) { cover?.let { dominantColor(it) } ?: Color(0xFF8A8F9C) }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 32.dp),
