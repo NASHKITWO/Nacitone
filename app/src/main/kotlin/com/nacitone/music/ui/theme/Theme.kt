@@ -13,6 +13,8 @@ import com.nacitone.music.constants.ThemeMode
 import com.nacitone.music.ui.component.GlassPalette
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import com.nacitone.music.constants.AccentColor
 import androidx.palette.graphics.Palette
 import com.materialkolor.score.Score
 
@@ -80,16 +82,46 @@ private val NacitoneLightColorScheme =
 @Composable
 fun NacitoneTheme(
     mode: ThemeMode = ThemeMode.DARK,
+    accent: AccentColor = AccentColor.MONO,
     content: @Composable () -> Unit,
 ) {
     val light = mode == ThemeMode.LIGHT || (mode == ThemeMode.SYSTEM && !isSystemInDarkTheme())
     // Diisi sebelum isi tema dikomposisi supaya semua permukaan kaca membaca nilai yang sama.
     GlassPalette.light = light
     MaterialTheme(
-        colorScheme = if (light) NacitoneLightColorScheme else NacitoneColorScheme,
+        colorScheme = (if (light) NacitoneLightColorScheme else NacitoneColorScheme).withAccent(accent, light),
         typography = NacitoneTypography,
         shapes = NacitoneShapes,
         content = content,
+    )
+}
+
+/** Mengganti warna utama dengan aksen pilihan; versi terang untuk tema gelap, versi pekat untuk tema putih. */
+private fun androidx.compose.material3.ColorScheme.withAccent(
+    accent: AccentColor,
+    light: Boolean,
+): androidx.compose.material3.ColorScheme {
+    if (accent == AccentColor.MONO) return this
+    val (dark, bright) =
+        when (accent) {
+            AccentColor.INDIGO -> Color(0xFF3F4FD6) to Color(0xFFA3AEFF)
+            AccentColor.VIOLET -> Color(0xFF7A3FE0) to Color(0xFFCBA6FF)
+            AccentColor.ROSE -> Color(0xFFD6336C) to Color(0xFFFF9DBD)
+            AccentColor.EMERALD -> Color(0xFF0E8F63) to Color(0xFF7DE8BC)
+            else -> Color(0xFFB86A00) to Color(0xFFFFCB6B)
+        }
+    val main = if (light) dark else bright
+    val on = if (light) Color.White else Color(0xFF0B0F1E)
+    return copy(
+        primary = main,
+        onPrimary = on,
+        primaryContainer = main.copy(alpha = if (light) 0.18f else 0.28f).compositeOver(surface),
+        onPrimaryContainer = if (light) dark else bright,
+        secondary = main,
+        onSecondary = on,
+        secondaryContainer = main.copy(alpha = 0.22f).compositeOver(surface),
+        onSecondaryContainer = if (light) dark else bright,
+        surfaceTint = main,
     )
 }
 
