@@ -15,8 +15,9 @@ Satu aplikasi untuk mencari, mendengar, membaca lirik tersinkron, dan mengunduh 
 
 **Unduh Nacitone**
 
-[![Android](https://img.shields.io/badge/Android-unduh_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-unduh_MSI-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
+[![Unduh di nacitone.xo.je](https://img.shields.io/badge/Unduh_di-nacitone.xo.je-000000?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nacitone.xo.je)
+[![Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-MSI-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/NASHKITWO/Nacitone/releases/latest)
 
 ---
 
@@ -89,14 +90,14 @@ Aplikasi native Compose Multiplatform dengan tema kaca yang sama.
 **Memasang:**
 
 1. Pasang [VLC 64-bit](https://www.videolan.org/vlc/). Suara diputar lewat VLC.
-2. Unduh `Nacitone-Desktop-<versi>.msi` dari [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest) lalu jalankan.
+2. Unduh `Nacitone-Desktop-<versi>.msi` dari [nacitone.xo.je](https://nacitone.xo.je) atau [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest) lalu jalankan.
 3. Pintasan muncul di Desktop dan menu Start. Pemasangan per pengguna, tanpa hak admin.
 
 Sebagian lagu bisa gagal diputar karena YouTube meminta PoToken, yang belum didukung di desktop.
 
 ## Pasang di Android
 
-1. Buka [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
+1. Buka [nacitone.xo.je](https://nacitone.xo.je) atau [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
 2. Unduh `Nacitone-<versi>.apk`.
 3. Izinkan pemasangan dari sumber ini, lalu buka berkas APK.
 
