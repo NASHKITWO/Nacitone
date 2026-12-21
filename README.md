@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Dengar musik tapi sering iklan? Di Nacitone aja." width="100%">
+  <img src="docs/banner.png" alt="Capek musiknya disela iklan? Pakai Nacitone." width="100%">
 </p>
 
 # Nacitone
 
-**Dengar musik tapi sering iklan? Di Nacitone aja.** Klien YouTube Music untuk Android dan Windows, tanpa akun dan tanpa iklan.
+**Capek musiknya disela iklan? Pakai Nacitone.** Klien YouTube Music untuk Android dan Windows, tanpa akun dan tanpa iklan.
 
 Cari lagu, putar, baca lirik yang jalan bersama suara, dan unduh untuk didengar luring. Pustaka dan riwayat disimpan di perangkatmu.
 
