@@ -1,3 +1,15 @@
+# Nacitone 1.4.21
+
+## Perubahan
+- Semua fitur login akun dihapus; Nacitone sepenuhnya tanpa akun (Android dan desktop)
+- Pilihan warna aksen: Mono, Indigo, Violet, Rose, Emerald, Amber (Android dan desktop)
+- Kartu rekap mingguan dan avatar Dengar bersama dipoles (Android)
+- Tema hitam dan putih disempurnakan; tema hitam desktop disamakan
+- Wrapped kini memakai tahun 2026
+- Desktop: layar Rekap dari riwayat putar dan panel "Sedang diputar" dengan baris lirik aktif
+- Desktop: pengaturan memori JVM agar lebih ringan
+- Kode dan aset yang tidak terpakai dibersihkan, README baru
+
 # Nacitone 1.4.20
 
 ## Perubahan
