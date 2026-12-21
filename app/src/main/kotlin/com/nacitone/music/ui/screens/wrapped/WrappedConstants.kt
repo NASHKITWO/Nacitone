@@ -6,7 +6,7 @@
 package com.nacitone.music.ui.screens.wrapped
 
 object WrappedConstants {
-    // This is intentionally hardcoded to 2025 and should not be changed.
-    const val YEAR = 2025
-    const val PLAYLIST_NAME = "Nacitone 2025"
+    // Tahun Wrapped; naikkan tiap tahun.
+    const val YEAR = 2026
+    const val PLAYLIST_NAME = "Nacitone 2026"
 }

@@ -128,6 +128,7 @@ private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (
     var stack by remember { mutableStateOf<List<YTItem>>(emptyList()) }
     val detail = stack.lastOrNull()
     var showPlayer by remember { mutableStateOf(false) }
+    var showPanel by remember { mutableStateOf(true) }
 
     // Beranda
     var home by remember { mutableStateOf<HomePage?>(null) }
@@ -272,6 +273,7 @@ private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (
                         }
                     }
                 }
+                if (showPanel && controller.queue.current != null) NowPlayingPanel(controller, onOpen = { showPlayer = true })
             }
             PlayerBar(controller, onOpen = { showPlayer = true })
         }
@@ -290,6 +292,7 @@ private fun App(controller: PlayerController, paletteOpen: Boolean, onPalette: (
                             add(PaletteEntry("Jelajah", "Halaman") { go(Dest.Explore) })
                             add(PaletteEntry("Riwayat", "Halaman") { go(Dest.History) })
                             add(PaletteEntry("Rekap", "Halaman") { go(Dest.Recap) })
+                            add(PaletteEntry(if (showPanel) "Sembunyikan panel Sedang diputar" else "Tampilkan panel Sedang diputar", "Tampilan") { showPanel = !showPanel })
                             add(PaletteEntry("Disukai", "Halaman") { go(Dest.Liked) })
                             add(PaletteEntry("Playlist", "Halaman") { go(Dest.Playlists) })
                             add(PaletteEntry("Antrean", "Halaman") { go(Dest.Queue) })
