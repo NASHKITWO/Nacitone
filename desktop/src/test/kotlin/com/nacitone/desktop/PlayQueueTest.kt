@@ -189,3 +189,34 @@ class QueueEditAndLibraryTest {
         f.delete()
     }
 }
+
+class TasteTest {
+    private fun song(id: String, artist: String) =
+        SongItem(id = id, title = id, artists = listOf(Artist(name = artist, id = artist)), thumbnail = "")
+
+    @Test
+    fun favouriteArtistsRiseToFront() {
+        val history = listOf(song("h1", "fav"), song("h2", "fav"), song("h3", "other"))
+        val out = Taste.rank(listOf(song("c1", "stranger"), song("c2", "fav"), song("c3", "other")), history, emptyList())
+        assertEquals(listOf("c2", "c3", "c1"), out.map { it.id })
+    }
+
+    @Test
+    fun recentlyPlayedGoesDown() {
+        val history = listOf(song("c1", "fav"), song("h2", "fav"))
+        val out = Taste.rank(listOf(song("c1", "fav"), song("c2", "fav")), history, emptyList())
+        assertEquals(listOf("c2", "c1"), out.map { it.id })
+    }
+
+    @Test
+    fun likedArtistsCount() {
+        val out = Taste.rank(listOf(song("c1", "x"), song("c2", "y")), emptyList(), listOf(song("l", "y")))
+        assertEquals("c2", out.first().id)
+    }
+
+    @Test
+    fun tiesKeepOriginalOrder() {
+        val c = listOf(song("a", "p"), song("b", "q"), song("c", "r"))
+        assertEquals(listOf("a", "b", "c"), Taste.rank(c, emptyList(), emptyList()).map { it.id })
+    }
+}

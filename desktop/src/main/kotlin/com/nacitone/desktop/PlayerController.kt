@@ -129,7 +129,7 @@ class PlayerController(
                 val endpoint = WatchEndpoint(videoId = song.id, playlistId = "RDAMVM" + song.id)
                 withContext(Dispatchers.IO) { YouTube.next(endpoint) }
                     .onSuccess { page ->
-                        val songs = listOf(song) + page.items.filter { it.id != song.id }
+                        val songs = listOf(song) + Taste.rank(page.items.filter { it.id != song.id }, recent, library.liked)
                         radioEndpoint = page.endpoint
                         radioContinuation = page.continuation
                         playFrom(songs, 0)
@@ -149,7 +149,7 @@ class PlayerController(
                 withContext(Dispatchers.IO) { YouTube.next(endpoint, cont) }
                     .onSuccess { page ->
                         val known = queue.items.mapTo(HashSet()) { it.id }
-                        val fresh = page.items.filter { known.add(it.id) }
+                        val fresh = Taste.rank(page.items.filter { known.add(it.id) }, recent, library.liked)
                         radioContinuation = page.continuation
                         radioEndpoint = page.endpoint
                         if (fresh.isNotEmpty()) {
@@ -327,6 +327,11 @@ class PlayerController(
     private fun advance(auto: Boolean) {
         val nextQueue = queue.next()
         if (nextQueue == null) {
+            if (auto && repeat == Repeat.Off && queue.current != null) {
+                // Antrean habis: lanjutkan otomatis dengan radio yang disesuaikan selera.
+                startRadio(queue.current!!)
+                return
+            }
             if (auto) {
                 ended = true
                 isPlaying = false
