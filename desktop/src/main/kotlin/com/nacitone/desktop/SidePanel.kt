@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 fun NowPlayingPanel(controller: PlayerController, onOpen: () -> Unit) {
     val song = controller.queue.current ?: return
     val cover = rememberCover(song.thumbnail)
-    val base = remember(cover) { cover?.let { dominantColor(it) } ?: Color(0xFF5B8CFF) }
+    val base = remember(cover) { cover?.let { dominantColor(it) } ?: Color(0xFF8A8F9C) }
     val lyrics by produceState<Lyrics?>(null, song.id) {
         value = null
         value = LyricsClient.fetch(song.title, song.artists.firstOrNull()?.name.orEmpty(), song.duration)

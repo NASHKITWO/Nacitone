@@ -227,7 +227,7 @@ fun AuroraLoop(base: Color, modifier: Modifier = Modifier) {
                 ),
             label = "auroraPhase",
         )
-    val colors = listOf(base, androidx.compose.ui.graphics.lerp(base, Color.White, 0.35f), androidx.compose.ui.graphics.lerp(base, Color(0xFF5B8CFF), 0.5f))
+    val colors = listOf(base, androidx.compose.ui.graphics.lerp(base, Color.White, 0.35f), androidx.compose.ui.graphics.lerp(base, Color(0xFF8A8F9C), 0.5f))
     androidx.compose.foundation.Canvas(modifier) {
         val a = phase.value * 2f * Math.PI.toFloat()
         val reach = maxOf(size.width, size.height) * 0.75f
