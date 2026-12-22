@@ -1,3 +1,12 @@
+# Nacitone 1.4.22
+
+## Perubahan
+- Desktop: antrean radio mengikuti selera dengarmu (artis yang sering diputar dan disukai naik ke depan, lagu yang baru diputar turun)
+- Desktop: putar otomatis dengan radio saat antrean habis
+- Desktop: logo hitam putih, cahaya latar netral, panel "Sedang diputar" hanya di jendela lebar
+- README baru dengan banner, tabel fitur Android dan Windows, dan tanya jawab
+- Folder panduan emulator lama dan tangkapan layar F-Droid usang dibuang
+
 # Nacitone 1.4.21
 
 ## Perubahan
