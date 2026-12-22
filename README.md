@@ -47,6 +47,23 @@ Aplikasi Android:
   <img src="docs/screenshots/beranda-mini.jpg" width="23%" alt="Mini player">
 </p>
 
+## Android dan desktop
+
+| Fitur | Android | Windows |
+| --- | :---: | :---: |
+| Putar, cari, jelajah, antrean | ✅ | ✅ |
+| Antrean mengikuti selera dengarmu | ✅ | ✅ |
+| Lirik tersinkron | ✅ | ✅ |
+| Rekap dari riwayat | ✅ mingguan + Wrapped | ✅ dasar |
+| Pustaka lokal dan playlist | ✅ | ✅ |
+| Palet perintah `Ctrl+K` | | ✅ |
+| Unduhan luring | ✅ | |
+| Video lirik dan kartu bagikan | ✅ | |
+| Dengar bersama | ✅ | |
+| Last.fm dan ListenBrainz | ✅ | |
+| Tema hitam dan putih | ✅ | hitam |
+| Warna aksen | ✅ | ✅ |
+
 ## Fitur
 
 ### Memutar dan audio
@@ -100,6 +117,18 @@ Sebagian lagu bisa gagal diputar karena YouTube meminta PoToken, yang belum didu
 1. Buka [nacitone.xo.je](https://nacitone.xo.je) atau [Releases](https://github.com/NASHKITWO/Nacitone/releases/latest).
 2. Unduh `Nacitone-<versi>.apk`.
 3. Izinkan pemasangan dari sumber ini, lalu buka berkas APK.
+
+## Tanya jawab
+
+**Apakah perlu akun Google atau YouTube?** Tidak. Tidak ada login sama sekali.
+
+**Kenapa tidak ada iklan?** Nacitone mengambil audio langsung dari YouTube Music tanpa pemutar resminya, jadi iklan pemutar tidak ikut.
+
+**Di mana datanya disimpan?** Di perangkatmu. Tidak ada server Nacitone. Rincian layanan pihak ketiga ada di [PRIVACY.md](PRIVACY.md).
+
+**Lagu tertentu gagal diputar di desktop.** YouTube kadang meminta PoToken, yang belum didukung di desktop. Coba lagu lain atau pakai Android.
+
+**Suara tidak keluar di Windows.** Pasang [VLC 64-bit](https://www.videolan.org/vlc/), lalu buka ulang Nacitone.
 
 ## Berkontribusi
 
